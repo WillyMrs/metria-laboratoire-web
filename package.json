@@ -3,6 +3,7 @@
   "private": true,
   "description": "MÉTRIA Web : métrage, surfaces et quantitatif indicatif",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "e2e": "node tests/e2e/scenarios.js"
   }
 }

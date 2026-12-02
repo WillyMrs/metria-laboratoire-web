@@ -4,6 +4,7 @@ on:
   pull_request:
 jobs:
   tests:
+    name: Tests du moteur de calcul
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -11,3 +12,16 @@ jobs:
         with:
           node-version: 20
       - run: node --test
+  scenarios:
+    name: Scénarios dans le navigateur (26)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - name: Servir le dépôt
+        run: python3 -m http.server 8000 &
+      - run: node tests/e2e/scenarios.js http://localhost:8000/

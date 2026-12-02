@@ -19,7 +19,7 @@ Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes d
 | `metria-core.js` | Moteur de calcul, sans affichage, testé |
 | `catalogue.js` | Bibliothèque produits et tarifs relevés |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installation et fonctionnement hors ligne |
-| `tests/` | Tests automatiques (`npm test` ou `node --test`), lancés par GitHub Actions |
+| `tests/` | Tests du moteur de calcul (`npm test`) et 26 scénarios dans le navigateur (`tests/e2e/`, `npm run e2e`), lancés par GitHub Actions |
 | `SCENARIOS_DE_TEST.md` | Essais manuels sur PC et iPhone |
 | `docs/` | Cahiers des charges (PDF et HTML) |
 
