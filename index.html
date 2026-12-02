@@ -363,7 +363,10 @@ function tcParsePackages(useVerifiedPrices=false){
  if(useVerifiedPrices)tcGet("tcPrices").value.split(";").map(x=>x.trim()).filter(Boolean).forEach(line=>{const a=line.split("|").map(x=>x.trim());if(a.length<2)return;prices[a[0].toLowerCase().replace(/\s/g,"")]={ht:tcPriceNumber(a[1]),ttc:tcPriceNumber(a[2])}});
  return sizes.map(p=>{const price=prices[p.label.toLowerCase().replace(/\s/g,"")]||{};return {...p,ht:price.ht??null,ttc:price.ttc??null}});
 }
-// Combinaison de formats : reliquat minimal d'abord ; à reliquat égal, coût minimal si tous les formats ont un prix sur la même base, sinon moins d'emballages.
+// Combinaison de formats couvrant le besoin (règle V30) :
+// - si tous les formats ont un prix sur une même base (HT ou TTC) : coût minimal, puis reliquat minimal, puis moins d'emballages ;
+// - sinon : reliquat minimal, puis moins d'emballages.
+// La combinaison au reliquat minimal est aussi renvoyée pour comparaison lorsqu'elle diffère.
 function tcOptimize(required,packages){
  if(!packages.length)return null;
  const scale=[1,10,100,1000].find(s=>packages.every(p=>Math.abs(p.quantity*s-Math.round(p.quantity*s))<1e-9))||1000;
@@ -372,10 +375,13 @@ function tcOptimize(required,packages){
  const ht=packages.every(p=>p.ht!==null),ttc=packages.every(p=>p.ttc!==null),compare=ht||ttc,price=p=>ht?p.ht:p.ttc;
  const cost=new Float64Array(limit+1).fill(Infinity),count=new Int32Array(limit+1).fill(-1),from=new Int32Array(limit+1).fill(-1);cost[0]=0;count[0]=0;
  for(let amount=0;amount<=limit;amount++){if(count[amount]<0)continue;packages.forEach((p,i)=>{const next=amount+sizes[i];if(next>limit)return;const c=cost[amount]+(compare?price(p):0),k=count[amount]+1;if(count[next]<0||(compare?(c<cost[next]-1e-9||(Math.abs(c-cost[next])<=1e-9&&k<count[next])):k<count[next])){cost[next]=c;count[next]=k;from[next]=i}})}
- let amount=need;while(amount<=limit&&count[amount]<0)amount++;if(amount>limit)return null;
- const counts=Array(packages.length).fill(0);for(let a=amount;a>0;a-=sizes[from[a]])counts[from[a]]++;
- const lines=packages.map((p,i)=>({p,count:counts[i]})).filter(x=>x.count);
- return {lines,purchased:amount/scale,surplus:Math.max(0,amount/scale-required),ht:ht?lines.reduce((s,x)=>s+x.p.ht*x.count,0):null,ttc:ttc?lines.reduce((s,x)=>s+x.p.ttc*x.count,0):null};
+ const build=amount=>{const counts=Array(packages.length).fill(0);for(let a=amount;a>0;a-=sizes[from[a]])counts[from[a]]++;const lines=packages.map((p,i)=>({p,count:counts[i]})).filter(x=>x.count);return {lines,purchased:amount/scale,surplus:Math.max(0,amount/scale-required),ht:ht?lines.reduce((s,x)=>s+x.p.ht*x.count,0):null,ttc:ttc?lines.reduce((s,x)=>s+x.p.ttc*x.count,0):null}};
+ let minSurplus=need;while(minSurplus<=limit&&count[minSurplus]<0)minSurplus++;if(minSurplus>limit)return null;
+ let best=minSurplus;
+ if(compare)for(let a=minSurplus+1;a<=limit;a++){if(count[a]<0)continue;if(cost[a]<cost[best]-1e-9)best=a}
+ const plan=build(best);plan.rule=compare?"cost":"surplus";
+ if(best!==minSurplus)plan.alternative=build(minSurplus);
+ return plan;
 }
 function tcShow(kind,lines){const r=tcGet("tcResult");r.className="notice "+kind;r.replaceChildren(...lines.map(t=>{const d=document.createElement("div");d.textContent=t;return d}))}
 function tcCalculate(){
@@ -427,6 +433,8 @@ function tcCalculate(){
   else if(!hasPriceEntries)lines.push("Coût : aucun tarif renseigné pour ces formats.");
   else if(!pricesOk)lines.push("Coût : tarifs ignorés tant que leur source n’est pas indiquée et confirmée.");
   else lines.push("Coût : prix incomplets pour au moins un format, comparaison et total indisponibles.");
+  lines.push(plan.rule==="cost"?"Combinaison retenue : coût minimal (tous les formats ont un prix), puis reliquat minimal.":"Combinaison retenue : reliquat minimal (prix incomplets, coût non comparé).");
+  if(plan.alternative){const alt=plan.alternative,price=x=>x.ht!==null&&plan.ht!==null?fmt(x.ht)+" € HT":fmt(x.ttc)+" € TTC";lines.push(`Option au reliquat minimal : ${alt.lines.map(x=>`${x.count} × ${x.p.label}`).join(" + ")} — reliquat ${fmt(alt.surplus)} ${unit}, ${price(alt)} (soit ${price({ht:alt.ht!==null?alt.ht-plan.ht:null,ttc:alt.ttc!==null?alt.ttc-plan.ttc:null})} de plus).`)}
  }
  tcShow(reasons.length?"":"success",lines);
 }

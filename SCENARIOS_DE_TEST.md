@@ -34,6 +34,7 @@ Référence : cahier des charges du laboratoire Web V28 (§10 critères d'accept
 9. **Consommation fiable** : choisir un produit et un support, saisir la date de vérification, cocher la vérification. Attendu : mention « confirmées, sourcées et datées ».
 10. **Unités** : formats en kg pour un produit en L. Attendu : « Non calculable ».
 11. **Coût** : tarifs partiels. Attendu : pas de total. Tarifs complets, sourcés et vérifiés : coût indicatif HT/TTC, « non ferme ».
+15. **Choix des formats** : Alpha Classic Primer, un support, 100 m². Attendu : 1 × 15 L pour 188,55 € TTC (coût minimal), puis l'option au reliquat minimal affichée : 3 × 1 L + 2 × 5 L, reliquat 0,50 L, 53,49 € de plus. Sans prix complets, la combinaison au reliquat minimal est retenue.
 12. **Stockage** : saisir, actualiser. Attendu : données restaurées. Ouvrir sur un autre appareil : données absentes, car il n'y a pas de synchronisation.
 13. **Remise à zéro** : « Effacer toutes les données de test », confirmer, actualiser. Attendu : pièce vide, aucune donnée restaurée.
 14. **Mobile** : sur iPhone, pas de défilement horizontal, pas de zoom à la saisie, et la virgule décimale est acceptée.

@@ -7,7 +7,7 @@ Prototype autonome du laboratoire Web MÉTRIA, aligné sur le cahier des charges
 - Ouvertures (porte, fenêtre, baie, autre). Largeur, hauteur et mur suffisent pour les déduire. La position et l'appui sont facultatifs ; ils servent au contrôle des chevauchements et du rampant, et à l'affichage sur le plan.
 - Résultats séparés : surface brute, ouvertures déduites, surface nette. Ils sont détaillés par mur et par catégorie d'ouverture, avec un statut Complet / Provisoire / Invalide. Une donnée manquante n'est jamais remplacée par zéro.
 - Plan 2D coté généré mur par mur, facultatif. Il n'intervient pas dans les surfaces.
-- Consommation par groupe homogène (règles V10). La consommation théorique, les quantités achetées et le reliquat sont affichés séparément. La combinaison de formats minimise d'abord le reliquat. Le coût n'est comparé que si tous les formats ont un prix. Aucun coefficient de perte n'est ajouté. Un résultat sans donnée technique confirmée, sourcée **et datée** est affiché comme « donnée de test ».
+- Consommation par groupe homogène (règles V10). La consommation théorique, les quantités achetées et le reliquat sont affichés séparément. La combinaison de formats est la moins chère quand tous les formats ont un prix ; l'option au reliquat minimal est alors affichée pour comparaison. Sinon, c'est la combinaison au reliquat minimal qui est retenue. Aucun coefficient de perte n'est ajouté. Un résultat sans donnée technique confirmée, sourcée **et datée** est affiché comme « donnée de test ».
 - Le coût matière reste indicatif et n'est jamais présenté comme un prix ferme. Il n'y a ni devis, ni main-d'œuvre, ni TVA, ni marge.
 
 ## Stockage
@@ -26,6 +26,6 @@ Le **Polyfilla F210** n'a pas de rendement publié : il ne peut donc pas être c
 
 Les tarifs sont des relevés datés, non maintenus et variables selon le vendeur ; seuls les montants sourcés sont préremplis. Toutes les références n'ont pas un prix pour chacun de leurs formats ; sans prix pour tous les formats, le coût n'est pas comparé.
 
-Voir `SCENARIOS_DE_TEST.md` pour l’inventaire et les scénarios d’acceptation, et `docs/` pour le cahier des charges V29.
+Voir `SCENARIOS_DE_TEST.md` pour l’inventaire et les scénarios d’acceptation, et `docs/` pour le cahier des charges V30.
 
 Adresse de test (GitHub Pages) : https://willymrs.github.io/metria-laboratoire-web/
