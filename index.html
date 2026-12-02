@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#30204f">
-<title>MÉTRIA — Métrage V22</title>
+<title>MÉTRIA — Métrage V23</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MÉTRIA">
 <link rel="manifest" href="manifest.webmanifest">
@@ -60,10 +60,11 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)!important}}
 .grid>label:not(.check):not(.hidden),.roombar>label:not(.hidden){display:block!important}.grid>label:not(.check)>select,.grid>label:not(.check)>input,.roombar>label>select{display:block;width:100%!important;min-width:0!important;max-width:100%!important;margin-top:5px}
 .grid>label:not(.check),.roombar>label{overflow:hidden;padding:3px;margin:-3px}.panel{overflow-x:clip}
+.resultline b{white-space:nowrap}
 </style>
 </head>
 <body>
-<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V22</div></div><span class="status">Outil Web</span></header>
+<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V23</div></div><span class="status">Outil Web</span></header>
 <main>
 <section class="intro"><h1>Mesurer un logement</h1><p>Ajoute les pièces, saisis les murs et les ouvertures : surfaces, quantités et liste d’achat se calculent automatiquement.</p></section>
 <section class="panel projectbar">
@@ -116,6 +117,13 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 <div class="resultline"><span>Surface au sol</span><b id="floorArea">—</b></div>
 <div class="resultline"><span>Surface de plafond</span><b id="ceilingArea">—</b></div>
 <div id="floorInfo" class="muted"></div>
+<h3>Linéaires et annexes</h3>
+<div class="resultline"><span>Périmètre</span><b id="perimeter">—</b></div>
+<div class="resultline"><span>Plinthes (périmètre − ouvertures au sol)</span><b id="skirting">—</b></div>
+<div class="resultline"><span>Embrasures</span><b id="reveals">—</b></div>
+<div class="resultline"><span>Portes à peindre (vantaux)</span><b id="doorLeaves">—</b></div>
+<div class="resultline"><span>Huisseries à peindre</span><b id="doorFrames">—</b></div>
+<div id="annexInfo" class="muted">Embrasures et portes à peindre : à renseigner dans « Détails » de chaque ouverture.</div>
 <h3>Détail par mur</h3>
 <div id="wallResults" class="muted">—</div>
 <h3>Ouvertures par catégorie</h3>
@@ -130,7 +138,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 <label>Produit<select id="tcProduct"><option value="">Saisie manuelle (aucun produit)</option></select></label>
 <label id="tcSupportWrap">Support<select id="tcSupport" disabled><option value="">Choisis d’abord un produit</option></select></label>
 <label>Surface<select id="tcAreaScope"></select></label>
-<label id="tcAreaPartWrap">Partie<select id="tcAreaPart"><option value="walls">Murs (surface nette)</option><option value="ceiling">Plafond</option><option value="wallsCeiling">Murs + plafond</option><option value="floor">Sol</option></select></label>
+<label id="tcAreaPartWrap">Partie<select id="tcAreaPart"><option value="walls">Murs (surface nette)</option><option value="ceiling">Plafond</option><option value="wallsCeiling">Murs + plafond</option><option value="floor">Sol</option><option value="reveals">Embrasures</option><option value="doors">Portes à peindre</option></select></label>
 <label id="tcAreaWrap" class="hidden">Surface (m²)<input id="tcArea" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 42"></label>
 <label id="tcCoatsWrap">Nombre de couches<input id="tcCoats" type="text" inputmode="numeric" autocomplete="off" value="2"></label>
 <label id="tcThicknessWrap" class="hidden">Épaisseur moyenne (mm)<input id="tcThickness" type="text" inputmode="decimal" autocomplete="off" placeholder="Pour les enduits"><small id="tcThicknessHint" class="muted"></small></label>
@@ -176,7 +184,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </section>
 </aside>
 </div>
-<div class="footer">MÉTRIA Web V22 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
+<div class="footer">MÉTRIA Web V23 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
 </main>
 <section id="report" class="report" aria-hidden="true"></section>
 <script src="metria-core.js"></script>
@@ -222,8 +230,8 @@ function renderOpenings(){
   const row=document.createElement("div");row.className="openingrow";
   const open=openOpeningDetails.has(i);
   const num=(k,label,ph)=>`<input aria-label="${label}" title="${label}" type="text" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${esc(shown(o[k]))}" data-o="${i}" data-k="${k}">`;
-  const posInfo=readNumber(o.offset)!==null?"Détails ✓":"Détails";
-  row.innerHTML=`<div class="field"><label>Type</label><select data-o="${i}" data-k="type">${OPENING_TYPES.map(t=>`<option ${o.type===t?"selected":""}>${t}</option>`).join("")}</select></div><div class="field"><label>Mur</label><select data-o="${i}" data-k="wall">${walls.map((_,j)=>`<option value="${j+1}" ${o.wall===j+1?"selected":""}>${j+1}</option>`).join("")}</select></div><div class="field"><label>L × H (m)</label><div class="pair">${num("width","Largeur","L")}${num("height","Hauteur","H")}</div></div><button class="linkbtn" data-otoggle="${i}" aria-expanded="${open}">${posInfo} ${open?"▴":"▾"}</button><button class="danger smallbtn" data-oremove="${i}" aria-label="Supprimer l’ouverture ${i+1}">×</button>${o.preset?`<div class="details"><span class="badge warn">Dimensions types — à vérifier</span></div>`:""}${open?`<div class="details"><div class="field"><label>Position depuis le début du mur (m)</label>${num("offset","Position depuis le début du mur (facultatif)","Facultatif")}</div><div class="field"><label>Hauteur d’appui (m)</label>${num("sill","Hauteur d’appui (facultatif)",o.type==="Porte"?"0 (au sol)":"Facultatif")}</div></div>`:""}`;
+  const extra=[readNumber(o.reveal)!==null?"embrasure":"",o.type==="Porte"&&Number(o.paintFaces)>0?"à peindre":""].filter(Boolean),posInfo=(readNumber(o.offset)!==null||extra.length?"Détails ✓":"Détails")+(extra.length?" ("+extra.join(", ")+")":"");
+  row.innerHTML=`<div class="field"><label>Type</label><select data-o="${i}" data-k="type">${OPENING_TYPES.map(t=>`<option ${o.type===t?"selected":""}>${t}</option>`).join("")}</select></div><div class="field"><label>Mur</label><select data-o="${i}" data-k="wall">${walls.map((_,j)=>`<option value="${j+1}" ${o.wall===j+1?"selected":""}>${j+1}</option>`).join("")}</select></div><div class="field"><label>L × H (m)</label><div class="pair">${num("width","Largeur","L")}${num("height","Hauteur","H")}</div></div><button class="linkbtn" data-otoggle="${i}" aria-expanded="${open}">${posInfo} ${open?"▴":"▾"}</button><button class="danger smallbtn" data-oremove="${i}" aria-label="Supprimer l’ouverture ${i+1}">×</button>${o.preset?`<div class="details"><span class="badge warn">Dimensions types — à vérifier</span></div>`:""}${open?`<div class="details"><div class="field"><label>Position depuis le début du mur (m)</label>${num("offset","Position depuis le début du mur (facultatif)","Facultatif")}</div><div class="field"><label>Hauteur d’appui (m)</label>${num("sill","Hauteur d’appui (facultatif)",o.type==="Porte"?"0 (au sol)":"Facultatif")}</div><div class="field"><label>Profondeur d’embrasure (m)</label>${num("reveal","Profondeur d’embrasure (facultatif)","Ex. 0,20")}</div>${o.type==="Porte"?`<div class="field"><label>Porte à peindre</label><select data-o="${i}" data-k="paintFaces"><option value="0" ${!(Number(o.paintFaces)>0)?"selected":""}>Non</option><option value="1" ${Number(o.paintFaces)===1?"selected":""}>Oui, 1 face</option><option value="2" ${Number(o.paintFaces)===2?"selected":""}>Oui, 2 faces</option></select></div>`:""}</div>`:""}`;
   $("openings").append(row);
  });
 }
@@ -231,7 +239,7 @@ function safeStoredState(raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))throw new Error("Format de sauvegarde invalide.");
  const arr=(v,max)=>{if(!Array.isArray(v)||v.length>max)throw new Error("Données trop volumineuses ou invalides.");return v};
  const num=v=>{if(v===null||v===undefined||v==="")return null;const n=readNumber(v);if(n===null||Math.abs(n)>1000000)throw new Error("Une valeur numérique est invalide.");return n};
- return {...raw,walls:arr(raw.walls??[],100).map(w=>({length:num(w.length),startHeight:num(w.startHeight??w.height),endHeight:num(w.endHeight??w.height),rampant:w.rampant===undefined?undefined:!!w.rampant,turn:num(w.turn)})),openings:arr(raw.openings??[],300).map(o=>({wall:num(o.wall),type:OPENING_TYPES.includes(o.type)?o.type:"Autre",width:num(o.width),height:num(o.height),offset:num(o.offset),sill:num(o.sill),preset:!!o.preset}))};
+ return {...raw,walls:arr(raw.walls??[],100).map(w=>({length:num(w.length),startHeight:num(w.startHeight??w.height),endHeight:num(w.endHeight??w.height),rampant:w.rampant===undefined?undefined:!!w.rampant,turn:num(w.turn)})),openings:arr(raw.openings??[],300).map(o=>({wall:num(o.wall),type:OPENING_TYPES.includes(o.type)?o.type:"Autre",width:num(o.width),height:num(o.height),offset:num(o.offset),sill:num(o.sill),preset:!!o.preset,reveal:num(o.reveal),paintFaces:[0,1,2].includes(Number(o.paintFaces))?Number(o.paintFaces):0}))};
 }
 // Anciennes sauvegardes : hauteurs explicites identiques à la pièce => hauteur héritée ; hauteurs différentes => rampant.
 function normalizeWalls(list,h){return list.map(w=>{if(w.rampant!==undefined)return {...w,rampant:!!w.rampant,endHeight:w.rampant?w.endHeight:null};const s=w.startHeight,e=w.endHeight;if(s!==null&&e!==null&&Math.abs(s-e)>EPS)return {...w,rampant:true};const v=s??e;return {...w,rampant:false,startHeight:v!==null&&h!==null&&Math.abs(v-h)<EPS?null:v,endHeight:null}})}
@@ -252,8 +260,9 @@ function renderResults(a){
 }
 let lastAnalysis=null,tcReady=false;
 function renderFloorCeiling(){const fc=MetriaCore.floorAndCeiling(walls);$("floorArea").textContent=fc.floor!==null?fmt(fc.floor)+" m²":"Non calculable";$("ceilingArea").textContent=fc.ceiling!==null?fmt(fc.ceiling)+" m²":"Non calculable";const why=fc.reason||fc.ceilingReason;$("floorInfo").textContent=why?"Sol / plafond : "+why:"Plafond supposé plat, sans trémie ni retombée déduite.";$("floorInfo").className="muted"}
+function renderAnnexes(){const a=MetriaCore.linearsAndAnnexes(walls,openings),m=v=>fmt(v)+" m",p=a.partial?" (provisoire)":"";$("perimeter").textContent=a.perimeter===null?"Incomplet":m(a.perimeter);$("skirting").textContent=a.skirting===null?"Incomplet":m(a.skirting)+p;$("reveals").textContent=a.revealCount?fmt(a.reveals)+" m²"+p:"—";$("doorLeaves").textContent=a.doorCount?fmt(a.doorLeaves)+" m²"+p:"—";$("doorFrames").textContent=a.doorCount?m(a.doorFrames)+p:"—";$("annexInfo").textContent=a.notes.length?a.notes.join(" "):"Embrasures (tableaux et linteau, sans appui) et portes à peindre : à renseigner dans « Détails » de chaque ouverture. Huisseries en mètres linéaires."}
 function calculate(){
- const a=analyseRoom(walls,openings,roomHeight());lastAnalysis=a;renderResults(a);renderFloorCeiling();
+ const a=analyseRoom(walls,openings,roomHeight());lastAnalysis=a;renderResults(a);renderFloorCeiling();renderAnnexes();
  updateClosure();renderFloorPlan();if(tcReady)tcCalculate();schedulePersist();
 }
 function closureVector(ws=walls){if(!ws.length)return null;let x=0,y=0,heading=0;for(let i=0;i<ws.length;i++){const l=readNumber(ws[i].length),t=readNumber(ws[i].turn);if(!(l>0)||t===null)return null;const r=heading*Math.PI/180;x+=l*Math.cos(r);y+=l*Math.sin(r);heading+=t}return {x,y,angle:heading}}
@@ -492,7 +501,7 @@ function buildReport(){
  const per=rooms.map(r=>({r,s:MetriaCore.roomSurfaces(r)}));
  const sum=(k)=>{const vals=per.map(x=>k==="walls"?(x.s.walls.status==="complete"?x.s.walls.net:null):x.s[k]);return {v:vals.reduce((a,b)=>a+(b??0),0),partial:vals.some(v=>v===null)}};
  const tw=sum("walls"),tf=sum("floor"),tc=sum("ceiling"),tot=x=>x.partial?(x.v?fmt(x.v)+" m² (partiel)":"—"):fmt(x.v)+" m²";
- html+=`<h2>Synthèse du logement</h2><table><thead><tr><th>Pièce</th><th class="n">Murs (nets)</th><th class="n">Sol</th><th class="n">Plafond</th><th>Statut</th></tr></thead><tbody>${per.map(({r,s})=>`<tr><td>${esc(r.name)}</td><td class="n">${s.walls.status==="complete"?m2(s.walls.net):"—"}</td><td class="n">${m2(s.floor)}</td><td class="n">${m2(s.ceiling)}</td><td>${statusLabel[s.walls.status]}</td></tr>`).join("")}<tr class="r-total"><td>Total</td><td class="n">${tot(tw)}</td><td class="n">${tot(tf)}</td><td class="n">${tot(tc)}</td><td></td></tr></tbody></table>`;
+ html+=`<h2>Synthèse du logement</h2><table><thead><tr><th>Pièce</th><th class="n">Murs (nets)</th><th class="n">Sol</th><th class="n">Plafond</th><th class="n">Plinthes</th><th>Statut</th></tr></thead><tbody>${per.map(({r,s})=>`<tr><td>${esc(r.name)}</td><td class="n">${s.walls.status==="complete"?m2(s.walls.net):"—"}</td><td class="n">${m2(s.floor)}</td><td class="n">${m2(s.ceiling)}</td><td class="n">${s.annexes.skirting===null?"—":fmt(s.annexes.skirting)+" m"}</td><td>${statusLabel[s.walls.status]}</td></tr>`).join("")}<tr class="r-total"><td>Total</td><td class="n">${tot(tw)}</td><td class="n">${tot(tf)}</td><td class="n">${tot(tc)}</td><td class="n">${per.every(x=>x.s.annexes.skirting!==null)?fmt(per.reduce((a,x)=>a+x.s.annexes.skirting,0))+" m":"—"}</td><td></td></tr></tbody></table>`;
  // Détail par pièce
  per.forEach(({r,s})=>{
   const roomH=readNumber(r.defaultHeight),plan=buildPlan(r.walls,r.openings);
@@ -501,7 +510,8 @@ function buildReport(){
   html+=`<table><thead><tr><th>Mur</th><th class="n">Longueur</th><th class="n">Hauteur</th><th>Forme</th><th class="n">Brute</th><th class="n">Ouvertures</th><th class="n">Nette</th></tr></thead><tbody>${s.walls.walls.map(w=>`<tr><td>${w.n}</td><td class="n">${h(w.L)}</td><td class="n">${w.h0===null?"—":Math.abs((w.h1??w.h0)-w.h0)<1e-9?h(w.h0):fmt(w.h0)+" → "+h(w.h1)}</td><td>${w.shape}</td><td class="n">${m2(w.gross)}</td><td class="n">${w.count?"− "+m2(w.deduct):"—"}</td><td class="n">${m2(w.net)}</td></tr>`).join("")}<tr class="r-total"><td colspan="4">Total murs</td><td class="n">${m2(s.walls.gross)}</td><td class="n">− ${m2(s.walls.deduct)}</td><td class="n">${s.walls.status==="complete"?m2(s.walls.net):"Incomplet"}</td></tr></tbody></table>`;
   if(r.openings.length)html+=`<table><thead><tr><th>Ouverture</th><th>Type</th><th>Mur</th><th class="n">L × H</th><th class="n">Position / appui</th><th>Remarque</th></tr></thead><tbody>${r.openings.map((o,i)=>{const issue=s.walls.issues.find(t=>t.startsWith(`Ouverture ${i+1} :`));return `<tr><td>${i+1}</td><td>${esc(o.type)}</td><td>${esc(o.wall)}</td><td class="n">${o.width===null||o.height===null?"—":fmt(o.width)+" × "+fmt(o.height)+" m"}</td><td class="n">${o.offset===null||o.offset===undefined?"—":h(o.offset)} / ${o.sill===null||o.sill===undefined?"—":h(o.sill)}</td><td>${issue?esc(issue.replace(/^Ouverture \d+ : /,"")):o.preset?"Dimensions types, à vérifier":""}</td></tr>`}).join("")}</tbody></table>`;
   html+=`<p class="r-sub">Sol : ${s.floor!==null?m2(s.floor):"non calculable"} · Plafond : ${s.ceiling!==null?m2(s.ceiling):"non calculable"}${s.ceilingReason||s.floorReason?" — "+esc(s.ceilingReason||s.floorReason):""}</p>`;
-  const alerts=[...s.walls.issues,...s.walls.notes];
+  const ax=s.annexes;html+=`<p class="r-sub">Périmètre : ${ax.perimeter===null?"incomplet":fmt(ax.perimeter)+" m"} · Plinthes : ${ax.skirting===null?"—":fmt(ax.skirting)+" m"}${ax.revealCount?" · Embrasures : "+fmt(ax.reveals)+" m²":""}${ax.doorCount?" · Portes à peindre : "+fmt(ax.doorLeaves)+" m² · Huisseries : "+fmt(ax.doorFrames)+" m":""}${ax.partial?" (provisoire)":""}</p>`;
+  const alerts=[...s.walls.issues,...s.walls.notes,...ax.notes];
   if(alerts.length)html+=`<ul class="r-alerts">${alerts.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`;
   html+=`</section>`;
  });
@@ -521,7 +531,7 @@ function buildReport(){
  // Sources
  const used=[...new Set(tcGroups.map(g=>g.tcProduct).filter(Boolean))].map(id=>tcCatalog.find(p=>p.id===id)).filter(Boolean);
  if(used.length)html+=`<h2>Sources des données produits</h2><ul class="r-sources">${used.map(p=>{const pr=tcPriceCatalog[p.id];return `<li><b>${esc(p.name)}</b> (${esc(p.manufacturer)}) : fiche ${esc(p.source)}${p.checkedAt?", contrôlée le "+esc(p.checkedAt):""}.${pr?" Prix relevés le "+esc(pr.date)+" : "+pr.sources.map(s=>esc(s.label)).join(" ; ")+".":""}</li>`}).join("")}</ul>`;
- html+=`<p class="r-foot">Document généré par MÉTRIA Web V22 le ${esc(now.toLocaleString("fr-FR"))}. Prix variables selon le vendeur ; hors main-d’œuvre.</p>`;
+ html+=`<p class="r-foot">Document généré par MÉTRIA Web V23 le ${esc(now.toLocaleString("fr-FR"))}. Prix variables selon le vendeur ; hors main-d’œuvre.</p>`;
  $("report").innerHTML=html;
  return title;
 }

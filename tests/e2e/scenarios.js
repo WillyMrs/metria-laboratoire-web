@@ -1,4 +1,4 @@
-// Exécution automatisée des 31 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 33 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const PW=require('playwright'),{devices}=PW;
@@ -224,6 +224,22 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  const [dl31]=await Promise.all([p.waitForEvent('download'),p.click('#exportData')]);
  const s31b=await t('backupStatus'),c31b=await p.$eval('#backupStatus',e=>e.className);
  check(31,'Rappel de sauvegarde',s31a.includes('jamais été exporté')&&c31a==='notice'&&s31b.includes('aujourd’hui')&&c31b==='muted'&&/^metria-chantier-a-\d{4}-\d{2}-\d{2}\.json$/.test(dl31.suggestedFilename()),`avant : « ${s31a.slice(0,45)} » (${c31a}) ; après export « ${dl31.suggestedFilename()} » : « ${s31b.slice(0,60)} » (${c31b})`);
+ // 32 : linéaires et embrasures
+ step=32;
+ await p.click('#reset');await p.fill('#rectLength','4,2');await p.fill('#rectWidth','3,6');await p.click('#applyRect');
+ await p.selectOption('#presetWall','1');await p.click('[data-preset="1"]');
+ await p.selectOption('#presetWall','2');await p.click('[data-preset="4"]');
+ const per32=await t('perimeter'),sk32=await t('skirting');
+ await p.click('[data-otoggle="1"]');await p.fill('[data-o="1"][data-k="reveal"]','0,2');
+ const rv32=await t('reveals');
+ check(32,'Linéaires et embrasures',per32==='15,60 m'&&sk32==='14,77 m'&&rv32==='0,78 m²',`périmètre ${per32}, plinthes ${sk32} (15,60 − porte 0,83), embrasure fenêtre 1,20 × 1,35 sur 0,20 m → ${rv32} (0,2 × (2 × 1,35 + 1,20) = 0,78)`);
+ // 33 : portes à peindre
+ step=33;
+ await p.click('[data-otoggle="0"]');await p.selectOption('[data-o="0"][data-k="paintFaces"]','2');
+ const dl33=await t('doorLeaves'),df33=await t('doorFrames');
+ await p.selectOption('#tcProduct','METRIA-PT-SIK-ALPHA-CLASSIC-MAT');await p.selectOption('#tcSupport',{index:1});await p.selectOption('#tcAreaPart','doors');
+ const r33=await t('tcResult');
+ check(33,'Portes à peindre',dl33==='3,39 m²'&&df33==='4,91 m'&&r33.includes('Surface : 3,39 m² (portes à peindre'),`vantaux ${dl33} (0,83 × 2,04 × 2), huisseries ${df33} (2 × 2,04 + 0,83) ; calcul « ${(r33.match(/Surface : [^)]*\)/)||[''])[0]} »`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
@@ -233,5 +249,5 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==31||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==33||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);console.error(`ARRÊT pendant le scénario ${step} [${ENGINE}] :`,e.message);process.exit(1)});

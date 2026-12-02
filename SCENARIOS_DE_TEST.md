@@ -1,10 +1,10 @@
-# MÉTRIA Web V22 — scénarios de test
+# MÉTRIA Web V23 — scénarios de test
 
-Référence : cahier des charges de MÉTRIA Web V34 (§10 critères d'acceptation, §11 inventaire).
+Référence : cahier des charges de MÉTRIA Web V35 (§10 critères d'acceptation, §11 inventaire).
 
-Ces 31 scénarios sont joués automatiquement dans deux navigateurs, Chromium et WebKit (le moteur de Safari), sur PC et en émulation iPhone, par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
+Ces 33 scénarios sont joués automatiquement dans deux navigateurs, Chromium et WebKit (le moteur de Safari), sur PC et en émulation iPhone, par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
 
-Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'accueil (25) et le mode avion (26). Ces deux scénarios ont été validés sur iPhone le 2 décembre 2026. L'inventaire des fonctions figure au §11 du cahier des charges V34.
+Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'accueil (25) et le mode avion (26). Ces deux scénarios ont été validés sur iPhone le 2 décembre 2026. L'inventaire des fonctions figure au §11 du cahier des charges V35.
 
 ## Scénarios d'acceptation (§10)
 
@@ -39,3 +39,5 @@ Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'acc
 29. **Dupliquer une pièce** : pièce « Chambre » avec une porte, « Dupliquer ». Attendu : « Chambre (copie) » avec les mêmes murs, ouvertures et surfaces.
 30. **Plusieurs relevés** : nommer le relevé « Chantier A », « + Nouveau relevé » nommé « Chantier B » (3 × 3), revenir à A puis à B. Attendu : chaque relevé retrouve ses propres données ; « Dupliquer » crée « Chantier B (copie) » ; « Supprimer » l'enlève ; après actualisation, le dernier relevé ouvert est restauré.
 31. **Rappel de sauvegarde** : relevé jamais exporté. Attendu : message « Ce relevé n’a encore jamais été exporté… » mis en évidence ; après « Exporter une sauvegarde », « Dernière sauvegarde exportée… aujourd’hui ». Le rappel revient après 14 jours.
+32. **Linéaires et embrasures** : pièce 4,20 × 3,60, « + Porte 83 × 204 » sur le mur 1, « + Fenêtre 120 × 135 » sur le mur 2, profondeur d’embrasure 0,20 m pour la fenêtre (Détails). Attendu : périmètre 15,60 m, plinthes 14,77 m (périmètre moins la porte), embrasures 0,78 m² (0,20 × (2 × 1,35 + 1,20), sans l’appui).
+33. **Portes à peindre** : Détails de la porte, « Oui, 2 faces ». Attendu : vantaux 3,39 m² (0,83 × 2,04 × 2), huisseries 4,91 m (2 × 2,04 + 0,83). Un calcul avec la partie « Portes à peindre » reprend 3,39 m².

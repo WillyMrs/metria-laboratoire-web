@@ -95,6 +95,22 @@ test("sol et plafond : rectangle, forme en L, contour ouvert, plafond en pente",
   near(s.floor, 12); assert.equal(s.ceiling, null);
 });
 
+test("linéaires et annexes : périmètre, plinthes, embrasures, portes et huisseries", () => {
+  const door = { wall: 1, type: "Porte", width: 0.83, height: 2.04, paintFaces: 2 };
+  const win = { wall: 2, type: "Fenêtre", width: 1.2, height: 1.15, sill: 0.9, reveal: 0.2 };
+  const a = C.linearsAndAnnexes(rect(4.2, 3.6), [door, win]);
+  near(a.perimeter, 15.6); near(a.skirting, 15.6 - 0.83);
+  near(a.reveals, 0.2 * (2 * 1.15 + 1.2));
+  near(a.doorLeaves, 0.83 * 2.04 * 2); near(a.doorFrames, 2 * 2.04 + 0.83);
+  assert.equal(a.partial, false);
+  const missing = C.linearsAndAnnexes(rect(4.2, 3.6), [{ wall: 1, type: "Porte", width: 0.83, height: null }]);
+  assert.equal(missing.partial, true);
+  assert.equal(C.linearsAndAnnexes([wall(4), wall(null)], []).perimeter, null);
+  const r = room(rect(4.2, 3.6), [door, win]);
+  near(C.partArea(r, "reveals").area, 0.2 * 3.5); near(C.partArea(r, "doors").area, 0.83 * 2.04 * 2);
+  assert.equal(C.partArea(room(rect(4, 3), []), "doors").area, null);
+});
+
 test("surface d'un calcul : pièce, murs + plafond, logement, pièce incomplète nommée", () => {
   const r1 = room(rect(4, 3), [], "2.5", 1, "Séjour"), r2 = room(rect(3, 3), [], "2.5", 2, "Chambre");
   near(C.resolveArea(1, "walls", [r1, r2]).area, 35);

@@ -139,15 +139,39 @@
     return { floor, ceiling: sloped ? null : floor, gap: c.gap, ceilingReason: sloped ? "plafond en pente (mur rampant) : surface de plafond non calculée." : null };
   }
 
+  /** Linéaires et surfaces annexes d'une pièce : périmètre, plinthes, embrasures, portes et huisseries à peindre.
+   * Plinthes = périmètre − largeur des ouvertures au sol (portes, baies, appui à 0).
+   * Embrasure = profondeur × (2 × hauteur + largeur) : tableaux et linteau, sans l'appui.
+   * Porte à peindre = largeur × hauteur × nombre de faces ; huisserie = 2 × hauteur + largeur (linéaire). */
+  function linearsAndAnnexes(roomWalls, roomOpenings) {
+    const fm = v => String(Math.round(v * 100) / 100).replace(".", ",");
+    const lengths = roomWalls.map(w => readNumber(w.length));
+    const perimeter = lengths.length && lengths.every(l => l !== null && l > 0) ? lengths.reduce((a, b) => a + b, 0) : null;
+    let floorWidth = 0, reveals = 0, leaves = 0, frames = 0, revealCount = 0, doorCount = 0, partial = false;
+    const notes = [];
+    roomOpenings.forEach((o, i) => {
+      const w = readNumber(o.width), h = readNumber(o.height), d = readNumber(o.reveal), faces = Number(o.paintFaces) || 0;
+      if (!(w > 0 && h > 0)) { if (o.type === "Porte" || o.type === "Baie" || d !== null || faces) partial = true; return; }
+      if (o.type === "Porte" || o.type === "Baie" || readNumber(o.sill) === 0) floorWidth += w;
+      if (d !== null) {
+        if (d <= 0) notes.push(`Ouverture ${i + 1} : profondeur d’embrasure invalide, ignorée.`);
+        else { reveals += d * (2 * h + w); revealCount++; if (d > 1) notes.push(`Ouverture ${i + 1} : profondeur d’embrasure de ${fm(d)} m inhabituelle (saisie en cm ?).`); }
+      }
+      if (o.type === "Porte" && faces > 0) { leaves += w * h * Math.min(2, faces); frames += 2 * h + w; doorCount++; }
+    });
+    if (partial) notes.push("Linéaires et annexes provisoires : au moins une porte, une baie ou une embrasure n’a pas ses dimensions.");
+    return { perimeter, skirting: perimeter === null ? null : Math.max(0, perimeter - floorWidth), floorOpeningsWidth: floorWidth, reveals, revealCount, doorLeaves: leaves, doorFrames: frames, doorCount, partial, notes };
+  }
+
   /** Surfaces d'une pièce, toutes parties confondues. */
   function roomSurfaces(room) {
     const h = readNumber(room.defaultHeight);
     const walls = analyseRoom(room.walls || [], room.openings || [], h);
     const fc = floorAndCeiling(room.walls || []);
-    return { walls, floor: fc.floor, ceiling: fc.ceiling, floorReason: fc.reason || null, ceilingReason: fc.reason || fc.ceilingReason || null };
+    return { walls, floor: fc.floor, ceiling: fc.ceiling, floorReason: fc.reason || null, ceilingReason: fc.reason || fc.ceilingReason || null, annexes: linearsAndAnnexes(room.walls || [], room.openings || []) };
   }
 
-  const PARTS = { walls: "murs", ceiling: "plafond", wallsCeiling: "murs + plafond", floor: "sol" };
+  const PARTS = { walls: "murs", ceiling: "plafond", wallsCeiling: "murs + plafond", floor: "sol", reveals: "embrasures", doors: "portes à peindre" };
   /** Surface d'une partie d'une pièce ; null + raison si non calculable. */
   function partArea(room, part) {
     const s = roomSurfaces(room), name = `« ${room.name} »`;
@@ -160,6 +184,12 @@
       if (!wallsOk) return { area: null, missing: why.walls };
       if (s.ceiling === null) return { area: null, missing: why.ceiling };
       return { area: s.walls.net + s.ceiling };
+    }
+    if (part === "reveals" || part === "doors") {
+      const a = s.annexes, v = part === "reveals" ? a.reveals : a.doorLeaves, n = part === "reveals" ? a.revealCount : a.doorCount;
+      if (a.partial) return { area: null, missing: `annexes de ${name} provisoires : dimensions d’ouverture manquantes.` };
+      if (!n) return { area: null, missing: part === "reveals" ? `aucune profondeur d’embrasure saisie pour ${name}.` : `aucune porte à peindre dans ${name}.` };
+      return { area: v };
     }
     return { area: null, missing: "partie de surface inconnue." };
   }
@@ -286,5 +316,5 @@
     return { lines: out, skipped, total };
   }
 
-  return { EPS, OPENING_TYPES, PLAUSIBLE, PARTS, readNumber, rectangleUnionArea, analyseRoom, contour, floorAndCeiling, roomSurfaces, partArea, resolveArea, priceNumber, parsePackages, optimizePackages, computeConsumption, shoppingList };
+  return { EPS, OPENING_TYPES, PLAUSIBLE, PARTS, linearsAndAnnexes, readNumber, rectangleUnionArea, analyseRoom, contour, floorAndCeiling, roomSurfaces, partArea, resolveArea, priceNumber, parsePackages, optimizePackages, computeConsumption, shoppingList };
 });
