@@ -1,4 +1,4 @@
-# MÉTRIA — laboratoire Web de test (V18)
+# MÉTRIA — laboratoire Web de test (V18.1)
 
 Prototype autonome du laboratoire Web MÉTRIA, aligné sur le cahier des charges du laboratoire Web V28. Il sert à tester les règles de métrage et de consommation de MÉTRIA iOS. Ce n'est ni une application commerciale ni un outil professionnel. Ce dépôt ne contient pas les sources natives iOS.
 
@@ -16,7 +16,15 @@ Les données sont enregistrées automatiquement dans le `localStorage` du naviga
 
 ## Bibliothèque produits
 
-Les tarifs par conditionnement restent partiels : seuls les montants sourcés sont préremplis. Les épaisseurs préremplies pour les enduits sont des bornes hautes de fiche technique, à ajuster. Le rendement des EVALUX 12 L n'est pas renseigné. Les fiches du catalogue n'ont pas encore de date de vérification technique (champ `checkedAt`). Tant qu'il n'est pas renseigné, leurs résultats sont signalés comme données de test.
+23 références (primaires, enduits, peintures). Leurs données techniques ont été recontrôlées le 2 décembre 2026 sur les fiches techniques ou les pages des fabricants (champ `checkedAt`). La source de chaque référence est la fiche technique quand elle existe. Quand une fiche donne une plage, la borne prudente est retenue : le plus petit rendement, ou la plus forte consommation. Le détail de chaque valeur est indiqué dans `technicalNote`.
+
+Restent non fiables, et donc signalées comme données de test :
+- **EVALUX Mat et Velours 12 L** : aucun rendement publié.
+- **Primaire d'accrochage Mapei** : la fiche technique est introuvable et la page du vendeur se contredit (kg ou litres).
+
+Le **Polyfilla F210** n'a pas de rendement publié : il ne peut donc pas être calculé.
+
+Les tarifs sont des relevés datés, non maintenus et variables selon le vendeur ; seuls les montants sourcés sont préremplis. Toutes les références n'ont pas un prix pour chacun de leurs formats ; sans prix pour tous les formats, le coût n'est pas comparé.
 
 Voir `SCENARIOS_DE_TEST.md` pour l’inventaire et les scénarios d’acceptation, et `docs/` pour le cahier des charges V29.
 
