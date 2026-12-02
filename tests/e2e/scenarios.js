@@ -171,7 +171,7 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  step=19;
  const overflow=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
  const dims=await q.evaluate(()=>`scrollWidth ${document.documentElement.scrollWidth}, innerWidth ${innerWidth}`);
- const wide=overflow?[]:await q.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>document.documentElement.clientWidth+0.5).map(e=>{const r=e.getBoundingClientRect();return `${e.tagName.toLowerCase()}${e.id?'#'+e.id:''}${e.className&&typeof e.className==='string'?'.'+e.className.split(' ').join('.'):''} (${Math.round(r.right)} px)`}).slice(0,8));
+ const wide=overflow?[]:await q.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+0.5).map(e=>{const r=e.getBoundingClientRect();return `${e.tagName.toLowerCase()}${e.id?'#'+e.id:''}${e.className&&typeof e.className==='string'?'.'+e.className.split(' ').join('.'):''} (${Math.round(r.right)} px)`}).slice(0,8));
  const small=await q.$$eval('input:not([type=checkbox]):not([type=file]),select',els=>els.filter(e=>e.offsetParent!==null&&parseFloat(getComputedStyle(e).fontSize)<16).length);
  await q.click('#reset');await q.tap('#rectLength');await q.fill('#rectLength','4,2');await q.fill('#rectWidth','3,6');await q.tap('#applyRect');
  const comma=((await q.textContent('#grossArea'))||'').trim();
