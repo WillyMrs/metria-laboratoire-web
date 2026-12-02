@@ -1,25 +1,8 @@
-# Laboratoire Web V19 — inventaire et scénarios de test
+# MÉTRIA Web V20 — scénarios de test
 
-Référence : cahier des charges du laboratoire Web V31 (§10 critères d'acceptation, §11 inventaire).
+Référence : cahier des charges de MÉTRIA Web V32 (§10 critères d'acceptation, §11 inventaire).
 
-## Inventaire des fonctions
-
-| CdC | Fonction | État V19 |
-|---|---|---|
-| 4.1 | Créer, renommer, réinitialiser, supprimer une pièce | Présent |
-| 4.1 | Pièce rectangulaire sans outil graphique | Présent (saisie rapide longueur × largeur, murs réduits à leur longueur) |
-| 4.2 | Murs rectangulaires et trapézoïdaux / rampants linéaires | Présent ; autres formes absentes |
-| 4.2 | Résultats par mur | Présent |
-| 4.3 | Dessin 2D facultatif | Partiel : plan automatique mur par mur ; pas de dessin point par point ni de correction graphique |
-| 4.4 | Ouvertures, position facultative, chevauchement, dépassement | Présent |
-| 4.4 | Embrasures, linteaux, appuis, retours | Absent (non déduits, volontairement) |
-| 4.5 | Brut / déductions / net séparés, par mur et par catégorie, statut provisoire | Présent |
-| 4.5 | Plafonds, poutres, surfaces annexes | Absent |
-| 5 | Consommation V10, formats, reliquat, données de test | Présent |
-| 6 | Aperçu du coût matière indicatif | Présent |
-| 7 | localStorage, restauration, remise à zéro | Présent |
-| 11 | Essais sur PC Windows et iPhone réel (Safari) | **À faire** : seule une émulation Chromium a été testée |
-| 11 | Déploiement / adresse de test | **Non confirmé** |
+Les règles de calcul sont aussi couvertes par des tests automatiques (`node --test`, lancés par GitHub Actions à chaque modification). Les scénarios ci-dessous servent aux essais manuels sur PC Windows et sur iPhone : l'inventaire des fonctions figure au §11 du cahier des charges V32.
 
 ## Scénarios d'acceptation (§10)
 
@@ -33,12 +16,19 @@ Référence : cahier des charges du laboratoire Web V31 (§10 critères d'accept
 8. **Ouverture invalide** : largeur plus grande que le mur. Attendu : ouverture non déduite, statut Invalide.
 9. **Chevauchement** : deux ouvertures sur le même mur, positions saisies dans « Détails » et qui se recouvrent. Attendu : surface commune déduite une seule fois, avec un avertissement.
 10. **Contour non rectangulaire** : cocher la case. Attendu : les angles apparaissent ; le plan et l'écart de fermeture en tiennent compte, les surfaces ne changent pas.
-11. **Consommation catalogue** : produit Alpha Classic Mat, un support, surface « Pièce active ». Attendu : 3 champs à remplir, données techniques repliées avec un résumé « ✓ sourcé le … », surface reprise automatiquement et recalculée quand les murs changent.
+11. **Consommation catalogue** : produit Alpha Classic Mat, un support, surface « Pièce : … », partie « Murs ». Attendu : 3 champs à remplir, données techniques repliées avec un résumé « ✓ sourcé le … », surface reprise automatiquement et recalculée quand les murs changent.
 12. **Surface du logement** : surface « Tout le logement » avec une seconde pièce incomplète. Attendu : « Calcul incomplet » qui nomme la pièce en cause.
-13. **Consommation manuelle** : produit « Saisie manuelle » (le bloc Données techniques s'ouvre), surface « Saisie libre » 40 m², 10 m²/L, 2 couches, formats 1 L ; 2,5 L ; 10 L. Attendu : 8,00 L théoriques, 8,00 L achetés, reliquat 0, mention « DONNÉE DE TEST ».
+13. **Consommation manuelle** : « + Nouveau calcul », produit « Saisie manuelle » (le bloc Données techniques s'ouvre), surface « Saisie libre » 40 m², 10 m²/L, 2 couches, formats 1 L ; 2,5 L ; 10 L. Attendu : 8,00 L théoriques, 8,00 L achetés, reliquat 0, mention « DONNÉE DE TEST ».
 14. **Erreur technique** : base « Non renseignée » avec un produit. Attendu : « Calcul incomplet » et le bloc Données techniques s'ouvre de lui-même.
 15. **Unités** : formats en kg pour un produit en L. Attendu : « Non calculable ».
-16. **Choix des formats** : Alpha Classic Primer, un support, surface libre 100 m². Attendu : 1 × 15 L pour 188,55 € TTC (coût minimal), puis l'option au reliquat minimal : 3 × 1 L + 2 × 5 L, reliquat 0,50 L, 53,49 € de plus. Sans prix complets, la combinaison au reliquat minimal est retenue.
-17. **Stockage** : saisir, actualiser. Attendu : données restaurées, y compris les sauvegardes V18, dont les hauteurs sont converties. Sur un autre appareil : données absentes, car il n'y a pas de synchronisation.
-18. **Remise à zéro** : « Effacer toutes les données de test », confirmer, actualiser. Attendu : une pièce vide, aucun essai restauré.
+16. **Choix des formats** : Alpha Classic Primer, un support, surface « Saisie libre » 100 m². Attendu : 1 × 15 L pour 188,55 € TTC (coût minimal), puis l'option au reliquat minimal : 3 × 1 L + 2 × 5 L, reliquat 0,50 L, 53,49 € de plus. Sans prix complets, la combinaison au reliquat minimal est retenue.
+17. **Stockage** : saisir, actualiser. Attendu : données restaurées, y compris les sauvegardes V15 à V19. Sur un autre appareil : données absentes, car il n'y a pas de synchronisation.
+18. **Remise à zéro** : « Tout effacer », confirmer, actualiser. Attendu : une pièce vide, un seul calcul vide.
 19. **Mobile** : sur iPhone, pas de défilement horizontal, pas de zoom à la saisie, virgule décimale acceptée.
+20. **Sol et plafond** : pièce 4,20 × 3,60. Attendu : sol et plafond 15,12 m². Mur rampant : plafond « Non calculable » avec la raison. Contour non fermé (murs 4 / 3 / 4 / 2) : sol « Non calculable », écart affiché.
+21. **Calculs multiples** : calcul 1, Alpha Classic Mat sur les murs ; calcul 2, Alpha Classic Mat sur le plafond ; calcul 3, Alpha Classic Primer sur murs + plafond. Attendu : la liste d'achat regroupe la peinture en une ligne « (2 calculs) » avec un besoin additionné ; total TTC « (partiel) » tant qu'un produit n'a pas tous ses prix.
+22. **Changement de calcul** : revenir au calcul 1 avec la liste « Calcul ». Attendu : produit, support et surface du calcul 1 retrouvés.
+23. **Export / import** : « Exporter une sauvegarde », « Tout effacer », puis « Importer une sauvegarde » avec le fichier. Attendu : pièces et calculs retrouvés. Un fichier qui n'est pas une sauvegarde MÉTRIA est refusé et les données en cours sont conservées.
+24. **Transfert PC → iPhone** : exporter sur le PC, envoyer le fichier sur l'iPhone (e-mail, iCloud), l'importer. Attendu : relevé identique.
+25. **Installation iPhone** : Safari → Partager → « Sur l'écran d'accueil ». Ouvrir depuis l'icône. Attendu : icône MÉTRIA, plein écran, données présentes.
+26. **Hors ligne** : après une première ouverture, mode avion, rouvrir l'application. Attendu : l'outil se charge et calcule.
