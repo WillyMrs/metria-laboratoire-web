@@ -170,12 +170,12 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  // 19
  step=19;
  const overflow=await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
+ const dims=await q.evaluate(()=>`scrollWidth ${document.documentElement.scrollWidth}, innerWidth ${innerWidth}`);
+ const wide=overflow?[]:await q.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>document.documentElement.clientWidth+0.5).map(e=>{const r=e.getBoundingClientRect();return `${e.tagName.toLowerCase()}${e.id?'#'+e.id:''}${e.className&&typeof e.className==='string'?'.'+e.className.split(' ').join('.'):''} (${Math.round(r.right)} px)`}).slice(0,8));
  const small=await q.$$eval('input:not([type=checkbox]):not([type=file]),select',els=>els.filter(e=>e.offsetParent!==null&&parseFloat(getComputedStyle(e).fontSize)<16).length);
  await q.click('#reset');await q.tap('#rectLength');await q.fill('#rectLength','4,2');await q.fill('#rectWidth','3,6');await q.tap('#applyRect');
  const comma=((await q.textContent('#grossArea'))||'').trim();
- const dims=await q.evaluate(()=>`scrollWidth ${document.documentElement.scrollWidth}, body ${document.body.scrollWidth}, innerWidth ${innerWidth}, clientWidth ${document.documentElement.clientWidth}`);
- const wide=overflow?[]:await q.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>document.documentElement.clientWidth+0.5).map(e=>{const r=e.getBoundingClientRect();return `${e.tagName.toLowerCase()}${e.id?'#'+e.id:''}${e.className&&typeof e.className==='string'?'.'+e.className.split(' ').join('.'):''} (${Math.round(r.right)} px)`}).slice(0,8));
- check(19,'Mobile',overflow&&small===0&&comma==='39,00 m²',`pas de défilement horizontal ${overflow}${overflow?'':' ('+dims+')'}${wide.length?' — dépassent : '+wide.join(', '):''}, champs < 16 px : ${small}, saisie « 4,2 » → ${comma}`);
+  check(19,'Mobile',overflow&&small===0&&comma==='39,00 m²',`pas de défilement horizontal ${overflow}${overflow?'':' ('+dims+')'}${wide.length?' — dépassent : '+wide.join(', '):''}, champs < 16 px : ${small}, saisie « 4,2 » → ${comma}`);
  // 25 (ce qui est vérifiable sans iPhone réel)
  step=25;
  const meta=await q.evaluate(()=>({capable:document.querySelector('meta[name="apple-mobile-web-app-capable"]')?.content,title:document.querySelector('meta[name="apple-mobile-web-app-title"]')?.content,icon:document.querySelector('link[rel="apple-touch-icon"]')?.href,manifest:document.querySelector('link[rel="manifest"]')?.href,hint:!document.getElementById('installHint').classList.contains('hidden')}));
