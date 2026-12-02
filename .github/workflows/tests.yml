@@ -13,15 +13,21 @@ jobs:
           node-version: 20
       - run: node --test
   scenarios:
-    name: Scénarios dans le navigateur (27)
+    name: Scénarios dans le navigateur (${{ matrix.browser }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - run: npm install --no-save playwright@1.63.0
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Servir le dépôt
         run: python3 -m http.server 8000 &
       - run: node tests/e2e/scenarios.js http://localhost:8000/
+        env:
+          BROWSER: ${{ matrix.browser }}

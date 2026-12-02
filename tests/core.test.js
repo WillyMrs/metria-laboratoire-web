@@ -69,6 +69,18 @@ test("dimensions types : déduites mais signalées à vérifier", () => {
   assert.ok(a.notes.some(t => t.includes("à vérifier")));
 });
 
+test("valeurs peu plausibles : signalées sans bloquer le calcul", () => {
+  const cm = C.analyseRoom([wall(420), wall(360), wall(420), wall(360)], [], 2.5);
+  assert.equal(cm.status, "complete");
+  assert.ok(cm.notes.some(t => t.includes("Mur 1") && t.includes("cm")));
+  const h = C.analyseRoom(rect(4, 3), [], 25);
+  assert.ok(h.notes.some(t => t.includes("Hauteur sous plafond de 25 m")));
+  const own = rect(4, 3); own[1].startHeight = 0.9;
+  assert.ok(C.analyseRoom(own, [], 2.5).notes.some(t => t.startsWith("Mur 2 : hauteur inhabituelle")));
+  const ok = C.analyseRoom(rect(4.2, 3.6), [{ wall: 1, type: "Porte", width: 0.83, height: 2.04 }], 2.5);
+  assert.equal(ok.notes.length, 0);
+});
+
 test("sol et plafond : rectangle, forme en L, contour ouvert, plafond en pente", () => {
   near(C.floorAndCeiling(rect(4.2, 3.6)).floor, 15.12);
   near(C.floorAndCeiling(rect(4.2, 3.6)).ceiling, 15.12);

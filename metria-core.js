@@ -10,6 +10,8 @@
   "use strict";
   const EPS = 1e-9;
   const OPENING_TYPES = ["Porte", "Fenêtre", "Baie", "Autre"];
+  /** Bornes de plausibilité (m) : hors de ces bornes, une alerte est affichée. */
+  const PLAUSIBLE = { length: [0.1, 25], height: [1.8, 6], openingWidth: 6, openingHeight: 4 };
 
   /** Lecture tolérante d'un nombre : virgule ou point décimal ; vide ou illisible => null. */
   function readNumber(v) {
@@ -56,6 +58,16 @@
       else if (!complete) { issues.push(`Mur ${i + 1} : longueur et hauteurs doivent être positives.`); invalid = true; }
       return { n: i + 1, L, h0, h1, complete, shape: complete ? (Math.abs(h0 - h1) < EPS ? "Rectangulaire" : "Trapézoïdal") : "Incomplet", gross: complete ? L * (h0 + h1) / 2 : null, rects: [], loose: 0, looseCount: 0, raw: 0, count: 0, deduct: null, net: null };
     });
+    // Valeurs peu plausibles (faute de frappe, saisie en cm au lieu de m) : signalées, jamais corrigées d'office.
+    const fm = v => String(Math.round(v * 100) / 100).replace(".", ",");
+    if (roomH !== null && roomH > 0 && (roomH < PLAUSIBLE.height[0] || roomH > PLAUSIBLE.height[1])) notes.push(`Hauteur sous plafond de ${fm(roomH)} m inhabituelle : vérifie la saisie (en mètres).`);
+    res.forEach((w, i) => {
+      if (!w.complete) return;
+      if (w.L > PLAUSIBLE.length[1]) notes.push(`Mur ${w.n} : longueur de ${fm(w.L)} m inhabituelle (saisie en cm ?).`);
+      else if (w.L < PLAUSIBLE.length[0]) notes.push(`Mur ${w.n} : longueur de ${fm(w.L)} m très faible, à vérifier.`);
+      const own = readNumber(roomWalls[i].startHeight) !== null || roomWalls[i].rampant;
+      if (own && [w.h0, w.h1].some(h => h < PLAUSIBLE.height[0] || h > PLAUSIBLE.height[1])) notes.push(`Mur ${w.n} : hauteur inhabituelle, à vérifier (en mètres).`);
+    });
     const categories = Object.fromEntries(OPENING_TYPES.map(t => [t, { count: 0, area: 0 }]));
     roomOpenings.forEach((o, i) => {
       const label = `Ouverture ${i + 1}`, width = readNumber(o.width), height = readNumber(o.height), pos = readNumber(o.offset), sill = readNumber(o.sill);
@@ -72,6 +84,7 @@
         if (bottom + height > Math.max(wr.h0, wr.h1) + EPS) { issues.push(`${label} : dépasse la hauteur du mur ${wr.n} ; non déduite.`); invalid = true; return; }
         if (bottom + height > Math.min(wr.h0, wr.h1) + EPS) notes.push(`${label} : position nécessaire pour contrôler le rampant du mur ${wr.n}.`);
       }
+      if (width > PLAUSIBLE.openingWidth || height > PLAUSIBLE.openingHeight) notes.push(`${label} : dimensions de ${fm(width)} × ${fm(height)} m inhabituelles, à vérifier.`);
       if (o.preset) notes.push(`${label} : dimensions types ${shown(width)} × ${shown(height)} m, à vérifier sur place.`);
       const area = width * height, cat = OPENING_TYPES.includes(o.type) ? o.type : "Autre";
       wr.raw += area; wr.count++; categories[cat].count++; categories[cat].area += area;
@@ -273,5 +286,5 @@
     return { lines: out, skipped, total };
   }
 
-  return { EPS, OPENING_TYPES, PARTS, readNumber, rectangleUnionArea, analyseRoom, contour, floorAndCeiling, roomSurfaces, partArea, resolveArea, priceNumber, parsePackages, optimizePackages, computeConsumption, shoppingList };
+  return { EPS, OPENING_TYPES, PLAUSIBLE, PARTS, readNumber, rectangleUnionArea, analyseRoom, contour, floorAndCeiling, roomSurfaces, partArea, resolveArea, priceNumber, parsePackages, optimizePackages, computeConsumption, shoppingList };
 });
