@@ -1,4 +1,4 @@
-// Exécution automatisée des 33 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 35 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const PW=require('playwright'),{devices}=PW;
@@ -240,6 +240,19 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  await p.selectOption('#tcProduct','METRIA-PT-SIK-ALPHA-CLASSIC-MAT');await p.selectOption('#tcSupport',{index:1});await p.selectOption('#tcAreaPart','doors');
  const r33=await t('tcResult');
  check(33,'Portes à peindre',dl33==='3,39 m²'&&df33==='4,91 m'&&r33.includes('Surface : 3,39 m² (portes à peindre'),`vantaux ${dl33} (0,83 × 2,04 × 2), huisseries ${df33} (2 × 2,04 + 0,83) ; calcul « ${(r33.match(/Surface : [^)]*\)/)||[''])[0]} »`);
+ // 34 : annuler une suppression
+ step=34;
+ await p.click('#reset');await p.fill('#rectLength','4');await p.fill('#rectWidth','3');await p.click('#applyRect');
+ await p.click('#addRoom');await p.fill('#roomName','Chambre');await p.fill('#rectLength','3');await p.fill('#rectWidth','3');await p.click('#applyRect');
+ await p.click('#deleteRoom');const toast34=await t('toastMsg'),rooms34=await p.$$eval('#roomSelect option',o=>o.length);
+ await p.click('#toastUndo');const back34=await p.$$eval('#roomSelect option',o=>o.map(x=>x.textContent));
+ await p.click('[data-remove="0"]');const walls34=await p.$$eval('#walls .wallrow',x=>x.length);await p.click('#toastUndo');const wallsBack34=await p.$$eval('#walls .wallrow',x=>x.length);
+ check(34,'Annuler une suppression',toast34==='Pièce « Chambre » supprimée.'&&rooms34===1&&back34.includes('Chambre')&&walls34===3&&wallsBack34===4,`« ${toast34} » → ${rooms34} pièce ; après Annuler : ${back34.join(', ')} ; mur supprimé ${walls34} → rétabli ${wallsBack34}`);
+ // 35 : ouvertures de plafond
+ step=35;
+ await p.fill('#ceilingOpenings','1,5');const c35=await t('ceilingArea'),f35=await t('floorArea'),i35=await t('floorInfo');
+ await p.fill('#ceilingOpenings','20');const c35b=await t('ceilingArea');await p.fill('#ceilingOpenings','');
+ check(35,'Ouvertures de plafond',f35==='9,00 m²'&&c35==='7,50 m²'&&i35.includes('1,50 m² d’ouvertures de plafond déduits')&&c35b==='Non calculable',`sol ${f35}, plafond ${c35} avec 1,5 m² de trémie ; 20 m² → ${c35b}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
@@ -249,5 +262,5 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==33||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==35||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);console.error(`ARRÊT pendant le scénario ${step} [${ENGINE}] :`,e.message);process.exit(1)});

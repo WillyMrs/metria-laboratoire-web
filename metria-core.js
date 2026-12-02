@@ -124,7 +124,7 @@
   }
 
   /** Surface au sol et au plafond (plafond plat uniquement). Contour non fermé => non calculable. */
-  function floorAndCeiling(roomWalls) {
+  function floorAndCeiling(roomWalls, ceilingOpenings) {
     if (roomWalls.length < 3) return { floor: null, ceiling: null, reason: "au moins 3 murs sont nécessaires." };
     const c = contour(roomWalls);
     if (!c.complete) return { floor: null, ceiling: null, reason: c.reason + "." };
@@ -136,7 +136,12 @@
     const floor = Math.abs(a2) / 2;
     if (!(floor > 0)) return { floor: null, ceiling: null, reason: "contour sans surface." };
     const sloped = roomWalls.some(w => w.rampant);
-    return { floor, ceiling: sloped ? null : floor, gap: c.gap, ceilingReason: sloped ? "plafond en pente (mur rampant) : surface de plafond non calculée." : null };
+    if (sloped) return { floor, ceiling: null, gap: c.gap, ceilingReason: "plafond en pente (mur rampant) : surface de plafond non calculée." };
+    // Trémies et autres ouvertures de plafond (m²), facultatives : déduites du plafond, jamais du sol.
+    const t = readNumber(ceilingOpenings);
+    if (t !== null && t < 0) return { floor, ceiling: null, gap: c.gap, ceilingReason: "surface d’ouvertures de plafond invalide." };
+    if (t !== null && t >= floor) return { floor, ceiling: null, gap: c.gap, ceilingReason: "les ouvertures de plafond dépassent la surface du plafond." };
+    return { floor, ceiling: floor - (t || 0), ceilingDeduct: t || 0, gap: c.gap, ceilingReason: null };
   }
 
   /** Linéaires et surfaces annexes d'une pièce : périmètre, plinthes, embrasures, portes et huisseries à peindre.
@@ -167,7 +172,7 @@
   function roomSurfaces(room) {
     const h = readNumber(room.defaultHeight);
     const walls = analyseRoom(room.walls || [], room.openings || [], h);
-    const fc = floorAndCeiling(room.walls || []);
+    const fc = floorAndCeiling(room.walls || [], room.ceilingOpenings);
     return { walls, floor: fc.floor, ceiling: fc.ceiling, floorReason: fc.reason || null, ceilingReason: fc.reason || fc.ceilingReason || null, annexes: linearsAndAnnexes(room.walls || [], room.openings || []) };
   }
 
@@ -316,5 +321,14 @@
     return { lines: out, skipped, total };
   }
 
-  return { EPS, OPENING_TYPES, PLAUSIBLE, PARTS, linearsAndAnnexes, readNumber, rectangleUnionArea, analyseRoom, contour, floorAndCeiling, roomSurfaces, partArea, resolveArea, priceNumber, parsePackages, optimizePackages, computeConsumption, shoppingList };
+  /** Âge d'un relevé de prix en jours (première date AAAA-MM-JJ trouvée), null si aucune date. */
+  function priceAgeDays(dateText, now = new Date()) {
+    const m = String(dateText || "").match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return null;
+    const d = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return Math.floor((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - d) / 864e5);
+  }
+  const PRICE_MAX_AGE_DAYS = 180;
+
+  return { EPS, OPENING_TYPES, PLAUSIBLE, PARTS, linearsAndAnnexes, priceAgeDays, PRICE_MAX_AGE_DAYS, readNumber, rectangleUnionArea, analyseRoom, contour, floorAndCeiling, roomSurfaces, partArea, resolveArea, priceNumber, parsePackages, optimizePackages, computeConsumption, shoppingList };
 });
