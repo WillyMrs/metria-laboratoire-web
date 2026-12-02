@@ -18,4 +18,6 @@ Les données sont enregistrées automatiquement dans le `localStorage` du naviga
 
 Les tarifs par conditionnement restent partiels : seuls les montants sourcés sont préremplis. Les épaisseurs préremplies pour les enduits sont des bornes hautes de fiche technique, à ajuster. Le rendement des EVALUX 12 L n'est pas renseigné. Les fiches du catalogue n'ont pas encore de date de vérification technique (champ `checkedAt`). Tant qu'il n'est pas renseigné, leurs résultats sont signalés comme données de test.
 
-Voir `SCENARIOS_DE_TEST.md` pour l'inventaire et les scénarios d'acceptation.
+Voir `SCENARIOS_DE_TEST.md` pour l’inventaire et les scénarios d’acceptation, et `docs/` pour le cahier des charges V29.
+
+Adresse de test (GitHub Pages) : https://willymrs.github.io/metria-laboratoire-web/
