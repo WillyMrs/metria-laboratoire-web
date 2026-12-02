@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MÉTRIA — Cahier des charges du laboratoire Web — V30</title>
+<style>
+@page{size:A4;margin:22mm 18mm 20mm}
+body{font:10.5pt/1.45 Arial,Helvetica,sans-serif;color:#222;margin:0}
+h1,h2,h3{color:#30204f}
+.cover{height:240mm;display:flex;flex-direction:column;justify-content:center;page-break-after:always}
+.cover .t1{font-size:30pt;font-weight:800;text-align:center;margin:0}
+.cover .t2{font-size:19pt;font-weight:800;text-align:center;margin:14px 0 70px;line-height:1.25}
+h2{font-size:15pt;margin:20px 0 8px;page-break-after:avoid}
+h3{font-size:11pt;color:#7655b8;margin:12px 0 4px;page-break-after:avoid}
+ul,ol{margin:4px 0 8px;padding-left:20px}li{margin:2px 0}
+p{margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:6px 0 10px;page-break-inside:auto}
+th,td{border:1px solid #d9d5e2;padding:4px 6px;text-align:left;vertical-align:top}
+th{background:#f1eef7;color:#30204f}
+tr{page-break-inside:avoid}
+.new{background:#f4effd;border-left:3px solid #7655b8;padding:6px 9px;margin:8px 0}
+.todo{background:#fff7e8;border-left:3px solid #c08a1e;padding:6px 9px;margin:8px 0}
+code{font-size:9pt;background:#f3f1f6;padding:0 3px}
+</style>
+</head>
+<body>
+<section class="cover">
+<p class="t1">MÉTRIA</p>
+<p class="t2">CAHIER DES CHARGES<br>LABORATOIRE WEB</p>
+<p><b>Version documentaire V30 — 2 décembre 2026</b><br>Base : cahier des charges natif V27 • Laboratoire Web de référence : V18.1</p>
+<p>Document dédié au périmètre, aux évolutions et aux critères de validation du prototype Web.</p>
+<p>Remplace la version documentaire V29. Les modifications sont résumées au §14.</p>
+</section>
+
+<h2>1. Objet du laboratoire</h2>
+<p>MÉTRIA Web est un environnement de prototypage et de validation fonctionnelle destiné à tester rapidement, depuis un navigateur sur PC Windows et iPhone, les règles de métrage et les calculs simples de MÉTRIA iOS. Il ne constitue ni une seconde application commerciale, ni un outil professionnel autonome.</p>
+<p>La version native iOS demeure le produit principal et la référence fonctionnelle. Le laboratoire Web sert à accélérer les essais, vérifier les formules, détecter les incohérences d’ergonomie et recueillir des retours avant intégration native.</p>
+
+<h2>2. Principes directeurs</h2>
+<ul>
+<li>Simplicité : privilégier les écrans courts et les fonctions faciles à tester.</li>
+<li>Priorité à la saisie numérique : le parcours normal ne doit pas nécessiter de dessin.</li>
+<li>Calcul automatique : recalculer les résultats dès qu’une donnée utile est modifiée.</li>
+<li>Données facultatives : permettre de commencer un essai même si toutes les mesures ne sont pas connues.</li>
+<li>Transparence : distinguer les valeurs saisies, calculées, estimées et manquantes.</li>
+<li>Prudence : une donnée absente n’est jamais interprétée comme zéro.</li>
+<li>Proportionnalité : ne reproduire une fonction iOS que si son adaptation Web reste légère et maintenable.</li>
+</ul>
+
+<h2>3. Accès, compatibilité et identité visuelle</h2>
+<ul>
+<li>Page Web responsive, accessible depuis un navigateur sur PC Windows et depuis Safari sur iPhone.</li>
+<li>Interface adaptée au tactile et aux écrans mobiles ; saisie numérique confortable. Sur iPhone, les champs de saisie font au moins 16 px (pas de zoom automatique de Safari) et la virgule décimale du clavier français est acceptée.</li>
+<li>Identité visuelle MÉTRIA : en-tête violet foncé, contenu clair, cartes gris clair et présentation sobre.</li>
+<li>Déploiement : GitHub Pages, publié automatiquement depuis la branche <code>main</code> du dépôt <code>metria-laboratoire-web</code>. Adresse de test : <b>https://willymrs.github.io/metria-laboratoire-web/</b></li>
+</ul>
+<div class="todo"><b>Point à arbitrer.</b> Le dépôt et la page GitHub Pages sont publics, alors que les versions précédentes prévoyaient une page privée. Deux options : (a) accepter une page publique non référencée, en n’y saisissant que des données fictives (règle du §7) ; (b) rendre le dépôt privé, ce qui suppose un abonnement GitHub permettant Pages sur dépôt privé, ou un autre hébergement. Option retenue par défaut tant que rien n’est décidé : (a).</div>
+
+<h2>4. Périmètre fonctionnel</h2>
+<h3>4.1 Création et saisie d’une pièce</h3>
+<ul>
+<li>Créer, renommer, réinitialiser et supprimer une pièce de test ; gérer plusieurs pièces dans un même logement de test.</li>
+<li>Saisir les dimensions utiles dans des champs numériques simples.</li>
+<li>Accepter les champs incomplets et afficher clairement ce qui manque.</li>
+<li>Une pièce rectangulaire courante doit pouvoir être métrée sans passer par un outil graphique : une saisie rapide longueur × largeur crée les quatre murs.</li>
+</ul>
+<h3>4.2 Murs et élévations</h3>
+<ul>
+<li>Saisir pour chaque mur sa longueur, sa hauteur de début et sa hauteur de fin.</li>
+<li>Formes prises en charge : mur rectangulaire (hauteurs égales) et mur trapézoïdal à rampant linéaire (hauteurs différentes), dont la surface est longueur × moyenne des deux hauteurs. Les murs à rupture de pente, pignons et autres formes ne sont pas encore pris en charge ; ils ne doivent pas être approchés sans signalement.</li>
+<li>Calculer les surfaces murales brutes à partir de la géométrie réellement décrite.</li>
+<li>Conserver et afficher les résultats par mur (forme, brute, ouvertures, nette) afin de pouvoir les contrôler.</li>
+</ul>
+<h3>4.3 Contour et dessin facultatif</h3>
+<ul>
+<li>Un plan 2D coté est généré automatiquement mur par mur à partir des longueurs et des rotations saisies. Il affiche les ouvertures positionnées et l’écart de fermeture du contour.</li>
+<li>Le plan n’intervient pas dans le calcul des surfaces ; les dimensions numériques restent la référence.</li>
+<li>Le dessin point par point et la correction graphique des mesures ne sont pas réalisés ; ils sont différés tant que leur coût n’est pas jugé faible. Toute correction graphique future ayant un effet sur les mesures devra être visible et acceptée.</li>
+<li>Le dessin ne doit jamais être obligatoire pour une pièce standard.</li>
+</ul>
+<h3>4.4 Ouvertures</h3>
+<ul>
+<li>Ajouter à un mur des ouvertures de type porte, fenêtre, baie ou autre.</li>
+<li>Largeur, hauteur et mur associé suffisent pour la déduction. La position (depuis le début du mur) et la hauteur d’appui sont facultatives ; elles permettent le contrôle des chevauchements et du rampant, ainsi que l’affichage sur le plan. Pour une porte, l’appui non saisi est considéré au sol pour le seul contrôle géométrique, jamais pour une surface.</li>
+<li>Ne déduire une ouverture que si ses dimensions sont complètes et valides et si son mur est complet.</li>
+<li>Signaler les ouvertures qui dépassent la longueur ou la hauteur du mur (elles ne sont pas déduites) et celles qui se chevauchent (la surface commune n’est déduite qu’une fois). Si la position manque, signaler que le chevauchement et le rampant ne peuvent pas être contrôlés.</li>
+<li>Les embrasures, linteaux, appuis et retours ne sont pas inclus dans la déduction : ils constituent des ajouts distincts lorsqu’ils sont testés.</li>
+</ul>
+<h3>4.5 Calcul et récapitulatif des surfaces</h3>
+<ul>
+<li>Afficher séparément les surfaces brutes, les déductions d’ouvertures et les surfaces nettes.</li>
+<li>Présenter les résultats par mur et par catégorie d’ouverture ; ne pas laisser le total global masquer les détails.</li>
+<li>Associer au résultat un statut explicite : <b>Complet</b> ; <b>Provisoire</b> (donnée manquante : surface nette « Incomplet », totaux marqués « partiel ») ; <b>Invalide</b> (donnée incohérente : surface nette « Non calculable »).</li>
+<li>Les plafonds complexes, poutres et surfaces annexes ne sont intégrés au laboratoire que si leur reproduction reste simple ; ils ne doivent pas retarder la version iOS.</li>
+</ul>
+
+<h2>5. Calcul des consommations — règles V10</h2>
+<p>Le laboratoire peut tester le moteur de consommation autonome défini en V10, sans prétendre constituer une bibliothèque professionnelle certifiée.</p>
+<ul>
+<li>Calcul théorique : surface traitable × nombre de couches ÷ rendement ; variantes prises en charge : consommation par m², application par système complet, consommation par m² et par mm d’épaisseur.</li>
+<li>Effectuer les calculs par groupe homogène de surface, support et finition ; ne pas fusionner des surfaces qui nécessitent des traitements différents. La surface nette d’une pièce peut être reprise dans un groupe, avec rappel de cette condition d’homogénéité.</li>
+<li>Lorsqu’un produit est choisi, le support du groupe doit figurer parmi ses supports déclarés compatibles.</li>
+<li>Permettre de saisir manuellement un rendement et un nombre de couches pour les scénarios de test.</li>
+<li>Tester plusieurs formats d’emballage et rechercher une combinaison couvrant le besoin, dans l’unité technique du produit (L ou kg).</li>
+<li>Afficher séparément la consommation théorique, les quantités achetées et le reliquat.</li>
+<li>Choix de la combinaison : lorsque les prix de tous les formats sont disponibles sur une même base (HT ou TTC), retenir la combinaison au <b>coût minimal</b>, puis, à coût égal, au reliquat minimal. Sinon, retenir la combinaison au <b>reliquat minimal</b>, puis au plus petit nombre d’emballages. La règle appliquée est affichée avec le résultat.</li>
+<li>Lorsque la combinaison la moins chère n’est pas celle au reliquat minimal, afficher aussi cette dernière, avec son reliquat et son surcoût, pour comparaison.</li>
+<li>Ne pas ajouter de coefficient de perte arbitraire.</li>
+<li>Un résultat n’est présenté comme fiable que si la donnée technique est confirmée, sourcée <b>et datée</b> (date de vérification). À défaut, il est calculé mais affiché comme « donnée de test — résultat non fiable », avec le motif.</li>
+<li>Si la surface, le rendement, le nombre de couches ou l’épaisseur manque, afficher le calcul comme incomplet ; si une valeur est incohérente, comme non calculable.</li>
+</ul>
+
+<h2>6. Chiffrage : aperçu limité</h2>
+<p>Le laboratoire peut afficher un aperçu simple des quantités et du coût matière lorsque les données nécessaires sont renseignées. Il ne doit pas reproduire l’ensemble du module professionnel de devis.</p>
+<ul>
+<li>Afficher les quantités théoriques, les emballages à acheter et le reliquat.</li>
+<li>Afficher un coût matière indicatif uniquement si les prix de tous les formats retenus sont fournis, sourcés et confirmés.</li>
+<li>Ne pas intégrer à ce stade une gestion complète des clients, chantiers, temps de main-d’œuvre, frais, marge, TVA ou édition de devis.</li>
+<li>Ne pas présenter un résultat incomplet comme un prix ferme : tout coût est libellé « indicatif, non ferme ».</li>
+</ul>
+
+<h2>7. Stockage et données</h2>
+<ul>
+<li>Stockage local dans le navigateur (localStorage, clé <code>metria-lab-v18</code>), avec enregistrement automatique à chaque modification et restauration après actualisation.</li>
+<li>Les sauvegardes des versions V15 à V17 sont reprises automatiquement à la première ouverture.</li>
+<li>Si le stockage local est indisponible (navigation privée, espace saturé), l’utilisateur en est averti.</li>
+<li>Les données du navigateur PC et celles de Safari sur iPhone sont indépendantes.</li>
+<li>Aucune synchronisation PC/iPhone, aucun compte utilisateur et aucun serveur métier dans le périmètre initial.</li>
+<li>Utiliser des données fictives ou anonymisées uniquement ; ne pas saisir de données réelles de clients, chantiers ou photographies professionnelles.</li>
+<li>Une remise à zéro des données de test est possible, confirmée avant exécution et effective sur le stockage local de l’appareil.</li>
+<li>Ne pas introduire de système de sauvegarde complexe dans le laboratoire ; les exigences avancées d’export/restauration V25/V26 concernent prioritairement l’application native.</li>
+</ul>
+
+<h2>8. Fonctions explicitement hors périmètre</h2>
+<ul>
+<li>Scan LiDAR, RoomPlan, ARKit et toute fonction dépendant fortement des API natives Apple.</li>
+<li>Synchronisation avec l’application iOS ou entre appareils.</li>
+<li>Gestion complète des clients et des chantiers, photographies et suivi d’avancement.</li>
+<li>Catalogue exhaustif de produits et prix fournisseurs maintenus en permanence. Un catalogue restreint de produits de test, dont chaque donnée est sourcée, est admis pour préremplir les essais ; ses prix sont des relevés datés et non maintenus.</li>
+<li>Gestion complète des devis, de la main-d’œuvre, des frais, des marges et de la TVA.</li>
+<li>Reproduction Web de fonctions complexes au seul motif qu’elles existent dans l’application native.</li>
+</ul>
+
+<h2>9. Règle d’évolution et intégration continue</h2>
+<p>À chaque nouveau module ou dossier de code iOS, évaluer la possibilité d’en reproduire une partie dans le laboratoire Web.</p>
+<ul>
+<li>Ajouter uniquement les fonctions simples, utiles, légères et raisonnables à maintenir.</li>
+<li>Écarter ou différer toute adaptation qui exige une architecture Web disproportionnée ou des fonctions natives Apple.</li>
+<li>Conserver le laboratoire indépendant de l’application native ; aucun partage automatique de données ou de stockage.</li>
+<li>Lorsqu’une fonction Web est ajoutée, mettre à jour ce cahier des charges et les scénarios de test correspondants (fichier <code>SCENARIOS_DE_TEST.md</code> du dépôt).</li>
+<li>Ne jamais retarder le développement iOS pour compléter le laboratoire.</li>
+</ul>
+
+<h2>10. Critères d’acceptation</h2>
+<ul>
+<li>Une pièce rectangulaire peut être créée et calculée uniquement par saisie numérique.</li>
+<li>Les modifications de dimensions déclenchent un recalcul cohérent.</li>
+<li>Les surfaces brutes, déductions et surfaces nettes sont affichées séparément, par mur et au total.</li>
+<li>Une ouverture incomplète ou invalide ne provoque pas de déduction erronée.</li>
+<li>Les données manquantes ne sont jamais transformées en zéro.</li>
+<li>Les calculs de consommation respectent le rendement, le nombre de couches et les unités renseignés.</li>
+<li>Les emballages couvrent le besoin et le reliquat est correctement affiché.</li>
+<li>Les résultats incomplets ou issus de données de test sont explicitement signalés.</li>
+<li>L’interface reste utilisable sur PC et Safari iPhone.</li>
+<li>Le stockage local est vérifié (restauration après actualisation, remise à zéro) et l’absence de synchronisation est documentée.</li>
+</ul>
+<p>Le détail des 14 scénarios de test correspondants figure dans <code>SCENARIOS_DE_TEST.md</code>.</p>
+
+<h2>11. État de référence et points à vérifier</h2>
+<p>La version de référence est le laboratoire Web <b>V18.1</b> (dépôt <code>metria-laboratoire-web</code>, branche <code>main</code>, fichier unique <code>index.html</code>), indépendante de l’application native et utilisant localStorage. Inventaire établi le 2 décembre 2026 :</p>
+<table>
+<tr><th>§</th><th>Fonction</th><th>État V18</th></tr>
+<tr><td>4.1</td><td>Pièces multiples ; créer, renommer, réinitialiser, supprimer ; saisie rapide rectangulaire</td><td>Présent</td></tr>
+<tr><td>4.2</td><td>Murs rectangulaires et trapézoïdaux linéaires ; résultats par mur</td><td>Présent ; autres formes absentes</td></tr>
+<tr><td>4.3</td><td>Plan 2D automatique mur par mur</td><td>Présent ; dessin point par point et correction graphique absents</td></tr>
+<tr><td>4.4</td><td>Ouvertures, position facultative, contrôles de dépassement et de chevauchement</td><td>Présent</td></tr>
+<tr><td>4.4</td><td>Embrasures, linteaux, appuis, retours</td><td>Absent (volontairement non déduits)</td></tr>
+<tr><td>4.5</td><td>Brut / déductions / net, par mur et par catégorie, statuts</td><td>Présent</td></tr>
+<tr><td>4.5</td><td>Plafonds, poutres, surfaces annexes</td><td>Absent</td></tr>
+<tr><td>5</td><td>Consommation V10, formats, reliquat, données de test datées</td><td>Présent</td></tr>
+<tr><td>6</td><td>Coût matière indicatif</td><td>Présent</td></tr>
+<tr><td>7</td><td>Enregistrement automatique, restauration, reprise V15–V17, remise à zéro</td><td>Présent</td></tr>
+<tr><td>3</td><td>Déploiement GitHub Pages</td><td>Actif (page publique, voir §3)</td></tr>
+</table>
+<p>Vérifications effectuées : scénarios d’acceptation joués dans Chromium sur ordinateur et en émulation iPhone 13 (aucune erreur, pas de défilement horizontal).</p>
+<div class="todo"><b>Restent à faire :</b>
+<ul>
+<li>Essais sur un iPhone réel avec Safari et sur un PC Windows, depuis l’adresse de test du §3, en suivant <code>SCENARIOS_DE_TEST.md</code> ; consigner les écarts constatés.</li>
+<li>Vérifier sur iPhone le comportement après fermeture de Safari et la remise à zéro.</li>
+<li>Arbitrer le caractère public ou privé de la page (§3).</li>
+<li>Fiches du catalogue : dates de vérification technique renseignées le 2 décembre 2026 (V18.1). Restent non fiables : EVALUX Mat et Velours (rendement non publié) et primaire Mapei (fiche technique introuvable). Compléter les prix manquants par format.</li>
+</ul></div>
+
+<h2>12. Ordre de réalisation recommandé</h2>
+<table>
+<tr><th>#</th><th>Étape</th><th>État</th></tr>
+<tr><td>1</td><td>Stabiliser la page responsive et le stockage local du laboratoire.</td><td>Réalisé (V18), à confirmer sur appareils réels</td></tr>
+<tr><td>2</td><td>Finaliser la création de pièce et la saisie numérique des murs.</td><td>Réalisé</td></tr>
+<tr><td>3</td><td>Valider les calculs de surfaces brutes et nettes.</td><td>Réalisé</td></tr>
+<tr><td>4</td><td>Ajouter les ouvertures et les contrôles de validité.</td><td>Réalisé</td></tr>
+<tr><td>5</td><td>Ajouter le dessin 2D facultatif uniquement si l’expérience de saisie numérique est stable.</td><td>Partiel : plan automatique seulement</td></tr>
+<tr><td>6</td><td>Raccorder les essais de consommation V10 et les conditionnements.</td><td>Réalisé</td></tr>
+<tr><td>7</td><td>Ajouter un aperçu matière simple, sans construire un module complet de devis.</td><td>Réalisé</td></tr>
+<tr><td>8</td><td>Effectuer les essais croisés Windows et Safari iPhone et documenter les limites.</td><td><b>Prochaine étape</b></td></tr>
+</table>
+
+<h2>13. Références documentaires</h2>
+<ul>
+<li>Cahier des charges MÉTRIA V27 : base native et directives du laboratoire Web.</li>
+<li>V9 : priorité à la saisie numérique, dessin facultatif et LiDAR reporté.</li>
+<li>V10 : calcul autonome des consommations et des conditionnements ; laboratoire Web v0.5 mentionné.</li>
+<li>V25 : laboratoire Web V15 identifié comme version indépendante, avec localStorage et sans synchronisation.</li>
+<li>V26 : exigences de sécurité et de restauration applicables au socle natif ; non à transposer intégralement au laboratoire.</li>
+<li>V27 : préparation d’une validation iOS distante par GitHub Actions ; sans modification du périmètre fonctionnel Web.</li>
+<li>Cahier des charges du laboratoire Web V28 et V29 : versions remplacées par le présent document.</li>
+<li>Laboratoire Web V18 : README et <code>SCENARIOS_DE_TEST.md</code> du dépôt <code>metria-laboratoire-web</code>.</li>
+</ul>
+
+<h2>14. Historique des modifications</h2>
+<h3>V29 → V30</h3>
+<ul>
+<li>§5 : choix des conditionnements, le coût minimal prime désormais lorsque tous les formats ont un prix ; l’option au reliquat minimal est affichée pour comparaison. La règle V10 « minimiser d’abord le reliquat » reste appliquée lorsque les prix sont incomplets.</li>
+<li>§11 : bibliothèque produits revue (V18.1) : données techniques recontrôlées et datées, erreurs corrigées, prix complétés.</li>
+</ul>
+<h3>V28 → V29</h3>
+<ul>
+<li>Version de référence du laboratoire : V15 → V18 ; inventaire réel des fonctions ajouté (§11).</li>
+<li>§3 : déploiement GitHub Pages constaté et adresse de test indiquée ; point à arbitrer sur le caractère public de la page ; exigences de saisie sur iPhone.</li>
+<li>§4 : formes de murs prises en charge précisées ; plan automatique décrit et dessin point par point différé ; position et appui des ouvertures facultatifs ; type « baie » ; statuts Complet / Provisoire / Invalide.</li>
+<li>§5 : un résultat fiable exige une donnée confirmée, sourcée et datée ; un rendement manuel est calculé comme donnée de test ; règle de départage des formats précisée ; compatibilité support exigée.</li>
+<li>§7 : enregistrement automatique, restauration, reprise des anciennes sauvegardes, remise à zéro effective.</li>
+<li>§8 : catalogue restreint de produits de test admis, catalogue exhaustif toujours exclu.</li>
+<li>§9–§10 : renvoi au fichier de scénarios de test.</li>
+<li>§12 : état d’avancement de chaque étape.</li>
+</ul>
+</body>
+</html>
