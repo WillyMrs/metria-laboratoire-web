@@ -1,0 +1,176 @@
+// Tests du moteur de calcul MÉTRIA Web. Lancer : node --test
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const C = require("../metria-core.js");
+const { tcCatalog, tcPriceCatalog } = require("../catalogue.js");
+
+const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-6, `${msg || ""} attendu ${b}, obtenu ${a}`);
+const wall = (length, extra = {}) => ({ length, startHeight: null, endHeight: null, rampant: false, turn: 90, ...extra });
+const rect = (a, b) => [wall(a), wall(b), wall(a), wall(b)];
+const room = (walls, openings = [], h = "2.5", id = 1, name = "Pièce") => ({ id, name, defaultHeight: h, walls, openings });
+
+test("readNumber : virgule, point, vide et texte", () => {
+  assert.equal(C.readNumber("2,5"), 2.5);
+  assert.equal(C.readNumber(" 4.20 "), 4.2);
+  assert.equal(C.readNumber(""), null);
+  assert.equal(C.readNumber(null), null);
+  assert.equal(C.readNumber("abc"), null);
+  assert.equal(C.readNumber("0"), 0);
+  assert.equal(C.readNumber(NaN), null);
+});
+
+test("pièce rectangulaire 4,20 × 3,60 × 2,50 : 39 m² bruts", () => {
+  const a = C.analyseRoom(rect(4.2, 3.6), [], 2.5);
+  assert.equal(a.status, "complete");
+  near(a.gross, 39); near(a.net, 39);
+});
+
+test("hauteur héritée de la pièce et hauteur propre d'un mur", () => {
+  const w = rect(4, 3); w[0].startHeight = 3;
+  const a = C.analyseRoom(w, [], 2.5);
+  near(a.gross, 4 * 3 + 3 * 2.5 + 4 * 2.5 + 3 * 2.5);
+});
+
+test("hauteur absente : jamais remplacée par zéro", () => {
+  const a = C.analyseRoom(rect(4, 3), [], null);
+  assert.equal(a.status, "partial");
+  assert.equal(a.gross, 0);
+  assert.ok(a.walls.every(w => w.gross === null));
+  assert.ok(a.issues.some(t => t.includes("hauteur manquante")));
+});
+
+test("mur rampant : longueur × moyenne des hauteurs ; hauteur de fin manquante => provisoire", () => {
+  const w = rect(4, 3); w[2] = wall(4, { rampant: true, endHeight: 3.5 });
+  near(C.analyseRoom(w, [], 2.5).walls[2].gross, 4 * 3);
+  w[2].endHeight = null;
+  assert.equal(C.analyseRoom(w, [], 2.5).status, "partial");
+});
+
+test("ouvertures : déduction, incomplète, trop large", () => {
+  const door = { wall: 1, type: "Porte", width: 0.83, height: 2.04, offset: null, sill: null };
+  near(C.analyseRoom(rect(4.2, 3.6), [door], 2.5).deduct, 0.83 * 2.04);
+  const incomplete = C.analyseRoom(rect(4.2, 3.6), [{ ...door, height: null }], 2.5);
+  assert.equal(incomplete.status, "partial"); assert.equal(incomplete.deduct, 0);
+  const tooWide = C.analyseRoom(rect(4.2, 3.6), [{ ...door, width: 5 }], 2.5);
+  assert.equal(tooWide.status, "invalid"); assert.equal(tooWide.deduct, 0);
+});
+
+test("ouvertures qui se chevauchent : surface commune déduite une fois", () => {
+  const o1 = { wall: 1, type: "Fenêtre", width: 1, height: 1, offset: 1, sill: 1 };
+  const o2 = { wall: 1, type: "Fenêtre", width: 1, height: 1, offset: 1.5, sill: 1 };
+  const a = C.analyseRoom(rect(4, 3), [o1, o2], 2.5);
+  near(a.deduct, 1.5);
+  assert.ok(a.notes.some(t => t.includes("chevauchent")));
+});
+
+test("dimensions types : déduites mais signalées à vérifier", () => {
+  const a = C.analyseRoom(rect(4, 3), [{ wall: 1, type: "Porte", width: 0.83, height: 2.04, preset: true }], 2.5);
+  assert.equal(a.status, "complete");
+  assert.ok(a.notes.some(t => t.includes("à vérifier")));
+});
+
+test("sol et plafond : rectangle, forme en L, contour ouvert, plafond en pente", () => {
+  near(C.floorAndCeiling(rect(4.2, 3.6)).floor, 15.12);
+  near(C.floorAndCeiling(rect(4.2, 3.6)).ceiling, 15.12);
+  // L : 6 × 4 moins 3 × 2 = 18 m²
+  const L = [wall(6), wall(2), wall(3, { turn: -90 }), wall(2), wall(3), wall(4)];
+  L.forEach(w => { if (w.turn !== -90) w.turn = 90; });
+  near(C.floorAndCeiling(L).floor, 18);
+  const open = C.floorAndCeiling([wall(4), wall(3), wall(4), wall(2)]);
+  assert.equal(open.floor, null); assert.match(open.reason, /non fermé/);
+  const sloped = rect(4, 3); sloped[1] = wall(3, { rampant: true, endHeight: 3 });
+  const s = C.floorAndCeiling(sloped);
+  near(s.floor, 12); assert.equal(s.ceiling, null);
+});
+
+test("surface d'un calcul : pièce, murs + plafond, logement, pièce incomplète nommée", () => {
+  const r1 = room(rect(4, 3), [], "2.5", 1, "Séjour"), r2 = room(rect(3, 3), [], "2.5", 2, "Chambre");
+  near(C.resolveArea(1, "walls", [r1, r2]).area, 35);
+  near(C.resolveArea(1, "wallsCeiling", [r1, r2]).area, 47);
+  near(C.resolveArea("home", "ceiling", [r1, r2]).area, 21);
+  const bad = room(rect(3, 3), [], "", 3, "Bureau");
+  const res = C.resolveArea("home", "walls", [r1, bad]);
+  assert.equal(res.area, null); assert.match(res.missing, /Bureau/);
+  assert.equal(C.resolveArea("manual", "walls", [], "").area, null);
+});
+
+test("consommation : rendement par m², par couche", () => {
+  const g = { basis: "coverage", application: "coat", yield: "10", unit: "L", coats: "2", packs: "1 L ; 2,5 L ; 10 L" };
+  const r = C.computeConsumption(g, { area: 40, label: "test" }, null);
+  assert.equal(r.state, "ok"); near(r.required, 8);
+  assert.equal(r.reliable, false);
+  const plan = C.optimizePackages(r.required, r.packages);
+  near(plan.purchased, 8); near(plan.surplus, 0);
+});
+
+test("consommation : par m² et par mm d'épaisseur (enduit)", () => {
+  const g = { basis: "thickness", application: "thickness", yield: "1,7", unit: "kg", thickness: "2", packs: "25 kg" };
+  near(C.computeConsumption(g, { area: 10 }, null).required, 34);
+});
+
+test("consommation : données manquantes ou incohérentes", () => {
+  const base = { basis: "coverage", application: "coat", yield: "10", unit: "L", coats: "2", packs: "" };
+  assert.equal(C.computeConsumption({ ...base, coats: "" }, { area: 40 }, null).state, "incomplete");
+  assert.equal(C.computeConsumption({ ...base, coats: "1,5" }, { area: 40 }, null).state, "invalid");
+  assert.equal(C.computeConsumption(base, { area: null, missing: "x" }, null).state, "incomplete");
+  assert.equal(C.computeConsumption({ ...base, packs: "5 kg" }, { area: 40 }, null).state, "invalid");
+  assert.equal(C.computeConsumption({ ...base, basis: "thickness" }, { area: 40 }, null).state, "invalid");
+  assert.equal(C.computeConsumption({ ...base, yield: "" }, { area: 40 }, null).state, "waiting");
+});
+
+test("consommation fiable : confirmée, sourcée et datée", () => {
+  const g = { basis: "coverage", application: "coat", yield: "8", unit: "L", coats: "2", packs: "5 L", verified: true, source: "fiche", sourceDate: "2026-12-02" };
+  assert.equal(C.computeConsumption(g, { area: 40 }, null).reliable, true);
+  assert.equal(C.computeConsumption({ ...g, sourceDate: "" }, { area: 40 }, null).reliable, false);
+});
+
+test("choix des formats : coût minimal quand tous les prix sont connus, option au reliquat minimal", () => {
+  const packs = C.parsePackages("1 L ; 5 L ; 15 L", "1 L | | 28,14 ; 5 L | | 78,81 ; 15 L | | 188,55", true);
+  const plan = C.optimizePackages(12.5, packs);
+  near(plan.ttc, 188.55); assert.equal(plan.rule, "cost");
+  near(plan.alternative.ttc, 242.04); near(plan.alternative.surplus, 0.5);
+});
+
+test("choix des formats : prix incomplets => reliquat minimal", () => {
+  const packs = C.parsePackages("1 L ; 5 L ; 15 L", "15 L | | 188,55", true);
+  const plan = C.optimizePackages(12.5, packs);
+  assert.equal(plan.rule, "surplus"); near(plan.surplus, 0.5);
+});
+
+test("choix des formats : prix non vérifiés ignorés", () => {
+  const packs = C.parsePackages("1 L", "1 L | | 10", false);
+  assert.equal(packs[0].ttc, null);
+});
+
+test("liste d'achat : un même produit sur deux calculs est acheté en une fois", () => {
+  const g = id => ({ id, product: "P", packs: "5 L ; 15 L", prices: "5 L | | 50 ; 15 L | | 120" });
+  const res = req => ({ state: "ok", required: req, unit: "L", reliable: true, packages: C.parsePackages("5 L ; 15 L", "5 L | | 50 ; 15 L | | 120", true), pricesOk: true, hasPrices: true });
+  const list = C.shoppingList([{ group: g(1), result: res(8), productName: "P" }, { group: g(2), result: res(6), productName: "P" }, { group: g(3), result: { state: "incomplete", message: "x" } }]);
+  assert.equal(list.lines.length, 1);
+  near(list.lines[0].required, 14);
+  near(list.lines[0].plan.ttc, 120);
+  assert.equal(list.skipped.length, 1);
+  assert.equal(list.total.complete, false);
+});
+
+test("bibliothèque : cohérence des données", () => {
+  const ids = new Set();
+  for (const p of tcCatalog) {
+    assert.ok(!ids.has(p.id), "identifiant en double " + p.id); ids.add(p.id);
+    assert.ok(["L", "kg"].includes(p.unit), p.id + " unité");
+    assert.ok(p.packages.length, p.id + " formats");
+    for (const f of p.packages) assert.match(f, new RegExp("^[0-9]+(,[0-9]+)? " + p.unit + "$"), p.id + " format " + f);
+    assert.ok(/^https:\/\//.test(p.source), p.id + " source");
+    if (p.verified) {
+      assert.match(p.checkedAt || "", /^\d{4}-\d{2}-\d{2}$/, p.id + " date de vérification");
+      if (p.basis !== "unknown") assert.ok(p.yield > 0, p.id + " rendement");
+    }
+    assert.equal((p.basis === "thickness"), (p.application === "thickness"), p.id + " base / application");
+  }
+  for (const [id, data] of Object.entries(tcPriceCatalog)) {
+    const p = tcCatalog.find(x => x.id === id);
+    assert.ok(p, "tarif sans produit " + id);
+    for (const f of Object.keys(data.prices)) assert.ok(p.packages.includes(f), id + " tarif hors formats " + f);
+    assert.ok(data.sources.length && data.sources.every(s => /^https:\/\//.test(s.url)), id + " sources des tarifs");
+  }
+});

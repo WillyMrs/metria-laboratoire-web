@@ -1,0 +1,277 @@
+/* MÉTRIA Web — moteur de calcul (sans DOM).
+ * Utilisé par index.html dans le navigateur et par les tests automatiques (node --test).
+ * Règle générale : une donnée absente ou illisible vaut null, jamais 0.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.MetriaCore = api;
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const EPS = 1e-9;
+  const OPENING_TYPES = ["Porte", "Fenêtre", "Baie", "Autre"];
+
+  /** Lecture tolérante d'un nombre : virgule ou point décimal ; vide ou illisible => null. */
+  function readNumber(v) {
+    if (v === "" || v === null || v === undefined) return null;
+    if (typeof v === "number") return Number.isFinite(v) ? v : null;
+    const s = String(v).trim().replace(/\s/g, "").replace(",", ".");
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  /** Aire de l'union de rectangles (ouvertures positionnées d'un même mur). */
+  function rectangleUnionArea(rectangles) {
+    const xs = [...new Set(rectangles.flatMap(r => [r.x1, r.x2]))].sort((a, b) => a - b);
+    let area = 0;
+    for (let i = 0; i < xs.length - 1; i++) {
+      const x1 = xs[i], x2 = xs[i + 1];
+      if (x2 <= x1) continue;
+      const spans = rectangles.filter(r => r.x1 < x2 && r.x2 > x1).map(r => [r.y1, r.y2]).sort((a, b) => a[0] - b[0]);
+      let y1 = null, y2 = null, total = 0;
+      for (const span of spans) {
+        if (y1 === null) [y1, y2] = span;
+        else if (span[0] <= y2) y2 = Math.max(y2, span[1]);
+        else { total += y2 - y1; [y1, y2] = span; }
+      }
+      if (y1 !== null) total += y2 - y1;
+      area += (x2 - x1) * total;
+    }
+    return area;
+  }
+
+  /** Surfaces murales d'une pièce : brute, déductions, nette, par mur et par catégorie. */
+  function analyseRoom(roomWalls, roomOpenings, roomH) {
+    const shown = v => String(v).replace(".", ",");
+    const issues = [], notes = [];
+    let missing = false, invalid = false;
+    if (!roomWalls.length) { issues.push("Ajoute au moins un mur."); missing = true; }
+    const res = roomWalls.map((w, i) => {
+      const L = readNumber(w.length), h0 = readNumber(w.startHeight) ?? roomH, h1 = w.rampant ? readNumber(w.endHeight) : h0;
+      const known = [L, h0, h1].every(v => v !== null), complete = known && L > 0 && h0 > 0 && h1 > 0;
+      if (L === null) { issues.push(`Mur ${i + 1} : longueur manquante.`); missing = true; }
+      else if (h0 === null) { issues.push(`Mur ${i + 1} : hauteur manquante (renseigne la hauteur sous plafond ou celle du mur).`); missing = true; }
+      else if (h1 === null) { issues.push(`Mur ${i + 1} : hauteur de fin du rampant manquante.`); missing = true; }
+      else if (!complete) { issues.push(`Mur ${i + 1} : longueur et hauteurs doivent être positives.`); invalid = true; }
+      return { n: i + 1, L, h0, h1, complete, shape: complete ? (Math.abs(h0 - h1) < EPS ? "Rectangulaire" : "Trapézoïdal") : "Incomplet", gross: complete ? L * (h0 + h1) / 2 : null, rects: [], loose: 0, looseCount: 0, raw: 0, count: 0, deduct: null, net: null };
+    });
+    const categories = Object.fromEntries(OPENING_TYPES.map(t => [t, { count: 0, area: 0 }]));
+    roomOpenings.forEach((o, i) => {
+      const label = `Ouverture ${i + 1}`, width = readNumber(o.width), height = readNumber(o.height), pos = readNumber(o.offset), sill = readNumber(o.sill);
+      if (width === null || height === null) { issues.push(`${label} : largeur ou hauteur manquante ; non déduite.`); missing = true; return; }
+      if (width <= 0 || height <= 0 || (pos !== null && pos < 0) || (sill !== null && sill < 0)) { issues.push(`${label} : dimensions ou position invalides ; non déduite.`); invalid = true; return; }
+      const wr = res[Number(o.wall) - 1];
+      if (!wr) { issues.push(`${label} : mur introuvable ; non déduite.`); invalid = true; return; }
+      if (!wr.complete) { issues.push(`${label} : mur ${wr.n} incomplet ; non déduite.`); missing = true; return; }
+      if (width > wr.L + EPS || (pos !== null && pos + width > wr.L + EPS)) { issues.push(`${label} : dépasse la longueur du mur ${wr.n} ; non déduite.`); invalid = true; return; }
+      const bottom = sill ?? 0, topAt = x => wr.h0 + (wr.h1 - wr.h0) * (x / wr.L);
+      if (pos !== null) {
+        if (bottom + height > Math.min(topAt(pos), topAt(pos + width)) + EPS) { issues.push(`${label} : dépasse la hauteur du mur ${wr.n} ; non déduite.`); invalid = true; return; }
+      } else {
+        if (bottom + height > Math.max(wr.h0, wr.h1) + EPS) { issues.push(`${label} : dépasse la hauteur du mur ${wr.n} ; non déduite.`); invalid = true; return; }
+        if (bottom + height > Math.min(wr.h0, wr.h1) + EPS) notes.push(`${label} : position nécessaire pour contrôler le rampant du mur ${wr.n}.`);
+      }
+      if (o.preset) notes.push(`${label} : dimensions types ${shown(width)} × ${shown(height)} m, à vérifier sur place.`);
+      const area = width * height, cat = OPENING_TYPES.includes(o.type) ? o.type : "Autre";
+      wr.raw += area; wr.count++; categories[cat].count++; categories[cat].area += area;
+      if (pos !== null && (sill !== null || o.type === "Porte")) wr.rects.push({ x1: pos, x2: pos + width, y1: bottom, y2: bottom + height });
+      else { wr.loose += area; wr.looseCount++; }
+    });
+    let overlap = false;
+    res.forEach(wr => {
+      if (!wr.complete) return;
+      wr.deduct = rectangleUnionArea(wr.rects) + wr.loose;
+      if (wr.deduct < wr.raw - 1e-8) overlap = true;
+      if (wr.looseCount && wr.count > 1) notes.push(`Mur ${wr.n} : plusieurs ouvertures ; chevauchements contrôlables seulement si leur position est saisie (Détails).`);
+      if (wr.deduct > wr.gross + 1e-8) { issues.push(`Mur ${wr.n} : les ouvertures dépassent la surface du mur.`); invalid = true; wr.net = null; }
+      else wr.net = wr.gross - wr.deduct;
+    });
+    if (overlap) notes.push("Des ouvertures se chevauchent : leur surface commune n’est déduite qu’une seule fois.");
+    const done = res.filter(r => r.complete && r.net !== null), sum = k => done.reduce((s, r) => s + r[k], 0);
+    const status = invalid ? "invalid" : missing ? "partial" : "complete";
+    return { walls: res, categories, issues, notes, status, gross: sum("gross"), deduct: sum("deduct"), net: sum("net") };
+  }
+
+  /** Contour au sol construit mur par mur (longueurs + rotations relatives). */
+  function contour(roomWalls) {
+    let x = 0, y = 0, heading = 0;
+    const points = [{ x, y }];
+    for (let i = 0; i < roomWalls.length; i++) {
+      const l = readNumber(roomWalls[i].length), t = readNumber(roomWalls[i].turn);
+      if (!(l > 0)) return { complete: false, reason: `longueur du mur ${i + 1} manquante` };
+      if (t === null) return { complete: false, reason: `angle après le mur ${i + 1} manquant` };
+      const r = heading * Math.PI / 180;
+      x += l * Math.cos(r); y += l * Math.sin(r);
+      points.push({ x, y });
+      heading += t;
+    }
+    const perimeter = roomWalls.reduce((s, w) => s + readNumber(w.length), 0);
+    return { complete: true, points, gap: Math.hypot(x, y), perimeter, turnSum: heading };
+  }
+
+  /** Surface au sol et au plafond (plafond plat uniquement). Contour non fermé => non calculable. */
+  function floorAndCeiling(roomWalls) {
+    if (roomWalls.length < 3) return { floor: null, ceiling: null, reason: "au moins 3 murs sont nécessaires." };
+    const c = contour(roomWalls);
+    if (!c.complete) return { floor: null, ceiling: null, reason: c.reason + "." };
+    const tolerance = Math.max(0.02, c.perimeter * 0.005);
+    if (c.gap > tolerance) return { floor: null, ceiling: null, gap: c.gap, reason: `contour non fermé (écart ${c.gap.toFixed(2).replace(".", ",")} m) : vérifie les longueurs ou saisis les angles (contour non rectangulaire).` };
+    const pts = c.points.slice(0, -1);
+    let a2 = 0;
+    for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; a2 += p.x * q.y - q.x * p.y; }
+    const floor = Math.abs(a2) / 2;
+    if (!(floor > 0)) return { floor: null, ceiling: null, reason: "contour sans surface." };
+    const sloped = roomWalls.some(w => w.rampant);
+    return { floor, ceiling: sloped ? null : floor, gap: c.gap, ceilingReason: sloped ? "plafond en pente (mur rampant) : surface de plafond non calculée." : null };
+  }
+
+  /** Surfaces d'une pièce, toutes parties confondues. */
+  function roomSurfaces(room) {
+    const h = readNumber(room.defaultHeight);
+    const walls = analyseRoom(room.walls || [], room.openings || [], h);
+    const fc = floorAndCeiling(room.walls || []);
+    return { walls, floor: fc.floor, ceiling: fc.ceiling, floorReason: fc.reason || null, ceilingReason: fc.reason || fc.ceilingReason || null };
+  }
+
+  const PARTS = { walls: "murs", ceiling: "plafond", wallsCeiling: "murs + plafond", floor: "sol" };
+  /** Surface d'une partie d'une pièce ; null + raison si non calculable. */
+  function partArea(room, part) {
+    const s = roomSurfaces(room), name = `« ${room.name} »`;
+    const wallsOk = s.walls.status === "complete";
+    const why = { walls: `surface des murs de ${name} incomplète ou invalide.`, ceiling: `plafond de ${name} : ${s.ceilingReason}`, floor: `sol de ${name} : ${s.floorReason}` };
+    if (part === "walls") return wallsOk ? { area: s.walls.net } : { area: null, missing: why.walls };
+    if (part === "ceiling") return s.ceiling !== null ? { area: s.ceiling } : { area: null, missing: why.ceiling };
+    if (part === "floor") return s.floor !== null ? { area: s.floor } : { area: null, missing: why.floor };
+    if (part === "wallsCeiling") {
+      if (!wallsOk) return { area: null, missing: why.walls };
+      if (s.ceiling === null) return { area: null, missing: why.ceiling };
+      return { area: s.walls.net + s.ceiling };
+    }
+    return { area: null, missing: "partie de surface inconnue." };
+  }
+  /** Surface d'un calcul : une pièce, tout le logement, ou saisie libre. */
+  function resolveArea(scope, part, rooms, manualValue) {
+    if (scope === "manual") { const a = readNumber(manualValue); return a === null ? { area: null, missing: "surface manquante." } : { area: a, label: "surface saisie" }; }
+    const list = scope === "home" ? rooms : rooms.filter(r => String(r.id) === String(scope));
+    if (!list.length) return { area: null, missing: "pièce introuvable : choisis la surface concernée." };
+    let total = 0;
+    for (const room of list) { const r = partArea(room, part); if (r.area === null) return r; total += r.area; }
+    const where = scope === "home" ? `logement, ${list.length} pièce${list.length > 1 ? "s" : ""}` : `« ${list[0].name} »`;
+    return { area: total, label: `${PARTS[part] || part}, ${where}` };
+  }
+
+  const priceNumber = x => { if (!x) return null; const v = readNumber(String(x).replace("€", "").replace(/HT|TTC/gi, "").trim()); return v !== null && v >= 0 ? v : null; };
+  /** Formats « 1 L ; 5 L » et tarifs « 1 L | HT | TTC ; … ». */
+  function parsePackages(packsText, pricesText, usePrices) {
+    const sizes = String(packsText || "").split(";").map(x => x.trim()).filter(Boolean).map(label => {
+      const m = label.replace(",", ".").match(/[0-9]+(?:\.[0-9]+)?/);
+      return m ? { label, quantity: Number(m[0]) } : null;
+    }).filter(x => x && x.quantity > 0).sort((a, b) => a.quantity - b.quantity);
+    const prices = {};
+    if (usePrices) String(pricesText || "").split(";").map(x => x.trim()).filter(Boolean).forEach(line => {
+      const a = line.split("|").map(x => x.trim()); if (a.length < 2) return;
+      prices[a[0].toLowerCase().replace(/\s/g, "")] = { ht: priceNumber(a[1]), ttc: priceNumber(a[2]) };
+    });
+    return sizes.map(p => { const price = prices[p.label.toLowerCase().replace(/\s/g, "")] || {}; return { ...p, ht: price.ht ?? null, ttc: price.ttc ?? null }; });
+  }
+  const hasPriceEntries = pricesText => String(pricesText || "").split(";").some(line => line.split("|").slice(1, 3).some(v => priceNumber(v.trim()) !== null));
+
+  /** Combinaison de formats couvrant le besoin.
+   * Tous les formats ont un prix sur une même base (HT ou TTC) : coût minimal, puis reliquat minimal.
+   * Sinon : reliquat minimal, puis moins d'emballages. L'option au reliquat minimal est renvoyée si elle diffère. */
+  function optimizePackages(required, packages) {
+    if (!packages.length) return null;
+    const scale = [1, 10, 100, 1000].find(s => packages.every(p => Math.abs(p.quantity * s - Math.round(p.quantity * s)) < 1e-9)) || 1000;
+    const need = Math.ceil(required * scale - 1e-9), sizes = packages.map(p => Math.max(1, Math.round(p.quantity * scale)));
+    const limit = need + Math.max(...sizes);
+    if (!Number.isSafeInteger(limit) || limit > 400000) return { tooLarge: true };
+    const ht = packages.every(p => p.ht !== null), ttc = packages.every(p => p.ttc !== null), compare = ht || ttc, price = p => ht ? p.ht : p.ttc;
+    const cost = new Float64Array(limit + 1).fill(Infinity), count = new Int32Array(limit + 1).fill(-1), from = new Int32Array(limit + 1).fill(-1);
+    cost[0] = 0; count[0] = 0;
+    for (let amount = 0; amount <= limit; amount++) {
+      if (count[amount] < 0) continue;
+      packages.forEach((p, i) => {
+        const next = amount + sizes[i]; if (next > limit) return;
+        const c = cost[amount] + (compare ? price(p) : 0), k = count[amount] + 1;
+        if (count[next] < 0 || (compare ? (c < cost[next] - 1e-9 || (Math.abs(c - cost[next]) <= 1e-9 && k < count[next])) : k < count[next])) { cost[next] = c; count[next] = k; from[next] = i; }
+      });
+    }
+    const build = amount => {
+      const counts = Array(packages.length).fill(0);
+      for (let a = amount; a > 0; a -= sizes[from[a]]) counts[from[a]]++;
+      const lines = packages.map((p, i) => ({ p, count: counts[i] })).filter(x => x.count);
+      return { lines, purchased: amount / scale, surplus: Math.max(0, amount / scale - required), ht: ht ? lines.reduce((s, x) => s + x.p.ht * x.count, 0) : null, ttc: ttc ? lines.reduce((s, x) => s + x.p.ttc * x.count, 0) : null };
+    };
+    let minSurplus = need; while (minSurplus <= limit && count[minSurplus] < 0) minSurplus++;
+    if (minSurplus > limit) return null;
+    let best = minSurplus;
+    if (compare) for (let a = minSurplus + 1; a <= limit; a++) { if (count[a] >= 0 && cost[a] < cost[best] - 1e-9) best = a; }
+    const plan = build(best); plan.rule = compare ? "cost" : "surplus";
+    if (best !== minSurplus) plan.alternative = build(minSurplus);
+    return plan;
+  }
+
+  /** Consommation théorique d'un calcul. Entrée : valeurs brutes du formulaire + surface résolue.
+   * Sortie : { state: "waiting"|"incomplete"|"invalid"|"ok", message, technical, required, unit, formula, reasons }. */
+  function computeConsumption(g, resolved, product) {
+    const bad = (state, message, technical = false) => ({ state, message, technical });
+    const basis = g.basis, application = g.application, yieldValue = readNumber(g.yield), unit = g.unit === "kg" ? "kg" : "L";
+    if (!product && String(g.yield ?? "").trim() === "") return bad("waiting", "Choisis un produit, ou saisis ses données techniques (rendement, unité, formats) dans « Données techniques ».");
+    if (resolved.area === null) return bad("incomplete", resolved.missing);
+    const area = resolved.area;
+    if (area <= 0) return bad("invalid", "la surface doit être positive.");
+    const support = String(g.support || "").trim(), compatible = String(g.compatible || "").split(";").map(x => x.trim()).filter(Boolean);
+    if (product && !support) return bad("incomplete", "choisis le support parmi les supports compatibles.");
+    if (support && compatible.length && !compatible.some(item => item.toLocaleLowerCase("fr-FR") === support.toLocaleLowerCase("fr-FR"))) return bad("invalid", "support non déclaré compatible avec ce produit.");
+    if (!["coverage", "rate", "thickness", "unknown"].includes(basis)) return bad("invalid", "base de rendement invalide.", true);
+    if (!["coat", "system", "thickness"].includes(application)) return bad("invalid", "type d’application invalide.", true);
+    if (basis === "unknown") return bad("incomplete", "rendement / consommation non renseigné dans la fiche technique.", true);
+    if (yieldValue === null) return bad("incomplete", "valeur technique (rendement ou consommation) manquante.", true);
+    if (yieldValue <= 0) return bad("invalid", "la valeur technique doit être positive.", true);
+    if ((basis === "thickness") !== (application === "thickness")) return bad("invalid", "la base de rendement et le type d’application ne correspondent pas.", true);
+    const f = n => n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), sh = v => String(v).replace(".", ",");
+    let required, formula;
+    if (basis === "coverage" || basis === "rate") {
+      const coats = application === "coat" ? readNumber(g.coats) : 1;
+      if (coats === null) return bad("incomplete", "nombre de couches manquant.");
+      if (coats <= 0 || !Number.isInteger(coats)) return bad("invalid", "le nombre de couches doit être un entier positif.");
+      const k = application === "coat" ? coats : 1, what = application === "coat" ? "couche(s)" : "système";
+      required = basis === "coverage" ? area * k / yieldValue : area * yieldValue * k;
+      formula = basis === "coverage" ? `${f(area)} m² × ${k} ${what} ÷ ${sh(yieldValue)} m²/${unit}` : `${f(area)} m² × ${sh(yieldValue)} ${unit}/m² × ${k} ${what}`;
+    } else {
+      const thickness = readNumber(g.thickness);
+      if (thickness === null) return bad("incomplete", "épaisseur moyenne manquante.");
+      if (thickness <= 0) return bad("invalid", "l’épaisseur doit être positive.");
+      required = area * yieldValue * thickness;
+      formula = `${f(area)} m² × ${sh(yieldValue)} ${unit}/m²/mm × ${sh(thickness)} mm`;
+    }
+    if (!Number.isFinite(required) || required <= 0) return bad("invalid", "résultat de consommation invalide.");
+    const pricesOk = !!g.pricesVerified && !!String(g.priceSource || "").trim();
+    const packages = parsePackages(g.packs, g.prices, pricesOk);
+    if (packages.some(p => { const m = p.label.match(/(kg|l)\s*$/i); return !m || m[1].toLowerCase() !== unit.toLowerCase(); })) return bad("invalid", `l’unité des conditionnements ne correspond pas à l’unité technique (${unit}).`, true);
+    const reasons = [];
+    if (!g.verified) reasons.push("données techniques non confirmées");
+    if (!String(g.source || "").trim()) reasons.push("source technique absente");
+    if (!g.sourceDate) reasons.push("date de vérification absente");
+    return { state: "ok", area, areaLabel: resolved.label, required, unit, formula, reasons, reliable: !reasons.length, packages, pricesOk, hasPrices: hasPriceEntries(g.prices) };
+  }
+
+  /** Liste d'achat : regroupe les besoins d'un même produit (mêmes formats et tarifs) avant d'optimiser l'achat. */
+  function shoppingList(computed) {
+    const lines = new Map(), skipped = [];
+    computed.forEach(({ group, result, productName }) => {
+      if (!result || result.state !== "ok") { skipped.push({ group, message: result ? result.message : "non calculé" }); return; }
+      const key = [group.product || "manuel:" + group.id, result.unit, group.packs, result.pricesOk ? group.prices : ""].join("|");
+      if (!lines.has(key)) lines.set(key, { productName, unit: result.unit, required: 0, groups: [], reliable: true, packages: result.packages, hasPrices: result.hasPrices, pricesOk: result.pricesOk });
+      const line = lines.get(key);
+      line.required += result.required; line.groups.push(group); line.reliable = line.reliable && result.reliable;
+    });
+    const out = [...lines.values()].map(line => ({ ...line, plan: line.packages.length ? optimizePackages(line.required, line.packages) : null }));
+    const priced = out.filter(l => l.plan && !l.plan.tooLarge && l.plan.ttc !== null);
+    const total = { ttc: priced.reduce((s, l) => s + l.plan.ttc, 0), complete: priced.length === out.length && !skipped.length, pricedLines: priced.length, lines: out.length };
+    return { lines: out, skipped, total };
+  }
+
+  return { EPS, OPENING_TYPES, PARTS, readNumber, rectangleUnionArea, analyseRoom, contour, floorAndCeiling, roomSurfaces, partArea, resolveArea, priceNumber, parsePackages, optimizePackages, computeConsumption, shoppingList };
+});

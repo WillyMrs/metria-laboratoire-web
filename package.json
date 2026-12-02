@@ -1,0 +1,8 @@
+{
+  "name": "metria-web",
+  "private": true,
+  "description": "MÉTRIA Web : métrage, surfaces et quantitatif indicatif",
+  "scripts": {
+    "test": "node --test"
+  }
+}
