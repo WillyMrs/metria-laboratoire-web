@@ -122,14 +122,13 @@ const results=[];const check=(n,name,ok,detail='')=>{results.push({n,name,ok:!!o
  await p.selectOption('#tcGroupSelect','0');
  const g22={product:await p.inputValue('#tcProduct'),support:await p.inputValue('#tcSupport'),part:await p.inputValue('#tcAreaPart')};
  check(22,'Changement de calcul',g22.product==='METRIA-PT-SIK-ALPHA-CLASSIC-MAT'&&g22.part==='walls'&&g22.support!=='',JSON.stringify(g22));
- // 27 : export PDF (document imprimable)
+ // 27 : export PDF (fichier généré sur l'appareil)
  await p.fill('#reportTitle','Essai automatique');
- await p.evaluate(()=>{window.__printed=0;window.print=()=>{window.__printed++}});
- await p.click('#exportPdf');
- const rep27=await p.evaluate(()=>({printed:window.__printed,title:document.title,h1:document.querySelector('#report h1')?.textContent,sections:[...document.querySelectorAll('#report h2')].map(h=>h.textContent),plans:document.querySelectorAll('#report .r-plan svg').length,text:document.getElementById('report').textContent}));
- await p.emulateMedia({media:'print'});const pdf=await p.pdf({format:'A4',printBackground:true});await p.emulateMedia({media:'screen'});
- const pdfPath=DIR+'export.pdf';fs.writeFileSync(pdfPath,pdf);const pages=(pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g)||[]).length;
- check(27,'Export PDF',rep27.printed===1&&rep27.h1==='Essai automatique'&&/^MÉTRIA - Essai automatique - \d{4}-\d{2}-\d{2}$/.test(rep27.title)&&['Synthèse du logement','Pièce 1','Calculs de consommation','Liste d’achat','Sources des données produits'].every(x=>rep27.sections.includes(x))&&rep27.plans===1&&rep27.text.includes('Alpha Classic Mat (2 calculs)')&&rep27.text.includes('15,12 m²')&&pages>=1&&pdf.length>20000,`titre de fichier « ${rep27.title} », sections ${rep27.sections.join(' / ')}, ${rep27.plans} plan(s), PDF ${pages} page(s), ${Math.round(pdf.length/1024)} Ko`);
+ const [dl27]=await Promise.all([p.waitForEvent('download',{timeout:60000}),p.click('#exportPdf')]);
+ const pdfPath=DIR+'export.pdf';await dl27.saveAs(pdfPath);const pdf=fs.readFileSync(pdfPath);
+ const pages=(pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g)||[]).length;
+ const msg27=await t('pdfMsg'),reportCleared=await p.$eval('#report',r=>r.childElementCount===0);
+ check(27,'Export PDF',pdf.slice(0,5).toString()==='%PDF-'&&pages>=1&&pdf.length>30000&&/^METRIA - Essai automatique - \d{4}-\d{2}-\d{2}\.pdf$/.test(dl27.suggestedFilename())&&msg27.startsWith('PDF téléchargé')&&reportCleared,`fichier « ${dl27.suggestedFilename()} », ${pages} page(s), ${Math.round(pdf.length/1024)} Ko ; message « ${msg27.slice(0,40)} »`);
  // 23
  await p.waitForTimeout(400);const ref23=await t('shoppingList');
  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#exportData')]);const file=DIR+'scen-export.json';await dl.saveAs(file);

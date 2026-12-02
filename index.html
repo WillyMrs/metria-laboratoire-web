@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#30204f">
-<title>MÉTRIA — Métrage V21</title>
+<title>MÉTRIA — Métrage V21.1</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MÉTRIA">
 <link rel="manifest" href="manifest.webmanifest">
@@ -42,15 +42,17 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 @media(max-width:760px){.openingrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.openingrow>.field:nth-child(3){grid-column:1/-1}.openingrow .linkbtn{justify-self:start}.openingrow>.smallbtn{justify-self:end;width:44px}.wallmain{flex-wrap:nowrap}.wallmain .field{flex:1 1 0;min-width:0}.wallrow{align-items:center}.wallrow .smallbtn{align-self:end;min-height:44px}}
 .restable.shop td{vertical-align:top}.restable.shop td:nth-child(3),.restable.shop th:nth-child(3){text-align:left;white-space:normal}
 .report{display:none}
-@media print{@page{size:A4;margin:13mm 12mm}body{background:#fff}body>header,body>main{display:none!important}.report{display:block;font:9.5pt/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#222;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.report{font:9.5pt/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#222;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .report .r-head{display:flex;gap:14px;align-items:center;border-bottom:3px solid #30204f;padding-bottom:8px;margin-bottom:8px}.report .r-brand{background:#30204f;color:#fff;font-weight:800;letter-spacing:.12em;padding:8px 12px;border-radius:6px}.report h1{font-size:16pt;color:#30204f;margin:0}.report .r-head p{margin:2px 0 0;color:#666}
 .report h2{font-size:12.5pt;color:#30204f;margin:14px 0 4px;break-after:avoid}.report .r-room{break-before:auto}.report .r-sub{color:#555;margin:2px 0 6px}.report .r-small{font-size:8pt;color:#666}
 .report .r-warn{background:#fff7e8;border-left:3px solid #c08a1e;padding:5px 8px;margin:6px 0}.report table{width:100%;border-collapse:collapse;margin:4px 0 8px;font-size:8.8pt}.report th,.report td{border:1px solid #cfcad9;padding:3px 5px;text-align:left;vertical-align:top}.report th{background:#f1eef7;color:#30204f}.report td.n,.report th.n{text-align:right;white-space:nowrap}.report tr{break-inside:avoid}.report .r-total td{font-weight:700;background:#faf9fc}
-.report .r-plan{border:1px solid #e1dde9;border-radius:6px;padding:4px;margin:4px 0 6px;break-inside:avoid}.report .r-plan svg{display:block;width:100%;height:auto;max-height:80mm}.report .r-alerts{margin:2px 0 8px;padding-left:16px;color:#76520d;font-size:8.6pt}.report .r-sources{font-size:8.4pt;padding-left:16px;word-break:break-all}.report .r-foot{margin-top:12px;border-top:1px solid #ddd;padding-top:5px;font-size:8pt;color:#777}}
+.report .r-plan{border:1px solid #e1dde9;border-radius:6px;padding:4px;margin:4px 0 6px;break-inside:avoid}.report .r-plan svg{display:block;width:100%;height:auto;max-height:80mm}.report .r-alerts{margin:2px 0 8px;padding-left:16px;color:#76520d;font-size:8.6pt}.report .r-sources{font-size:8.4pt;padding-left:16px;word-break:break-all}.report .r-foot{margin-top:12px;border-top:1px solid #ddd;padding-top:5px;font-size:8pt;color:#777}
+.report.r-render{display:block;position:absolute;left:-10000px;top:0;width:794px;padding:28px 30px;background:#fff}
+@media print{@page{size:A4;margin:13mm 12mm}body{background:#fff}body>header,body>main{display:none!important}.report{display:block!important;position:static!important;width:auto!important;padding:0!important}}
 </style>
 </head>
 <body>
-<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V21</div></div><span class="status">Outil Web</span></header>
+<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V21.1</div></div><span class="status">Outil Web</span></header>
 <main>
 <section class="intro"><h1>Mesurer un logement</h1><p>Ajoute les pièces, saisis les murs et les ouvertures : surfaces, quantités et liste d’achat se calculent automatiquement.</p></section>
 <div class="notice">Les surfaces et quantités sont indicatives : vérifie les mesures sur place avant tout achat ou travaux. Les données restent sur cet appareil ; exporte régulièrement une sauvegarde.</div>
@@ -144,9 +146,10 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </section>
 <section class="panel">
 <h2>Export PDF</h2>
-<p class="muted">Relevé complet (synthèse, plans, murs, ouvertures, sol et plafond), calculs et liste d’achat, prêts à imprimer ou à enregistrer en PDF. Sur PC : choisis « Enregistrer au format PDF ». Sur iPhone : dans la fenêtre d’impression, touche Partager puis « Enregistrer dans Fichiers ».</p>
+<p class="muted">Relevé complet (synthèse, plans, murs, ouvertures, sol et plafond), calculs et liste d’achat dans un fichier PDF. Sur iPhone, le menu de partage s’ouvre : « Enregistrer dans Fichiers », Mail, Messages… Sur PC, le fichier est téléchargé.</p>
 <div class="field"><label for="reportTitle">Titre du document</label><input id="reportTitle" maxlength="120" placeholder="Ex. Appartement Dupont — rénovation"></div>
-<div class="actions"><button class="primary" id="exportPdf">Exporter en PDF</button></div>
+<div class="actions"><button class="primary" id="exportPdf">Exporter en PDF</button><button class="secondary hidden" id="sharePdf">Partager / enregistrer le PDF</button></div>
+<div id="pdfMsg" class="muted" aria-live="polite" style="margin-top:8px"></div>
 </section>
 <section class="panel">
 <h2>Données et sauvegarde</h2>
@@ -157,7 +160,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </section>
 </aside>
 </div>
-<div class="footer">MÉTRIA Web V21 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
+<div class="footer">MÉTRIA Web V21.1 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
 </main>
 <section id="report" class="report" aria-hidden="true"></section>
 <script src="metria-core.js"></script>
@@ -513,17 +516,59 @@ function buildReport(){
  // Sources
  const used=[...new Set(tcGroups.map(g=>g.tcProduct).filter(Boolean))].map(id=>tcCatalog.find(p=>p.id===id)).filter(Boolean);
  if(used.length)html+=`<h2>Sources des données produits</h2><ul class="r-sources">${used.map(p=>{const pr=tcPriceCatalog[p.id];return `<li><b>${esc(p.name)}</b> (${esc(p.manufacturer)}) : fiche ${esc(p.source)}${p.checkedAt?", contrôlée le "+esc(p.checkedAt):""}.${pr?" Prix relevés le "+esc(pr.date)+" : "+pr.sources.map(s=>esc(s.label)).join(" ; ")+".":""}</li>`}).join("")}</ul>`;
- html+=`<p class="r-foot">Document généré par MÉTRIA Web V21 le ${esc(now.toLocaleString("fr-FR"))}. Prix variables selon le vendeur ; hors main-d’œuvre.</p>`;
+ html+=`<p class="r-foot">Document généré par MÉTRIA Web V21.1 le ${esc(now.toLocaleString("fr-FR"))}. Prix variables selon le vendeur ; hors main-d’œuvre.</p>`;
  $("report").innerHTML=html;
  return title;
 }
-$("exportPdf").onclick=()=>{
- const title=buildReport(),old=document.title,d=new Date().toISOString().slice(0,10);
- document.title=`MÉTRIA - ${title.replace(/[\\/:*?"<>|]/g," ")} - ${d}`;
- const restore=()=>{document.title=old;window.removeEventListener("afterprint",restore)};
- window.addEventListener("afterprint",restore);setTimeout(restore,60000);
- window.print();
+// Fichier PDF généré sur l'appareil (fonctionne aussi dans l'app installée sur iPhone, où l'impression est indisponible).
+const PLAN_SVG_CSS='.planwall{stroke:#7655b8;stroke-width:3;fill:none}.planstart{fill:#30204f}.planlabel{font:700 13px sans-serif;fill:#30204f;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.plan-end{stroke:#b7a5da;stroke-width:1;stroke-dasharray:5 5}.planopening{stroke:#16856b;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}.planopening-window{stroke:#16856b;stroke-width:2;fill:none}.planopening-label{font:700 11px sans-serif;fill:#126b56;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}';
+const loadScript=src=>new Promise((ok,ko)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>ko(new Error("module "+src+" indisponible"));document.head.append(s)});
+async function makePdfFile(title){
+ await loadScript("vendor/html2canvas-1.4.1.min.js");await loadScript("vendor/jspdf-2.5.1.umd.min.js");
+ const R=$("report");R.querySelectorAll(".r-plan svg").forEach(svg=>{const st=document.createElementNS("http://www.w3.org/2000/svg","style");st.textContent=PLAN_SVG_CSS;svg.prepend(st);svg.setAttribute("width","734");svg.setAttribute("height","422")});
+ R.classList.add("r-render");
+ try{
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const scale=2,canvas=await html2canvas(R,{scale,backgroundColor:"#ffffff",logging:false,windowWidth:900});
+  // Coupures de page entre deux éléments (lignes de tableau, titres, plans, paragraphes), jamais au milieu d'une ligne.
+  const top=R.getBoundingClientRect().top,cuts=[...[...R.querySelectorAll("tbody tr,.r-plan,li,.r-head,.r-warn")].map(e=>e.getBoundingClientRect().bottom),...[...R.querySelectorAll("h2")].map(e=>e.getBoundingClientRect().top-4)].map(v=>Math.round((v-top)*scale)).filter(y=>y>0).sort((a,b)=>a-b);
+  const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"mm",format:"a4",compress:true});
+  const pageW=210,margin=0,pagePx=Math.floor(canvas.width*297/210),total=canvas.height;
+  let y=0,page=0;
+  while(y<total-2){
+   let end=Math.min(total,y+pagePx);
+   if(end<total){const ok=cuts.filter(c=>c>y+pagePx*0.5&&c<=end);if(ok.length)end=ok[ok.length-1]}
+   const slice=document.createElement("canvas");slice.width=canvas.width;slice.height=end-y;
+   const ctx=slice.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,slice.width,slice.height);ctx.drawImage(canvas,0,y,canvas.width,end-y,0,0,canvas.width,end-y);
+   if(page)pdf.addPage();
+   pdf.addImage(slice.toDataURL("image/jpeg",0.9),"JPEG",margin,margin,pageW,(end-y)*pageW/canvas.width);
+   pdf.setFontSize(7);pdf.setTextColor(150);pdf.text(`${title} — page ${page+1}`,105,292,{align:"center"});
+   y=end;page++;
+  }
+  const name=`METRIA - ${title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w .,()'-]/g," ").replace(/\s+/g," ").trim()||"Releve"} - ${new Date().toISOString().slice(0,10)}.pdf`;
+  return {file:new File([pdf.output("blob")],name,{type:"application/pdf"}),pages:page};
+ }finally{R.classList.remove("r-render")}
+}
+let pendingPdf=null;
+async function sharePdf(file){await navigator.share({files:[file],title:file.name})}
+$("exportPdf").onclick=async()=>{
+ const btn=$("exportPdf"),msg=$("pdfMsg");btn.disabled=true;$("sharePdf").classList.add("hidden");pendingPdf=null;msg.textContent="Préparation du PDF…";
+ try{
+  const title=buildReport(),{file,pages}=await makePdfFile(title);
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await sharePdf(file);msg.textContent=`PDF prêt (${pages} page(s)).`}
+   catch(e){
+    if(e&&e.name==="AbortError")msg.textContent="Partage annulé.";
+    else{pendingPdf=file;$("sharePdf").classList.remove("hidden");msg.textContent=`PDF prêt (${pages} page(s)) : touche « Partager / enregistrer le PDF ».`}
+   }
+  }else{
+   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+   msg.textContent=`PDF téléchargé : ${file.name} (${pages} page(s)).`;
+  }
+ }catch(e){msg.textContent="Export impossible : "+(e?.message||"erreur inconnue")+". Sur PC, tu peux aussi utiliser l’impression du navigateur (Ctrl+P)."}
+ finally{btn.disabled=false;$("report").replaceChildren()}
 };
+$("sharePdf").onclick=async()=>{if(!pendingPdf)return;try{await sharePdf(pendingPdf);$("pdfMsg").textContent="PDF partagé.";$("sharePdf").classList.add("hidden");pendingPdf=null}catch(e){$("pdfMsg").textContent=e&&e.name==="AbortError"?"Partage annulé.":"Partage impossible : "+(e?.message||"erreur inconnue")}};
 window.addEventListener("beforeprint",()=>{if(!$("report").childElementCount)buildReport()});
 window.addEventListener("afterprint",()=>{$("report").replaceChildren()});
 $("reportTitle").addEventListener("input",schedulePersist);
