@@ -1,10 +1,10 @@
-# MÉTRIA Web V21 — scénarios de test
+# MÉTRIA Web V22 — scénarios de test
 
-Référence : cahier des charges de MÉTRIA Web V33 (§10 critères d'acceptation, §11 inventaire).
+Référence : cahier des charges de MÉTRIA Web V34 (§10 critères d'acceptation, §11 inventaire).
 
-Ces 27 scénarios sont joués automatiquement dans un navigateur (Chromium, PC et émulation iPhone) par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
+Ces 31 scénarios sont joués automatiquement dans deux navigateurs, Chromium et WebKit (le moteur de Safari), sur PC et en émulation iPhone, par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
 
-Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'accueil (25) et le mode avion (26). Ces deux scénarios ont été validés sur iPhone le 2 décembre 2026. L'inventaire des fonctions figure au §11 du cahier des charges V33.
+Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'accueil (25) et le mode avion (26). Ces deux scénarios ont été validés sur iPhone le 2 décembre 2026. L'inventaire des fonctions figure au §11 du cahier des charges V34.
 
 ## Scénarios d'acceptation (§10)
 
@@ -24,14 +24,18 @@ Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'acc
 14. **Erreur technique** : base « Non renseignée » avec un produit. Attendu : « Calcul incomplet » et le bloc Données techniques s'ouvre de lui-même.
 15. **Unités** : formats en kg pour un produit en L. Attendu : « Non calculable ».
 16. **Choix des formats** : Alpha Classic Primer, un support, surface « Saisie libre » 100 m². Attendu : 1 × 15 L pour 188,55 € TTC (coût minimal), puis l'option au reliquat minimal : 3 × 1 L + 2 × 5 L, reliquat 0,50 L, 53,49 € de plus. Sans prix complets, la combinaison au reliquat minimal est retenue.
-17. **Stockage** : saisir, actualiser. Attendu : données restaurées, y compris les sauvegardes V15 à V19. Sur un autre appareil : données absentes, car il n'y a pas de synchronisation.
-18. **Remise à zéro** : « Tout effacer », confirmer, actualiser. Attendu : une pièce vide, un seul calcul vide.
+17. **Stockage** : saisir, actualiser. Attendu : relevé restauré ; les sauvegardes des versions V15 à V21 sont reprises dans un relevé. Sur un autre appareil : données absentes, car il n'y a pas de synchronisation.
+18. **Remise à zéro** : « Tout effacer », confirmer, actualiser. Attendu : un seul relevé, une pièce vide, un seul calcul vide.
 19. **Mobile** : sur iPhone, pas de défilement horizontal, pas de zoom à la saisie, virgule décimale acceptée.
 20. **Sol et plafond** : pièce 4,20 × 3,60. Attendu : sol et plafond 15,12 m². Mur rampant : plafond « Non calculable » avec la raison. Contour non fermé (murs 4 / 3 / 4 / 2) : sol « Non calculable », écart affiché.
 21. **Calculs multiples** : calcul 1, Alpha Classic Mat sur les murs ; calcul 2, Alpha Classic Mat sur le plafond ; calcul 3, Alpha Classic Primer sur murs + plafond. Attendu : la liste d'achat regroupe la peinture en une ligne « (2 calculs) » avec un besoin additionné ; total TTC « (partiel) » tant qu'un produit n'a pas tous ses prix.
 22. **Changement de calcul** : revenir au calcul 1 avec la liste « Calcul ». Attendu : produit, support et surface du calcul 1 retrouvés.
-23. **Export / import** : « Exporter une sauvegarde », « Tout effacer », puis « Importer une sauvegarde » avec le fichier. Attendu : pièces et calculs retrouvés. Un fichier qui n'est pas une sauvegarde MÉTRIA est refusé et les données en cours sont conservées.
+23. **Export / import** : « Exporter une sauvegarde », « Tout effacer », puis « Importer une sauvegarde » avec le fichier. Attendu : le fichier devient un nouveau relevé, pièces et calculs retrouvés. Un fichier qui n'est pas une sauvegarde MÉTRIA est refusé et les données en cours sont conservées.
 24. **Transfert PC → iPhone** : exporter sur le PC, envoyer le fichier sur l'iPhone (e-mail, iCloud), l'importer. Attendu : relevé identique.
 25. **Installation iPhone** : Safari → Partager → « Sur l'écran d'accueil ». Ouvrir depuis l'icône. Attendu : icône MÉTRIA, plein écran, données présentes.
 26. **Hors ligne** : après une première ouverture, mode avion, rouvrir l'application. Attendu : l'outil se charge et calcule.
-27. **Export PDF** : titre « Essai », puis « Exporter en PDF ». Attendu : un fichier « METRIA - Essai - date.pdf » contenant la synthèse du logement, chaque pièce avec son plan, ses murs, ses ouvertures, le sol et le plafond, les calculs, la liste d'achat et les sources. Sur PC, le fichier est téléchargé. Sur iPhone, y compris dans l'app installée, le menu de partage s'ouvre (« Enregistrer dans Fichiers », Mail…) ; s'il ne s'ouvre pas tout seul, le bouton « Partager / enregistrer le PDF » apparaît.
+27. **Export PDF** : nom du relevé « Essai », puis « Exporter en PDF ». Attendu : un fichier « METRIA - Essai - date.pdf » contenant la synthèse du logement, chaque pièce avec son plan, ses murs, ses ouvertures, le sol et le plafond, les calculs, la liste d'achat et les sources. Sur PC, le fichier est téléchargé. Sur iPhone, y compris dans l'app installée, le menu de partage s'ouvre (« Enregistrer dans Fichiers », Mail…) ; s'il ne s'ouvre pas tout seul, le bouton « Partager / enregistrer le PDF » apparaît.
+28. **Valeurs inhabituelles** : pièce 420 × 360 (saisie en cm par erreur). Attendu : alerte « longueur de 420 m inhabituelle (saisie en cm ?) », statut « Complet, à contrôler » ; aucune alerte pour 4,20 × 3,60.
+29. **Dupliquer une pièce** : pièce « Chambre » avec une porte, « Dupliquer ». Attendu : « Chambre (copie) » avec les mêmes murs, ouvertures et surfaces.
+30. **Plusieurs relevés** : nommer le relevé « Chantier A », « + Nouveau relevé » nommé « Chantier B » (3 × 3), revenir à A puis à B. Attendu : chaque relevé retrouve ses propres données ; « Dupliquer » crée « Chantier B (copie) » ; « Supprimer » l'enlève ; après actualisation, le dernier relevé ouvert est restauré.
+31. **Rappel de sauvegarde** : relevé jamais exporté. Attendu : message « Ce relevé n’a encore jamais été exporté… » mis en évidence ; après « Exporter une sauvegarde », « Dernière sauvegarde exportée… aujourd’hui ». Le rappel revient après 14 jours.
