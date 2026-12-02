@@ -111,6 +111,22 @@ test("linéaires et annexes : périmètre, plinthes, embrasures, portes et huiss
   assert.equal(C.partArea(room(rect(4, 3), []), "doors").area, null);
 });
 
+test("plafond : trémie déduite du plafond, jamais du sol", () => {
+  const fc = C.floorAndCeiling(rect(5, 4), "1,5");
+  near(fc.floor, 20); near(fc.ceiling, 18.5);
+  assert.equal(C.floorAndCeiling(rect(5, 4), "25").ceiling, null);
+  assert.equal(C.floorAndCeiling(rect(5, 4), "").ceiling, 20);
+  const r = { ...room(rect(5, 4)), ceilingOpenings: "2" };
+  near(C.partArea(r, "ceiling").area, 18);
+});
+
+test("âge des prix relevés", () => {
+  const now = new Date(Date.UTC(2027, 5, 1));
+  assert.equal(C.priceAgeDays("2026-12-02", now), 181);
+  assert.equal(C.priceAgeDays("2026-11-18 (15 kg : 2026-12-02)", now), 195);
+  assert.equal(C.priceAgeDays("", now), null);
+});
+
 test("surface d'un calcul : pièce, murs + plafond, logement, pièce incomplète nommée", () => {
   const r1 = room(rect(4, 3), [], "2.5", 1, "Séjour"), r2 = room(rect(3, 3), [], "2.5", 2, "Chambre");
   near(C.resolveArea(1, "walls", [r1, r2]).area, 35);

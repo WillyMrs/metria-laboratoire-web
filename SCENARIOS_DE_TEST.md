@@ -1,10 +1,10 @@
-# MÉTRIA Web V24 — scénarios de test
+# MÉTRIA Web V25 — scénarios de test
 
-Référence : cahier des charges de MÉTRIA Web V36 (§10 critères d'acceptation, §11 inventaire).
+Référence : cahier des charges de MÉTRIA Web V37 (§10 critères d'acceptation, §11 inventaire).
 
-Ces 33 scénarios sont joués automatiquement dans deux navigateurs, Chromium et WebKit (le moteur de Safari), sur PC et en émulation iPhone, par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
+Ces 35 scénarios sont joués automatiquement dans deux navigateurs, Chromium et WebKit (le moteur de Safari), sur PC et en émulation iPhone, par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
 
-Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'accueil (25) et le mode avion (26). Ces deux scénarios ont été validés sur iPhone le 2 décembre 2026. L'inventaire des fonctions figure au §11 du cahier des charges V36.
+Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'accueil (25) et le mode avion (26). Ces deux scénarios ont été validés sur iPhone le 2 décembre 2026. L'inventaire des fonctions figure au §11 du cahier des charges V37.
 
 ## Scénarios d'acceptation (§10)
 
@@ -41,3 +41,5 @@ Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'acc
 31. **Rappel de sauvegarde** : relevé jamais exporté. Attendu : message « Ce relevé n’a encore jamais été exporté… » mis en évidence ; après « Exporter une sauvegarde », « Dernière sauvegarde exportée… aujourd’hui ». Le rappel revient après 14 jours.
 32. **Linéaires et embrasures** : pièce 4,20 × 3,60, « + Porte 83 × 204 » sur le mur 1, « + Fenêtre 120 × 135 » sur le mur 2, profondeur d’embrasure 0,20 m pour la fenêtre (Détails). Attendu : périmètre 15,60 m, plinthes 14,77 m (périmètre moins la porte), embrasures 0,78 m² (0,20 × (2 × 1,35 + 1,20), sans l’appui).
 33. **Portes à peindre** : Détails de la porte, « Oui, 2 faces ». Attendu : vantaux 3,39 m² (0,83 × 2,04 × 2), huisseries 4,91 m (2 × 2,04 + 0,83). Un calcul avec la partie « Portes à peindre » reprend 3,39 m².
+34. **Annuler une suppression** : supprimer une pièce, un mur, une ouverture, un calcul ou un relevé. Attendu : un bandeau « … supprimé(e). Annuler » s’affiche pendant 10 secondes (15 pour un relevé) ; « Annuler » rétablit l’élément tel qu’il était.
+35. **Ouvertures de plafond** : pièce 3 × 3, ouvertures de plafond 1,5 m². Attendu : sol 9,00 m², plafond 7,50 m², message « 1,50 m² d’ouvertures de plafond déduits » ; 20 m² : plafond « Non calculable ».

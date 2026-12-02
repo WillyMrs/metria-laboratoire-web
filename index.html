@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#30204f">
-<title>MÉTRIA — Métrage V24</title>
+<title>MÉTRIA — Métrage V25</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MÉTRIA">
 <link rel="manifest" href="manifest.webmanifest">
@@ -61,10 +61,11 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 .grid>label:not(.check):not(.hidden),.roombar>label:not(.hidden){display:block!important}.grid>label:not(.check)>select,.grid>label:not(.check)>input,.roombar>label>select{display:block;width:100%!important;min-width:0!important;max-width:100%!important;margin-top:5px}
 .grid>label:not(.check),.roombar>label{overflow:hidden;padding:3px;margin:-3px}.panel{overflow-x:clip}
 .resultline b{white-space:nowrap}
+.toast{width:min(520px,calc(100vw - 32px));justify-content:space-between;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;gap:12px;align-items:center;background:#30204f;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px);font-size:14px}.toast button{padding:8px 12px;white-space:nowrap}
 </style>
 </head>
 <body>
-<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V24</div></div><span class="status">Outil Web</span></header>
+<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V25</div></div><span class="status">Outil Web</span></header>
 <main>
 <section class="intro"><h1>Mesurer un logement</h1><p>Ajoute les pièces, saisis les murs et les ouvertures : surfaces, quantités et liste d’achat se calculent automatiquement.</p></section>
 <section class="panel projectbar">
@@ -85,6 +86,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 <div class="field"><label for="roomName">Nom de la pièce</label><input id="roomName" placeholder="Ex. Séjour"></div>
 <div class="field"><label for="defaultHeight">Hauteur sous plafond (m)</label><input id="defaultHeight" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 2,50"></div>
 </div>
+<div class="field"><label for="ceilingOpenings">Ouvertures de plafond : trémie, puits de lumière (m², facultatif)</label><input id="ceilingOpenings" type="text" inputmode="decimal" autocomplete="off" placeholder="Aucune"></div>
 <div class="quickrect"><div class="field"><label for="rectLength">Pièce rectangulaire : longueur (m)</label><input id="rectLength" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 4,20"></div><div class="field"><label for="rectWidth">largeur (m)</label><input id="rectWidth" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 3,60"></div><button class="secondary" id="applyRect">Créer les 4 murs</button></div>
 <h3>Murs</h3>
 <p class="muted">Chaque mur prend la hauteur sous plafond de la pièce. Utilise « Hauteur » pour un mur plus bas, plus haut ou en rampant.</p>
@@ -184,7 +186,8 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </section>
 </aside>
 </div>
-<div class="footer">MÉTRIA Web V24 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
+<div class="footer">MÉTRIA Web V25 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toastMsg"></span><button class="secondary" id="toastUndo">Annuler</button></div>
 </main>
 <section id="report" class="report" aria-hidden="true"></section>
 <script src="metria-core.js"></script>
@@ -259,7 +262,7 @@ function renderResults(a){
  w.replaceChildren(...lines.map(t=>{const d=document.createElement("div");d.textContent=t;return d}));
 }
 let lastAnalysis=null,tcReady=false;
-function renderFloorCeiling(){const fc=MetriaCore.floorAndCeiling(walls);$("floorArea").textContent=fc.floor!==null?fmt(fc.floor)+" m²":"Non calculable";$("ceilingArea").textContent=fc.ceiling!==null?fmt(fc.ceiling)+" m²":"Non calculable";const why=fc.reason||fc.ceilingReason;$("floorInfo").textContent=why?"Sol / plafond : "+why:"Plafond supposé plat, sans trémie ni retombée déduite.";$("floorInfo").className="muted"}
+function renderFloorCeiling(){const fc=MetriaCore.floorAndCeiling(walls,$("ceilingOpenings").value);$("floorArea").textContent=fc.floor!==null?fmt(fc.floor)+" m²":"Non calculable";$("ceilingArea").textContent=fc.ceiling!==null?fmt(fc.ceiling)+" m²":"Non calculable";const why=fc.reason||fc.ceilingReason;$("floorInfo").textContent=why?"Sol / plafond : "+why:fc.ceilingDeduct>0?`Plafond supposé plat ; ${fmt(fc.ceilingDeduct)} m² d’ouvertures de plafond déduits. Poutres et retombées non comptées.`:"Plafond supposé plat. Trémie ou puits de lumière : à saisir dans les informations de la pièce. Poutres et retombées non comptées.";$("floorInfo").className="muted"}
 function renderAnnexes(){const a=MetriaCore.linearsAndAnnexes(walls,openings),m=v=>fmt(v)+" m",p=a.partial?" (provisoire)":"";$("perimeter").textContent=a.perimeter===null?"Incomplet":m(a.perimeter);$("skirting").textContent=a.skirting===null?"Incomplet":m(a.skirting)+p;$("reveals").textContent=a.revealCount?fmt(a.reveals)+" m²"+p:"—";$("doorLeaves").textContent=a.doorCount?fmt(a.doorLeaves)+" m²"+p:"—";$("doorFrames").textContent=a.doorCount?m(a.doorFrames)+p:"—";$("annexInfo").textContent=a.notes.length?a.notes.join(" "):"Embrasures (tableaux et linteau, sans appui) et portes à peindre : à renseigner dans « Détails » de chaque ouverture. Huisseries en mètres linéaires."}
 function calculate(){
  const a=analyseRoom(walls,openings,roomHeight());lastAnalysis=a;renderResults(a);renderFloorCeiling();renderAnnexes();
@@ -292,37 +295,38 @@ function buildPlan(walls,openings){
  const last=segments[segments.length-1].b,first=segments[0].a,closure=Math.hypot(last.x-first.x,last.y-first.y);if(closure>.03)markup+=`<line class="plan-end" x1="${sx(last.x)}" y1="${sy(last.y)}" x2="${sx(first.x)}" y2="${sy(first.y)}"/>`;
  const vector=closureVector(walls),closureText=vector?`Fermeture : ${fmt(Math.hypot(vector.x,vector.y))} m d’écart.`:"Plan partiel : complète les rotations et longueurs manquantes.";const missingOpenings=Math.max(0,openings.length-shownOpenings);return {markup,info:[`${segments.length} mur(s) coté(s).`,`${shownOpenings} ouverture(s) affichée(s) sur le plan.`,missingOpenings?`${missingOpenings} ouverture(s) non affichée(s) : position non saisie, invalide ou chevauchante.`:"",closureText,...issues].filter(Boolean).join(" ")};
 }
-function captureRoom(){if(!rooms[activeRoom])return;rooms[activeRoom].name=$("roomName").value.trim()||`Pièce ${activeRoom+1}`;rooms[activeRoom].defaultHeight=$("defaultHeight").value;rooms[activeRoom].freeShape=isFreeShape();rooms[activeRoom].walls=walls;rooms[activeRoom].openings=openings}
+function captureRoom(){if(!rooms[activeRoom])return;rooms[activeRoom].name=$("roomName").value.trim()||`Pièce ${activeRoom+1}`;rooms[activeRoom].defaultHeight=$("defaultHeight").value;rooms[activeRoom].freeShape=isFreeShape();rooms[activeRoom].ceilingOpenings=$("ceilingOpenings").value;rooms[activeRoom].walls=walls;rooms[activeRoom].openings=openings}
 function renderRoomSelect(){const sel=$("roomSelect");sel.replaceChildren(...rooms.map((room,i)=>{const option=document.createElement("option");option.value=String(i);option.textContent=room.name||`Pièce ${i+1}`;return option}));sel.value=String(activeRoom);$("deleteRoom").disabled=rooms.length<=1;if(tcReady){tcRefreshScopeOptions();tcRefreshGroupSelect()}}
-function showActiveRoom(){const room=rooms[activeRoom];if(!room)return;walls=room.walls;openings=room.openings;openWallDetails.clear();openOpeningDetails.clear();$("roomName").value=room.name;$("defaultHeight").value=shown(readNumber(room.defaultHeight));$("freeShape").checked=!!room.freeShape;$("activeRoomHeading").textContent=`Informations de la pièce — ${room.name}`;$("openingsHeading").textContent=`Ouvertures — ${room.name}`;$("resultHeading").textContent=`Résultat — ${room.name}`;renderRoomSelect();renderWalls();renderOpenings();calculate()}
+function showActiveRoom(){const room=rooms[activeRoom];if(!room)return;walls=room.walls;openings=room.openings;openWallDetails.clear();openOpeningDetails.clear();$("roomName").value=room.name;$("defaultHeight").value=shown(readNumber(room.defaultHeight));$("ceilingOpenings").value=shown(readNumber(room.ceilingOpenings));$("freeShape").checked=!!room.freeShape;$("activeRoomHeading").textContent=`Informations de la pièce — ${room.name}`;$("openingsHeading").textContent=`Ouvertures — ${room.name}`;$("resultHeading").textContent=`Résultat — ${room.name}`;renderRoomSelect();renderWalls();renderOpenings();calculate()}
 const hasData=()=>walls.some(w=>readNumber(w.length)!==null)||openings.length>0;
 $("roomName").addEventListener("input",()=>{captureRoom();renderRoomSelect();["activeRoomHeading","openingsHeading","resultHeading"].forEach((id,k)=>$(id).textContent=["Informations de la pièce","Ouvertures","Résultat"][k]+" — "+rooms[activeRoom].name);schedulePersist()});
 $("roomSelect").addEventListener("change",e=>{captureRoom();activeRoom=Math.max(0,Math.min(rooms.length-1,Number(e.target.value)||0));showActiveRoom()});
 $("addRoom").onclick=()=>{captureRoom();rooms.push({id:Date.now()+Math.random(),name:`Pièce ${rooms.length+1}`,defaultHeight:$("defaultHeight").value,freeShape:false,walls:rectWalls(null,null),openings:[]});activeRoom=rooms.length-1;showActiveRoom()};
 $("duplicateRoom").onclick=()=>{captureRoom();const src=rooms[activeRoom];if(!src)return;const copy=JSON.parse(JSON.stringify(src));copy.id=Date.now()+Math.random();copy.name=`${src.name} (copie)`;rooms.splice(activeRoom+1,0,copy);activeRoom++;showActiveRoom();$("saveMsg").textContent=`Pièce « ${src.name} » dupliquée.`};
-$("deleteRoom").onclick=()=>{if(rooms.length<=1)return;if(!confirm(`Supprimer « ${rooms[activeRoom].name} » et ses murs ?`))return;rooms.splice(activeRoom,1);activeRoom=Math.max(0,activeRoom-1);showActiveRoom()};
-$("resetRoom").onclick=()=>{if(!confirm(`Réinitialiser « ${rooms[activeRoom].name} » ? Ses murs et ouvertures seront effacés.`))return;walls=rectWalls(null,null);openings=[];$("freeShape").checked=false;captureRoom();showActiveRoom()};
-$("applyRect").onclick=()=>{const a=readNumber($("rectLength").value),b=readNumber($("rectWidth").value);if(!(a>0)||!(b>0)){alert("Saisis une longueur et une largeur positives.");return}if(hasData()&&!confirm("Remplacer les murs actuels par 4 murs rectangulaires ? Les ouvertures sur les murs 1 à 4 sont conservées."))return;walls=rectWalls(a,b);openings=openings.filter(o=>o.wall>=1&&o.wall<=4);$("freeShape").checked=false;openWallDetails.clear();captureRoom();renderWalls();renderOpenings();calculate()};
+$("deleteRoom").onclick=()=>{if(rooms.length<=1)return;const name=rooms[activeRoom].name;snapshot();rooms.splice(activeRoom,1);activeRoom=Math.max(0,activeRoom-1);showActiveRoom();showUndo(`Pièce « ${name} » supprimée.`)};
+$("resetRoom").onclick=()=>{const name=rooms[activeRoom].name;snapshot();setTimeout(()=>showUndo(`Pièce « ${name} » réinitialisée.`),0);walls=rectWalls(null,null);openings=[];$("freeShape").checked=false;captureRoom();showActiveRoom()};
+$("applyRect").onclick=()=>{const a=readNumber($("rectLength").value),b=readNumber($("rectWidth").value);if(!(a>0)||!(b>0)){alert("Saisis une longueur et une largeur positives.");return}const had=hasData();if(had){snapshot();setTimeout(()=>showUndo("Murs remplacés par une pièce rectangulaire."),0)}walls=rectWalls(a,b);openings=openings.filter(o=>o.wall>=1&&o.wall<=4);$("freeShape").checked=false;openWallDetails.clear();captureRoom();renderWalls();renderOpenings();calculate()};
 function onWallEdit(e){const i=Number(e.target.dataset.i),key=e.target.dataset.k;if(!walls[i])return;
  if(key==="rampant"){walls[i].rampant=e.target.checked;if(!walls[i].rampant)walls[i].endHeight=null;openWallDetails.add(i);captureRoom();renderWalls();calculate();return}
  if(["length","startHeight","endHeight","turn"].includes(key)){walls[i][key]=readNumber(e.target.value);captureRoom();calculate()}}
 $("walls").addEventListener("input",onWallEdit);$("walls").addEventListener("change",e=>{if(e.target.dataset.k==="rampant")return;onWallEdit(e);if(["startHeight","endHeight"].includes(e.target.dataset.k))renderWalls()});
 $("walls").addEventListener("click",e=>{
  const t=e.target.closest("[data-wtoggle]");if(t){const i=Number(t.dataset.wtoggle);if(openWallDetails.has(i)&&!wallHasCustomHeight(walls[i]))openWallDetails.delete(i);else openWallDetails.add(i);renderWalls();return}
- const raw=e.target.dataset.remove;if(raw===undefined)return;const i=Number(raw),wallNumber=i+1,attached=openings.filter(o=>o.wall===wallNumber).length;if(attached&&!confirm(`Supprimer le mur ${wallNumber} et ses ${attached} ouverture(s) ?`))return;walls.splice(i,1);openWallDetails.clear();openings=openings.filter(o=>o.wall!==wallNumber).map(o=>({...o,wall:o.wall>wallNumber?o.wall-1:o.wall}));captureRoom();renderWalls();renderOpenings();calculate()});
+ const raw=e.target.dataset.remove;if(raw===undefined)return;const i=Number(raw),wallNumber=i+1,attached=openings.filter(o=>o.wall===wallNumber).length;snapshot();setTimeout(()=>showUndo(`Mur ${wallNumber}${attached?` et ${attached} ouverture(s)`:""} supprimé${attached?"s":""}.`),0);walls.splice(i,1);openWallDetails.clear();openings=openings.filter(o=>o.wall!==wallNumber).map(o=>({...o,wall:o.wall>wallNumber?o.wall-1:o.wall}));captureRoom();renderWalls();renderOpenings();calculate()});
 $("addWall").onclick=()=>{walls.push(newWall());captureRoom();renderWalls();renderOpenings();calculate();const inputs=$("walls").querySelectorAll('[data-k="length"]');inputs[inputs.length-1]?.focus()};
+$("ceilingOpenings").addEventListener("input",()=>{captureRoom();calculate()});
 $("freeShape").addEventListener("change",()=>{captureRoom();renderWalls();calculate()});
 function onOpeningEdit(e){const i=Number(e.target.dataset.o),key=e.target.dataset.k;if(!openings[i]||!key)return;openings[i][key]=key==="type"?e.target.value:key==="wall"?Number(e.target.value):readNumber(e.target.value);
  if((key==="width"||key==="height")&&openings[i].preset&&e.type==="input"){openings[i].preset=false;captureRoom();calculate();const row=e.target.closest(".openingrow");row?.querySelector(".badge")?.closest(".details")?.remove();return}
  captureRoom();calculate()}
 $("openings").addEventListener("input",onOpeningEdit);$("openings").addEventListener("change",onOpeningEdit);
-$("openings").addEventListener("click",e=>{const t=e.target.closest("[data-otoggle]");if(t){const i=Number(t.dataset.otoggle);openOpeningDetails.has(i)?openOpeningDetails.delete(i):openOpeningDetails.add(i);renderOpenings();return}const i=e.target.dataset.oremove;if(i!==undefined){openings.splice(Number(i),1);openOpeningDetails.clear();captureRoom();renderOpenings();calculate()}});
+$("openings").addEventListener("click",e=>{const t=e.target.closest("[data-otoggle]");if(t){const i=Number(t.dataset.otoggle);openOpeningDetails.has(i)?openOpeningDetails.delete(i):openOpeningDetails.add(i);renderOpenings();return}const i=e.target.dataset.oremove;if(i!==undefined){snapshot();setTimeout(()=>showUndo(`Ouverture ${Number(i)+1} supprimée.`),0);openings.splice(Number(i),1);openOpeningDetails.clear();captureRoom();renderOpenings();calculate()}});
 $("presetChips").addEventListener("click",e=>{const b=e.target.closest("[data-preset]");if(!b||!walls.length)return;const p=OPENING_PRESETS[Number(b.dataset.preset)],wall=Math.min(walls.length,Math.max(1,Number($("presetWall").value)||1));openings.push({wall,type:p.type,width:p.width,height:p.height,offset:null,sill:null,preset:true});captureRoom();renderOpenings();calculate()});
 $("addOpening").onclick=()=>{if(!walls.length){$("warnings").className="notice";$("warnings").textContent="Ajoute un mur avant de créer une ouverture.";return}openings.push({wall:Math.min(walls.length,Math.max(1,Number($("presetWall").value)||1)),type:"Porte",width:null,height:null,offset:null,sill:null,preset:false});captureRoom();renderOpenings();calculate();const inputs=$("openings").querySelectorAll('[data-k="width"]');inputs[inputs.length-1]?.focus()};
 $("defaultHeight").addEventListener("input",()=>{captureRoom();renderWalls();calculate()});
 document.querySelectorAll(".tab").forEach(button=>button.onclick=()=>{activeTab=button.dataset.tab;document.querySelectorAll(".tab").forEach(item=>item.classList.toggle("active",item===button));$("wallPanel").classList.toggle("hidden",activeTab!=="walls");$("planPanel").classList.toggle("hidden",activeTab!=="plan");if(activeTab==="plan")renderFloorPlan()});
-function roomState(){captureRoom();return {rooms:rooms.map(room=>({id:room.id,name:room.name,defaultHeight:room.defaultHeight,freeShape:!!room.freeShape,walls:room.walls,openings:room.openings})),activeRoom}}
-function applyState(input){if(input&&typeof input==="object")$("reportTitle").value=typeof input.reportTitle==="string"?input.reportTitle.slice(0,120):"";let list;const build=(raw,i,name,dh,free)=>{const clean=safeStoredState(raw),h=readNumber(dh);const w=normalizeWalls(clean.walls,h);return {id:raw.id??i+1,name:String(name??`Pièce ${i+1}`).slice(0,120)||`Pièce ${i+1}`,defaultHeight:String(dh??""),freeShape:free??w.some(x=>x.turn!==null&&Math.abs(x.turn-90)>EPS),walls:w,openings:clean.openings}};
+function roomState(){captureRoom();return {rooms:rooms.map(room=>({id:room.id,name:room.name,defaultHeight:room.defaultHeight,ceilingOpenings:room.ceilingOpenings??"",freeShape:!!room.freeShape,walls:room.walls,openings:room.openings})),activeRoom}}
+function applyState(input){if(input&&typeof input==="object")$("reportTitle").value=typeof input.reportTitle==="string"?input.reportTitle.slice(0,120):"";let list;const build=(raw,i,name,dh,free)=>{const clean=safeStoredState(raw),h=readNumber(dh);const w=normalizeWalls(clean.walls,h);return {id:raw.id??i+1,name:String(name??`Pièce ${i+1}`).slice(0,120)||`Pièce ${i+1}`,defaultHeight:String(dh??""),ceilingOpenings:String(raw.ceilingOpenings??"").slice(0,20),freeShape:free??w.some(x=>x.turn!==null&&Math.abs(x.turn-90)>EPS),walls:w,openings:clean.openings}};
  if(Array.isArray(input?.rooms)){list=input.rooms.slice(0,50).map((room,i)=>{if(!room||typeof room!=="object")throw new Error("Pièce enregistrée invalide.");return build(room,i,room.name,room.defaultHeight,room.freeShape)})}
  else list=[build(input,0,input.roomName??"Pièce 1",input.defaultHeight,undefined)];
  if(!list.length)throw new Error("La sauvegarde ne contient aucune pièce.");rooms=list;activeRoom=Math.max(0,Math.min(rooms.length-1,Number(input.activeRoom)||0));showActiveRoom()}
@@ -343,7 +347,7 @@ function tcRenderProductInfo(product){
  target.append(document.createTextNode(product.checkedAt?" · Données contrôlées sur la source le "+product.checkedAt+".":" · Date de vérification technique non enregistrée dans la bibliothèque : renseigne-la après contrôle de la fiche."));
  const priceData=tcPriceCatalog[product.id];
  if(priceData){
-  target.append(document.createTextNode(" · Tarifs relevés le "+priceData.date+" : "));
+  {const age=MetriaCore.priceAgeDays(priceData.date);target.append(document.createTextNode((age!==null&&age>MetriaCore.PRICE_MAX_AGE_DAYS?" · ⚠ Tarifs anciens (relevés il y a "+Math.round(age/30)+" mois, à vérifier) :":" · Tarifs relevés le "+priceData.date)+" : "))}
   priceData.sources.forEach((source,index)=>{if(index)target.append(document.createTextNode(" ; "));const priceLink=document.createElement("a");priceLink.href=source.url;priceLink.target="_blank";priceLink.rel="noopener noreferrer";priceLink.textContent=source.label;target.append(priceLink)});
   target.append(document.createTextNode(". Prix variables selon le vendeur et le magasin."));
  }else target.append(document.createTextNode(" · Aucun tarif par format confirmé dans la bibliothèque pour le moment."));
@@ -479,6 +483,7 @@ function renderShopping(){
  if(t.pricedLines<t.lines)notes.push(`${t.lines-t.pricedLines} produit(s) sans prix TTC complet : non compté(s) dans le total.`);
  list.skipped.forEach(s=>notes.push(`${s.group.label} : non calculé (${s.message})`));
  if(list.lines.some(l=>!l.reliable))notes.push("⚠ test : données techniques non confirmées, sourcées et datées.");
+ list.lines.forEach(l=>{const id=l.groups[0]?.tcProduct,pd=id&&tcPriceCatalog[id],age=pd&&l.pricesOk?MetriaCore.priceAgeDays(pd.date):null;if(age!==null&&age>MetriaCore.PRICE_MAX_AGE_DAYS)notes.push(`Prix de ${l.productName} relevés il y a ${Math.round(age/30)} mois : à vérifier avant achat.`)});
  if(notes.length){const n=document.createElement("div");n.className="notice";n.replaceChildren(...notes.map(x=>{const d=document.createElement("div");d.textContent=x;return d}));box.append(n)}
 }
 function tcMarkTechnicalEdited(){if(!tcGet("tcProduct").value||!tcGet("tcVerified").checked)return;tcGet("tcVerified").checked=false;tcRenderProductInfo(tcFindProduct());tcGet("tcProductInfo").append(document.createTextNode(" · Valeurs techniques modifiées : vérifie-les avant de recocher la confirmation."))}
@@ -486,7 +491,7 @@ tcGet("tcProduct").addEventListener("change",()=>{const keep={scope:tcGet("tcAre
 TC_FIELDS.filter(id=>id!=="tcProduct").forEach(id=>{const el=tcGet(id);const handler=e=>{if(e.isTrusted&&["tcBasis","tcApplication","tcYield","tcUnit","tcPacks","tcSource"].includes(id))tcMarkTechnicalEdited();if(e.isTrusted&&["tcPrices","tcPriceSource"].includes(id))tcGet("tcPricesVerified").checked=false;tcCalculate();schedulePersist()};el.addEventListener("input",handler);el.addEventListener("change",handler)});
 tcGet("tcGroupSelect").addEventListener("change",e=>{tcCapture();tcActive=Math.max(0,Math.min(tcGroups.length-1,Number(e.target.value)||0));tcApplyState(tcGroups[tcActive]);tcGet("tcTech").open=!tcFindProduct();tcCalculate();schedulePersist()});
 tcGet("tcAddGroup").onclick=()=>{tcCapture();tcGroups.push(tcNewGroup());tcActive=tcGroups.length-1;tcClear();tcApplyState(tcGroups[tcActive]);tcGet("tcTech").open=true;tcCalculate();schedulePersist();tcGet("tcProduct").focus()};
-tcGet("tcDeleteGroup").onclick=()=>{if(tcGroups.length<=1)return;if(!confirm(`Supprimer le calcul « ${tcGroupLabel(tcState(),tcActive)} » ?`))return;tcGroups.splice(tcActive,1);tcActive=Math.max(0,tcActive-1);tcApplyState(tcGroups[tcActive]);tcGet("tcTech").open=!tcFindProduct();tcCalculate();schedulePersist()};
+tcGet("tcDeleteGroup").onclick=()=>{if(tcGroups.length<=1)return;const label=tcGroupLabel(tcState(),tcActive);snapshot();setTimeout(()=>showUndo(`Calcul « ${label} » supprimé.`),0);tcGroups.splice(tcActive,1);tcActive=Math.max(0,tcActive-1);tcApplyState(tcGroups[tcActive]);tcGet("tcTech").open=!tcFindProduct();tcCalculate();schedulePersist()};
 // ---- Sauvegarde : export / import d'un fichier ----
 // ---- Export PDF : document imprimable (relevé, plans, calculs, liste d'achat) ----
 // ---- Rapport : modèle unique, rendu HTML (impression) et PDF vectoriel (jsPDF) ----
@@ -537,7 +542,7 @@ function reportModel(){
  if(notes.length)B({type:"alerts",items:notes});
  const used=[...new Set(tcGroups.map(g=>g.tcProduct).filter(Boolean))].map(id=>tcCatalog.find(p=>p.id===id)).filter(Boolean);
  if(used.length){B({type:"h2",text:"Sources des données produits"});B({type:"sources",items:used.map(p=>{const pr=tcPriceCatalog[p.id];return {name:p.name,text:` (${p.manufacturer}) : fiche ${p.source}${p.checkedAt?", contrôlée le "+p.checkedAt:""}.${pr?" Prix relevés le "+pr.date+" : "+pr.sources.map(s=>s.label).join(" ; ")+".":""}`}})})}
- return {title,date,generated:`Document généré par MÉTRIA Web V24 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
+ return {title,date,generated:`Document généré par MÉTRIA Web V25 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
 }
 function renderReportHtml(m){
  const cell=t=>esc(t).replace(/\n/g,"<br><span class=r-small>").replace(/(<br><span class=r-small>[^<]*)/g,"$1</span>");
@@ -672,7 +677,7 @@ $("projectSelect").addEventListener("change",e=>{const id=e.target.value;flushPe
 const currentName=()=>$("reportTitle").value.trim()||"Relevé sans nom";
 $("newProject").onclick=()=>{flushPersist();try{const id=addProject(emptyState(""),nextProjectName());loadProject(id);$("reportTitle").focus();$("reportTitle").select();$("saveMsg").textContent="Nouveau relevé créé : donne-lui un nom."}catch{$("saveMsg").textContent="Création impossible : stockage local indisponible."}};
 $("duplicateProject").onclick=()=>{flushPersist();try{const st=fullState();st.lastExportAt=null;const id=addProject(st,currentName()+" (copie)");loadProject(id);$("saveMsg").textContent="Relevé dupliqué."}catch{$("saveMsg").textContent="Duplication impossible : stockage local indisponible."}};
-$("deleteProject").onclick=()=>{if(!confirm(`Supprimer définitivement le relevé « ${currentName()} » de cet appareil ?`))return;const id=projects.current;try{localStorage.removeItem(projectKey(id))}catch{}projects.list=projects.list.filter(p=>p.id!==id);if(!projects.list.length)addProject(emptyState(""),"Relevé 1");loadProject(projects.list[0].id);$("saveMsg").textContent="Relevé supprimé."};
+$("deleteProject").onclick=()=>{if(!confirm(`Supprimer le relevé « ${currentName()} » de cet appareil ?`))return;const id=projects.current;flushPersist();undoSnap={project:{...projects.list.find(p=>p.id===id)},state:JSON.parse(JSON.stringify(fullState()))};try{localStorage.removeItem(projectKey(id))}catch{}projects.list=projects.list.filter(p=>p.id!==id);if(!projects.list.length)addProject(emptyState(""),"Relevé 1");loadProject(projects.list[0].id);$("saveMsg").textContent="Relevé supprimé.";showUndo(`Relevé « ${undoSnap.project?.name||""} » supprimé.`,true)};
 $("reportTitle").addEventListener("input",schedulePersist);
 // Rappel d'export : la sauvegarde exportée est la seule protection si l'appareil est perdu ou réinitialisé.
 function updateBackupStatus(){
@@ -704,6 +709,17 @@ $("reset").onclick=()=>{if(!confirm("Effacer définitivement tous les relevés d
  try{projects.list.forEach(p=>localStorage.removeItem(projectKey(p.id)));[PROJECTS_KEY,STORAGE_KEY,...LEGACY_ROOM_KEYS,LEGACY_TC_KEY].forEach(k=>localStorage.removeItem(k))}catch{}
  projects={current:null,list:[]};try{loadProject(addProject(emptyState(""),"Relevé 1"))}catch{applyProjectState(emptyState("Relevé 1"))}
  $("saveMsg").textContent="Toutes les données ont été effacées de cet appareil."};
+// ---- Annulation de la dernière suppression (pièce, mur, ouverture, calcul, relevé) ----
+let undoSnap=null,undoTimer=null;
+function snapshot(){try{flushPersist();undoSnap={projectId:projects.current,state:JSON.parse(JSON.stringify(fullState()))}}catch{undoSnap=null}}
+function showUndo(msg,keep){clearTimeout(undoTimer);$("toastMsg").textContent=msg;$("toast").classList.remove("hidden");undoTimer=setTimeout(hideUndo,keep?15000:10000)}
+function hideUndo(){$("toast").classList.add("hidden");undoSnap=null}
+$("toastUndo").onclick=()=>{const u=undoSnap;hideUndo();if(!u)return;
+ try{
+  if(u.project){projects.list.push(u.project);localStorage.setItem(projectKey(u.project.id),JSON.stringify(u.state));saveIndex();flushPersist();loadProject(u.project.id)}
+  else{if(u.projectId!==projects.current){flushPersist();loadProject(u.projectId)}persistReady=false;const keepRoom=u.state.activeRoom;applyProjectState(u.state);activeRoom=Math.max(0,Math.min(rooms.length-1,keepRoom??0));showActiveRoom();persistReady=true;persist()}
+  $("saveMsg").textContent="Suppression annulée.";
+ }catch(e){$("saveMsg").textContent="Annulation impossible : "+(e?.message||"erreur inconnue")}};
 tcReady=true;
 (function restore(){
  let msg="";
