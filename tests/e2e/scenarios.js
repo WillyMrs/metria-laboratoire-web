@@ -79,7 +79,7 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  const scope11=await p.inputValue('#tcAreaScope'),part11=await p.inputValue('#tcAreaPart');
  const r11a=await t('tcResult');await p.fill('[data-i="0"][data-k="length"]','5');const r11b=await t('tcResult');await p.fill('[data-i="0"][data-k="length"]','4,2');
  const visibleTc=await p.$$eval('#productCalcPanel > .grid input, #productCalcPanel > .grid select',els=>els.filter(e=>e.offsetParent!==null).length);
- check(11,'Consommation catalogue',!open11&&sum11.includes('✓ sourcé le')&&part11==='walls'&&scope11!=='manual'&&r11a.includes('Surface : 37,31 m²')&&r11b.includes('Surface : 39,31 m²'),`données techniques repliées ${!open11}, ${visibleTc} champs visibles, surface ${r11a.match(/Surface : [^)]*\)/)?.[0]} puis ${r11b.match(/Surface : [^)]*\)/)?.[0]}`);
+ check(11,'Consommation catalogue',visibleTc===5&&!open11&&sum11.includes('✓ sourcé le')&&part11==='walls'&&scope11!=='manual'&&r11a.includes('Surface : 37,31 m²')&&r11b.includes('Surface : 39,31 m²'),`données techniques repliées ${!open11}, ${visibleTc} champs visibles, surface ${r11a.match(/Surface : [^)]*\)/)?.[0]} puis ${r11b.match(/Surface : [^)]*\)/)?.[0]}`);
  // 12
  step=12;
  await p.click('#addRoom');await p.selectOption('#roomSelect','0');await p.selectOption('#tcAreaScope','home');
