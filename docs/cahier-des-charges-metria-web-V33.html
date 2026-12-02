@@ -27,7 +27,7 @@ code{font-size:9pt;background:#f3f1f6;padding:0 3px}
 <section class="cover">
 <p class="t1">MÉTRIA</p>
 <p class="t2">CAHIER DES CHARGES<br>MÉTRIA WEB</p>
-<p><b>Version documentaire V33 — 2 décembre 2026</b><br>Base : cahier des charges natif V27 • Version Web de référence : V21</p>
+<p><b>Version documentaire V33 — 2 décembre 2026</b><br>Base : cahier des charges natif V27 • Version Web de référence : V21.1</p>
 <p>Document dédié au périmètre, aux règles de calcul et aux critères d’acceptation de MÉTRIA Web, outil de métrage et de quantitatif.</p>
 <p>Remplace la version V32. Les modifications sont résumées au §14.</p>
 </section>
@@ -104,7 +104,7 @@ code{font-size:9pt;background:#f3f1f6;padding:0 3px}
 <li>Liste d’achat : réunit tous les calculs. Les besoins d’un même produit (mêmes formats et tarifs) sont additionnés avant le choix des formats, pour limiter le reliquat.</li>
 <li>Coût matière indicatif : affiché seulement à partir de prix sourcés et confirmés. Le total TTC est signalé « partiel » si un produit n’a pas de prix complet ou si un calcul n’a pas abouti.</li>
 <li>Aucun résultat n’est présenté comme un prix ferme ; main-d’œuvre, frais, marge et TVA détaillée ne sont pas gérés (§9).</li>
-<li>Export PDF : document imprimable comprenant un titre libre, la date, la synthèse du logement (murs nets, sol, plafond, statut par pièce et totaux), puis pour chaque pièce son plan coté, ses murs, ses ouvertures (dimensions types à vérifier, ouvertures non déduites), le sol, le plafond et les alertes ; enfin les calculs de consommation avec leur fiabilité, la liste d’achat avec le total indicatif et les sources des données produits. Le document est produit par la fonction d’impression du navigateur (« Enregistrer au format PDF » sur PC ; Partager puis « Enregistrer dans Fichiers » sur iPhone), sans service extérieur, y compris hors ligne.</li>
+<li>Export PDF : document imprimable comprenant un titre libre, la date, la synthèse du logement (murs nets, sol, plafond, statut par pièce et totaux), puis pour chaque pièce son plan coté, ses murs, ses ouvertures (dimensions types à vérifier, ouvertures non déduites), le sol, le plafond et les alertes ; enfin les calculs de consommation avec leur fiabilité, la liste d’achat avec le total indicatif et les sources des données produits. Le fichier PDF est généré sur l’appareil, sans service extérieur, y compris hors ligne : téléchargé sur PC ; sur iPhone, proposé dans le menu de partage (« Enregistrer dans Fichiers », Mail…), y compris dans l’application installée, où la fonction d’impression n’est pas disponible.</li>
 </ul>
 
 <h2>7. Bibliothèque produits</h2>
@@ -159,7 +159,7 @@ code{font-size:9pt;background:#f3f1f6;padding:0 3px}
 </ul>
 
 <h2>11. État de référence</h2>
-<p>Version de référence : <b>MÉTRIA Web V21</b> (dépôt <code>metria-laboratoire-web</code>, branche <code>main</code>). Fichiers : <code>index.html</code> (interface), <code>metria-core.js</code> (moteur de calcul), <code>catalogue.js</code> (bibliothèque), <code>sw.js</code> et <code>manifest.webmanifest</code> (installation, hors ligne), <code>tests/</code> (tests automatiques), <code>SCENARIOS_DE_TEST.md</code> (essais manuels).</p>
+<p>Version de référence : <b>MÉTRIA Web V21.1</b> (dépôt <code>metria-laboratoire-web</code>, branche <code>main</code>). Fichiers : <code>index.html</code> (interface), <code>metria-core.js</code> (moteur de calcul), <code>catalogue.js</code> (bibliothèque), <code>sw.js</code> et <code>manifest.webmanifest</code> (installation, hors ligne), <code>tests/</code> (tests automatiques), <code>SCENARIOS_DE_TEST.md</code> (essais manuels).</p>
 <table>
 <tr><th>§</th><th>Fonction</th><th>État V20</th></tr>
 <tr><td>4.1–4.2</td><td>Pièces, murs, hauteurs, rampants, contour libre, plan 2D</td><td>Présent</td></tr>
@@ -198,7 +198,7 @@ code{font-size:9pt;background:#f3f1f6;padding:0 3px}
 <h2>14. Historique des modifications</h2>
 <h3>V32 → V33</h3>
 <ul>
-<li>§6 : export PDF du relevé et de la liste d’achat.</li>
+<li>§6 : export PDF du relevé et de la liste d’achat. Révision du 2 décembre 2026 (V21.1) : fichier PDF généré sur l’appareil, car l’impression est indisponible dans l’application installée sur iPhone.</li>
 <li>§10 : scénarios joués automatiquement dans un navigateur (27).</li>
 <li>§11–§12 : état V21 ; installation et mode avion validés sur iPhone réel ; export PDF retiré des évolutions envisagées.</li>
 </ul>

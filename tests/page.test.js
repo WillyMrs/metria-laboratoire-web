@@ -13,7 +13,8 @@ test("le script de la page se compile", () => {
 });
 
 test("les fichiers référencés existent (page, manifeste, service worker)", () => {
-  const refs = [...html.matchAll(/(?:src|href)="([^"#:]+)"/g)].map(m => m[1]);
+  const refs = [...html.matchAll(/(?:src|href)="([^"#:$]+)"/g)].map(m => m[1]);
+  refs.push(...[...html.matchAll(/loadScript\("([^"]+)"\)/g)].map(m => m[1]));
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8"));
   refs.push(...manifest.icons.map(i => i.src));
   const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");

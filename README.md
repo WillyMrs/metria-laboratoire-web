@@ -1,4 +1,4 @@
-# MÉTRIA Web (V21)
+# MÉTRIA Web (V21.1)
 
 Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes des murs, du sol et du plafond, consommations de produits et liste d'achat. Les résultats sont indicatifs : ils ne remplacent ni un relevé sur place ni un devis. Le cahier des charges de référence est le **V33** (`docs/`). L'application iOS avec relevé LiDAR est prévue plus tard ; elle reprendra les règles de calcul validées ici.
 
@@ -10,7 +10,7 @@ Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes d
 - **Surfaces** : murs (brute, déductions, nette, par mur et par catégorie), sol et plafond plat. Statut Complet / Provisoire / Invalide ; une donnée manquante n'est jamais remplacée par zéro.
 - **Consommations** : plusieurs calculs, chacun portant sur une pièce ou tout le logement, et sur les murs, le plafond, les murs et le plafond, ou le sol (ou une surface libre). Bibliothèque de produits sourcés et datés ; un résultat sans donnée confirmée, sourcée et datée est signalé « donnée de test ».
 - **Liste d'achat** : besoins additionnés par produit, choix des formats (coût minimal si tous les prix sont connus, sinon reliquat minimal) et total matière indicatif.
-- **Export PDF** : document imprimable avec la synthèse du logement, le plan et le détail de chaque pièce, les calculs, la liste d'achat et les sources ; il s'enregistre en PDF depuis la fenêtre d'impression (PC et iPhone).
+- **Export PDF** : fichier PDF généré sur l'appareil, avec la synthèse du logement, le plan et le détail de chaque pièce, les calculs, la liste d'achat et les sources. Il est téléchargé sur PC et partagé ou enregistré dans Fichiers sur iPhone, y compris dans l'app installée et hors ligne. Bibliothèques utilisées : jsPDF et html2canvas (licence MIT, copiées dans `vendor/`).
 - **Données** : enregistrement automatique sur l'appareil, export / import d'une sauvegarde (fichier JSON), fonctionnement hors ligne. Aucun compte, aucun serveur, aucune synchronisation.
 
 ## Fichiers
@@ -20,6 +20,7 @@ Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes d
 | `metria-core.js` | Moteur de calcul, sans affichage, testé |
 | `catalogue.js` | Bibliothèque produits et tarifs relevés |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installation et fonctionnement hors ligne |
+| `vendor/` | Bibliothèques de génération du PDF (jsPDF 2.5.1, html2canvas 1.4.1, licence MIT) |
 | `tests/` | Tests du moteur de calcul (`npm test`) et 27 scénarios dans le navigateur (`tests/e2e/`, `npm run e2e`), lancés par GitHub Actions |
 | `SCENARIOS_DE_TEST.md` | Essais manuels sur PC et iPhone |
 | `docs/` | Cahiers des charges (PDF et HTML) |
