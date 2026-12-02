@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#30204f">
-<title>MÉTRIA — Laboratoire V17</title>
+<title>MÉTRIA — Laboratoire Web V18</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
@@ -21,13 +21,22 @@ main{max-width:1100px;margin:auto;padding:22px 18px 48px}.intro{margin:0 0 18px}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px 13px 36px}.panel{padding:14px}header{padding:16px;flex-wrap:wrap}.wallrow{grid-template-columns:24px minmax(0,1fr) 30px!important;gap:4px}.wallfields{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.wallfields input{padding:9px 5px;font-size:14px;min-width:0}.openingrow{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.openingrow .field{min-width:0}.openingrow input,.openingrow select{min-width:0;padding:9px 6px;font-size:14px}.tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.tab{white-space:nowrap}.actions button{min-height:44px}button,.tab{touch-action:manipulation}.roombar{grid-template-columns:1fr 1fr}.roombar label{grid-column:1/-1}}
 @media(max-width:380px){main{padding-left:10px;padding-right:10px}.panel{padding:11px}.grid2{grid-template-columns:1fr}.wallrow{grid-template-columns:20px minmax(0,1fr) 28px!important}.wallfields{grid-template-columns:1fr 1fr}.wallfields input{font-size:13px;padding:8px 3px}.openingrow{grid-template-columns:1fr 1fr!important}.brand{font-size:20px}.sub{font-size:11px}}
 .planopening{stroke:#16856b;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}.planopening-window{stroke:#16856b;stroke-width:2;fill:none}.planopening-label{font:700 11px sans-serif;fill:#126b56;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.result{background:var(--card);border-radius:13px;padding:14px;margin-bottom:10px}.result strong{display:block;font-size:23px}.result span{font-size:12px;color:var(--muted)}.resultline{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.resultline:last-child{border:0}
+.status{font-size:12px;padding:5px 8px;border-radius:7px;background:#f3edff;color:#60419a;display:inline-block}
+.notice{padding:10px 12px;border-radius:10px;background:#fff7e8;color:#76520d;font-size:13px;margin:10px 0}.notice.success{background:#eaf6ef;color:#236744}.notice.error{background:#f9eaea;color:#8a2e2e}.notice div+div{margin-top:4px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:middle}.badge.ok{background:#eaf6ef;color:#236744}.badge.warn{background:#fff1d6;color:#76520d}.badge.err{background:#f9eaea;color:#8a2e2e}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid>label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#5e5b69;font-weight:600}.grid>label.check{flex-direction:row;align-items:center;gap:8px}.check input{width:auto}
+.restable{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.restable th,.restable td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.restable th:first-child,.restable td:first-child,.restable td:nth-child(2),.restable th:nth-child(2){text-align:left}.restable th{color:var(--muted);font-weight:600;font-size:12px}.restable td.na{color:#9a3535}
+.quickrect{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;background:var(--card);border-radius:12px;padding:10px;margin:10px 0}.quickrect .field{margin:0}
+h3{font-size:14px;margin:14px 0 4px}
+@media(max-width:760px){input,select{font-size:16px!important}.grid{grid-template-columns:1fr}.restable{font-size:12px}.quickrect{grid-template-columns:1fr 1fr}.quickrect button{grid-column:1/-1}}
 </style>
 </head>
 <body>
-<header><div><div class="brand">MÉTRIA</div><div class="sub">LABORATOIRE WEB · VERSION 0.7</div></div><span class="status">Prototype de test</span></header>
+<header><div><div class="brand">MÉTRIA</div><div class="sub">LABORATOIRE WEB · V18</div></div><span class="status">Prototype de test</span></header>
 <main>
-<section class="intro"><h1>Mesurer un logement</h1><p>Ajoute ses pièces, renseigne les murs et observe le plan coté se mettre à jour automatiquement.</p></section>
-<div class="notice success">Les calculs et le plan restent indicatifs : vérifie les mesures sur place avant tout achat ou travaux.</div>
+<section class="intro"><h1>Mesurer un logement</h1><p>Ajoute ses pièces, renseigne les murs et observe les surfaces et le plan coté se mettre à jour automatiquement.</p></section>
+<div class="notice">Laboratoire de test : utilise uniquement des données fictives. Les calculs et le plan restent indicatifs ; vérifie les mesures sur place avant tout achat ou travaux.</div>
 <div class="tabs">
 <button class="tab active" data-tab="walls">Saisie des mesures</button>
 <button class="tab" data-tab="plan">Plan 2D automatique</button>
@@ -39,213 +48,272 @@ main{max-width:1100px;margin:auto;padding:22px 18px 48px}.intro{margin:0 0 18px}
 <div class="roombar"><label>Pièce active<select id="roomSelect" aria-label="Pièce active"></select></label><button class="secondary" id="addRoom">+ Ajouter une pièce</button><button class="danger" id="deleteRoom">Supprimer la pièce</button></div>
 <div class="grid2">
 <div class="field"><label for="roomName">Nom de la pièce</label><input id="roomName" placeholder="Ex. Séjour"></div>
-<div class="field"><label for="defaultHeight">Hauteur habituelle (m)</label><input id="defaultHeight" type="number" min="0" step=".01" value="2.50"></div>
+<div class="field"><label for="defaultHeight">Hauteur habituelle (m)</label><input id="defaultHeight" type="text" inputmode="decimal" autocomplete="off" value="2,50"></div>
 </div>
-<div class="muted">Saisis les longueurs et les hauteurs. Pour ce premier prototype, chaque mur est considéré comme rectangulaire. Les angles servent à décrire le contour et à contrôler sa fermeture.</div>
+<div class="quickrect"><div class="field"><label for="rectLength">Pièce rectangulaire : longueur (m)</label><input id="rectLength" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 4,20"></div><div class="field"><label for="rectWidth">largeur (m)</label><input id="rectWidth" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 3,60"></div><button class="secondary" id="applyRect">Créer les 4 murs</button></div>
+<p class="muted">Un mur dont les hauteurs de début et de fin sont identiques est rectangulaire ; si elles diffèrent, il est traité comme un mur trapézoïdal à rampant linéaire (surface = longueur × moyenne des deux hauteurs). Les autres formes ne sont pas encore prises en charge. Les rotations servent uniquement au plan et au contrôle de fermeture.</p>
 <div id="walls"></div>
-<p class="muted">Chaque mur peut avoir une hauteur au début et à la fin. Une hauteur manquante empêche le calcul de sa surface.</p>
-<div class="actions"><button class="secondary" id="addWall">+ Ajouter un mur</button></div>
-<div id="closure" class="notice">La fermeture du contour sera vérifiée à partir des longueurs et des angles.</div>
+<div class="actions"><button class="secondary" id="addWall">+ Ajouter un mur</button><button class="danger" id="resetRoom">Réinitialiser la pièce</button></div>
+<div id="closure" class="notice">La fermeture du contour sera vérifiée à partir des longueurs et des rotations.</div>
 </section>
 <section class="panel hidden" id="planPanel">
 <h2>Plan coté de la pièce</h2>
-<p class="muted">Le plan se met à jour depuis les longueurs et rotations saisies. Il sert à visualiser la forme ; il ne remplace pas un relevé sur place.</p>
+<p class="muted">Le plan se construit mur par mur depuis les longueurs et rotations saisies. Il sert à visualiser la forme ; il n’intervient pas dans les surfaces et ne remplace pas un relevé sur place.</p>
 <div class="planbox"><svg id="floorPlan" viewBox="0 0 800 460" role="img" aria-label="Plan coté automatique de la pièce"></svg></div>
 <div id="planInfo" class="notice">Ajoute des murs et saisis leurs longueurs pour voir le plan.</div>
 </section>
 <section class="panel">
 <h2 id="openingsHeading">Ouvertures — Pièce 1</h2>
-<p class="muted">Les ouvertures ne sont déduites que si leurs dimensions sont renseignées et valides.</p>
+<p class="muted">Largeur, hauteur et mur suffisent pour déduire une ouverture. La position (depuis le début du mur) et la hauteur d’appui sont facultatives : elles permettent de contrôler les chevauchements, le rampant et l’affichage sur le plan. Embrasures, linteaux, appuis et retours ne sont jamais inclus dans la déduction.</p>
 <div id="openings"></div>
 <div class="actions"><button class="secondary" id="addOpening">+ Ajouter une ouverture</button></div>
 </section>
 <section class="panel">
-<h2>Aperçu du chiffrage (facultatif)</h2>
+<h2>Estimation rapide (donnée de test)</h2>
 <div class="grid2">
-<div class="field"><label for="coverage">Rendement (m²/L)</label><input id="coverage" type="number" min="0" step=".1" placeholder="Ex. 10"></div>
-<div class="field"><label for="coats">Nombre de couches</label><input id="coats" type="number" min="1" step="1" placeholder="Ex. 2"></div>
-<div class="field"><label for="price">Prix du litre (€ TTC)</label><input id="price" type="number" min="0" step=".01" placeholder="Facultatif"></div>
+<div class="field"><label for="coverage">Rendement (m²/L)</label><input id="coverage" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 10"></div>
+<div class="field"><label for="coats">Nombre de couches</label><input id="coats" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex. 2"></div>
+<div class="field"><label for="price">Prix du litre (€ TTC)</label><input id="price" type="text" inputmode="decimal" autocomplete="off" placeholder="Facultatif"></div>
 </div>
-<p class="muted">Estimation indicative à partir de la surface nette des murs. Elle ne remplace pas la sélection d'un produit et sa fiche technique.</p>
+<p class="muted">Calcul théorique sur la surface nette des murs de la pièce active, sans coefficient de perte. Le rendement saisi ici n’est pas sourcé : le résultat est une donnée de test. Pour un calcul sourcé avec conditionnements, utilise « Consommation par groupe de traitement ».</p>
 </section>
 </div>
 <aside>
 <section class="panel">
 <h2 id="resultHeading">Résultat — Pièce 1</h2>
-<div class="result"><span>Surface nette des murs</span><strong id="netArea">— m²</strong></div>
+<div class="result"><span>Surface nette des murs <b id="netBadge" class="badge warn">—</b></span><strong id="netArea">— m²</strong></div>
 <div class="resultline"><span>Surface brute</span><b id="grossArea">— m²</b></div>
 <div class="resultline"><span>Ouvertures déduites</span><b id="deductions">— m²</b></div>
 <div class="resultline"><span>Nombre de murs</span><b id="wallCount">—</b></div>
+<h3>Détail par mur</h3>
+<div id="wallResults" class="muted">—</div>
+<h3>Ouvertures par catégorie</h3>
+<div id="categoryResults" class="muted">—</div>
 <div id="warnings" class="notice">Renseigne les dimensions pour commencer.</div>
 </section>
 <section class="panel">
-<h2>Estimation matière</h2>
+<h2>Estimation rapide <span class="badge warn">Test</span></h2>
 <div class="resultline"><span>Quantité théorique</span><b id="litres">—</b></div>
-<div class="resultline"><span>Coût indicatif</span><b id="materialCost">—</b></div>
-<div class="muted">Aucun emballage ni surplus n'est calculé dans cette première version.</div>
+<div class="resultline"><span>Coût indicatif (non ferme)</span><b id="materialCost">—</b></div>
+<div class="muted">Aucun emballage ni reliquat n’est calculé ici.</div>
 </section>
 
 <section class="panel" id="productCalcPanel">
 <h2>Consommation par groupe de traitement</h2>
-<p class="muted">Choisis une référence du catalogue MÉTRIA pour préremplir les données techniques disponibles. Les valeurs absentes restent à saisir et les données non vérifiées ne sont pas utilisées comme calcul fiable.</p>
+<p class="muted">Un groupe = une surface homogène (même support, même finition). Choisis une référence du catalogue MÉTRIA pour préremplir les données techniques, ou saisis un rendement manuellement pour un essai. Tout résultat sans donnée technique confirmée, sourcée et datée est signalé comme donnée de test.</p>
 <div class="grid">
-<label>Produit de la bibliothèque<select id="tcProduct"><option value="">Sélectionner un produit…</option></select></label>
-<label>Surface du groupe (m²)<input id="tcArea" type="number" min="0" step="0.01" placeholder="Ex. 42"></label>
+<label>Produit de la bibliothèque<select id="tcProduct"><option value="">Saisie manuelle (aucun produit)</option></select></label>
+<label>Surface du groupe (m²)<input id="tcArea" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 42"></label>
 <label>Support du groupe<select id="tcSupport" disabled><option value="">Choisis d’abord un produit</option></select></label>
 <label>Supports compatibles<input id="tcCompatible" placeholder="Chargés depuis la fiche produit" readonly></label>
 <label>Base de rendement<select id="tcBasis"><option value="coverage">m² par unité</option><option value="rate">unité par m²</option><option value="thickness">kg ou L par m² et par mm</option><option value="unknown">Non renseignée</option></select></label>
 <label>Application<select id="tcApplication"><option value="coat">Par couche</option><option value="system">Système complet</option><option value="thickness">Selon épaisseur</option></select></label>
-<label>Valeur technique<input id="tcYield" type="number" min="0" step="0.001" placeholder="Rendement / consommation"></label>
-<label>Unité<input id="tcUnit" value="L" placeholder="L ou kg"></label>
-<label>Nombre de couches<input id="tcCoats" type="number" min="1" step="1" value="2"></label>
-<label>Épaisseur moyenne (mm)<input id="tcThickness" type="number" min="0" step="0.1" placeholder="Pour les enduits"><small id="tcThicknessHint" class="muted">Choisis un enduit pour afficher la valeur de la fiche si elle existe.</small></label>
+<label>Valeur technique<input id="tcYield" type="text" inputmode="decimal" autocomplete="off" placeholder="Rendement / consommation"></label>
+<label>Unité<select id="tcUnit"><option value="L">L</option><option value="kg">kg</option></select></label>
+<label>Nombre de couches<input id="tcCoats" type="text" inputmode="numeric" autocomplete="off" value="2"></label>
+<label>Épaisseur moyenne (mm)<input id="tcThickness" type="text" inputmode="decimal" autocomplete="off" placeholder="Pour les enduits"><small id="tcThicknessHint" class="muted">Choisis un enduit pour afficher la valeur de la fiche si elle existe.</small></label>
 <label>Conditionnements (séparés par ;)<input id="tcPacks" placeholder="Ex. 1 L ; 5 L ; 10 L"></label>
 <label>Tarifs par format (format | HT | TTC ; …)<input id="tcPrices" placeholder="1 L | 12,90 | 14,90 ; 5 L | 49,90 | 59,90"></label>
 <label>Source des tarifs<input id="tcPriceSource" placeholder="Page ou devis indiquant les prix"></label>
 <label class="check"><input id="tcPricesVerified" type="checkbox"> Tarifs vérifiés sur cette source</label>
 <label>Source technique<input id="tcSource" placeholder="URL ou nom de la fiche technique"></label>
+<label>Date de vérification technique<input id="tcSourceDate" type="date"></label>
 </div>
 <p id="tcProductInfo" class="muted" aria-live="polite">Sélectionne un produit pour afficher sa fiche et ses données disponibles.</p>
-<label class="check" style="display:flex;gap:8px;align-items:center;margin:12px 0"><input id="tcVerified" type="checkbox"> Données techniques vérifiées</label>
-<div class="actions"><button class="primary" id="tcCalculate">Calculer la consommation</button><button class="secondary" id="tcSave">Enregistrer cet essai</button><button class="secondary" id="tcLoad">Charger l’essai</button></div>
-<div id="tcResult" class="notice" style="margin-top:12px">En attente des données.</div>
+<label class="check" style="display:flex;gap:8px;align-items:center;margin:12px 0"><input id="tcVerified" type="checkbox"> Données techniques vérifiées sur la source</label>
+<div class="actions"><button class="secondary" id="tcUseRoom">Utiliser la surface nette de la pièce</button><button class="primary" id="tcCalculate">Recalculer</button></div>
+<div id="tcResult" class="notice" style="margin-top:12px" aria-live="polite">En attente des données.</div>
 </section>
 <section class="panel">
-<h2>Essais locaux</h2>
-<p class="muted">Les données sont enregistrées dans le navigateur de cet appareil uniquement.</p>
-<div class="actions"><button class="primary" id="save">Enregistrer</button><button class="secondary" id="load">Charger</button><button class="danger" id="reset">Réinitialiser</button></div>
-<div id="saveMsg" class="muted" style="margin-top:9px"></div>
+<h2>Données de test locales</h2>
+<p class="muted">Enregistrement automatique dans le navigateur de cet appareil uniquement (localStorage). Aucune synchronisation entre PC et iPhone, aucun compte, aucun serveur.</p>
+<div id="saveMsg" class="muted" style="margin:9px 0" aria-live="polite"></div>
+<div class="actions"><button class="danger" id="reset">Effacer toutes les données de test</button></div>
 </section>
 </aside>
 </div>
-<div class="footer">MÉTRIA Web laboratoire V16 · Prototype expérimental · Les résultats doivent être vérifiés avant tout usage professionnel.</div>
+<div class="footer">MÉTRIA laboratoire Web V18 · Prototype expérimental indépendant de l’application iOS · Les résultats doivent être vérifiés avant tout usage professionnel.</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let rooms=[{id:1,name:"Pièce 1",defaultHeight:"2.5",walls:[{length:4.2,startHeight:2.5,endHeight:2.5,turn:90},{length:3.6,startHeight:2.5,endHeight:2.5,turn:90},{length:4.2,startHeight:2.5,endHeight:2.5,turn:90},{length:3.6,startHeight:2.5,endHeight:2.5,turn:90}],openings:[{wall:1,type:"Porte",width:0.83,height:2.04,offset:1.0,sill:0},{wall:2,type:"Fenêtre",width:1.2,height:1.15,offset:1.0,sill:0.9}]}];
-let activeRoom=0,walls=rooms[0].walls,openings=rooms[0].openings;
-let activeTab="walls";
+const STORAGE_KEY="metria-lab-v18",LEGACY_ROOM_KEYS=["metria-lab-v04","metria-lab-v03"],LEGACY_TC_KEY="metria-v14-treatment";
+const OPENING_TYPES=["Porte","Fenêtre","Baie","Autre"],EPS=1e-9;
+const exampleRooms=()=>[{id:1,name:"Pièce 1",defaultHeight:"2.5",walls:[{length:4.2,startHeight:2.5,endHeight:2.5,turn:90},{length:3.6,startHeight:2.5,endHeight:2.5,turn:90},{length:4.2,startHeight:2.5,endHeight:2.5,turn:90},{length:3.6,startHeight:2.5,endHeight:2.5,turn:90}],openings:[{wall:1,type:"Porte",width:0.83,height:2.04,offset:1.0,sill:0},{wall:2,type:"Fenêtre",width:1.2,height:1.15,offset:1.0,sill:0.9}]}];
+const rectWalls=(a,b,h)=>[a,b,a,b].map(length=>({length,startHeight:h,endHeight:h,turn:90}));
+let rooms=exampleRooms(),activeRoom=0,walls=rooms[0].walls,openings=rooms[0].openings,activeTab="walls";
 const fmt=n=>Number.isFinite(n)?n.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}):"—";
+// Lecture tolérante : accepte la virgule décimale (clavier iPhone français). Vide ou illisible => null, jamais 0.
+function readNumber(v){if(v===""||v===null||v===undefined)return null;if(typeof v==="number")return Number.isFinite(v)?v:null;const s=String(v).trim().replace(/\s/g,"").replace(",",".");if(!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s))return null;const n=Number(s);return Number.isFinite(n)?n:null}
+const shown=v=>v===null||v===undefined?"":String(v).replace(".",",");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function renderWalls(){
  $("walls").replaceChildren();
  walls.forEach((w,i)=>{
-  let row=document.createElement("div");row.className="wallrow";
-  row.innerHTML=`<div class="wallnum">${i+1}</div><div class="wallfields"><div class="field"><label>Longueur (m)</label><input type="number" min="0" step=".01" value="${w.length??""}" data-i="${i}" data-k="length"></div><div class="field"><label>Hauteur début (m)</label><input type="number" min="0" step=".01" value="${w.startHeight??w.height??""}" data-i="${i}" data-k="startHeight"></div><div class="field"><label>Hauteur fin (m)</label><input type="number" min="0" step=".01" value="${w.endHeight??w.height??""}" data-i="${i}" data-k="endHeight"></div><div class="field"><label>Rotation après mur (°)</label><input type="number" min="-360" max="360" step="1" value="${w.turn??""}" aria-label="Rotation après le mur ${i+1} en degrés" data-i="${i}" data-k="turn"></div></div><button class="danger smallbtn" data-remove="${i}" aria-label="Supprimer le mur">×</button>`;
+  const row=document.createElement("div");row.className="wallrow";
+  const num=(k,label,v)=>`<div class="field"><label>${label}</label><input type="text" inputmode="decimal" autocomplete="off" value="${esc(shown(v))}" aria-label="${label} du mur ${i+1}" data-i="${i}" data-k="${k}"></div>`;
+  row.innerHTML=`<div class="wallnum">${i+1}</div><div class="wallfields">${num("length","Longueur (m)",w.length)}${num("startHeight","Hauteur début (m)",w.startHeight??w.height)}${num("endHeight","Hauteur fin (m)",w.endHeight??w.height)}<div class="field"><label>Rotation après mur (°)</label><input type="number" min="-360" max="360" step="1" value="${w.turn??""}" aria-label="Rotation après le mur ${i+1} en degrés" data-i="${i}" data-k="turn"></div></div><button class="danger smallbtn" data-remove="${i}" aria-label="Supprimer le mur ${i+1}">×</button>`;
   $("walls").append(row);
  });
 }
-function renderOpenings(){ $("openings").innerHTML=""; openings.forEach((o,i)=>{let row=document.createElement("div");row.className="openingrow";row.style.gridTemplateColumns="1fr 1fr 1fr 1fr 36px";row.innerHTML=`<div class="field"><label>Type</label><select data-o="${i}" data-k="type"><option ${o.type==="Porte"?"selected":""}>Porte</option><option ${o.type==="Fenêtre"?"selected":""}>Fenêtre</option><option ${o.type==="Autre"?"selected":""}>Autre</option></select></div><div class="field"><label>Mur n°</label><select data-o="${i}" data-k="wall">${walls.map((_,j)=>`<option value="${j+1}" ${o.wall===j+1?"selected":""}>${j+1}</option>`).join("")}</select></div><div class="field"><label>L × H (m)</label><div style="display:flex;gap:4px"><input aria-label="Largeur" type="number" min="0" step=".01" placeholder="L" value="${o.width??""}" data-o="${i}" data-k="width"><input aria-label="Hauteur" type="number" min="0" step=".01" placeholder="H" value="${o.height??""}" data-o="${i}" data-k="height"></div></div><div class="field"><label>Position / appui</label><div style="display:flex;gap:4px"><input aria-label="Position depuis début du mur" title="Position depuis début du mur" type="number" min="0" step=".01" placeholder="Pos." value="${o.offset??""}" data-o="${i}" data-k="offset"><input aria-label="Hauteur d'appui" title="Hauteur d'appui" type="number" min="0" step=".01" placeholder="Appui" value="${o.sill??""}" data-o="${i}" data-k="sill"></div></div><button class="danger smallbtn" data-oremove="${i}">×</button>`;$("openings").append(row)});}
-function readNumber(v){if(v===""||v===null||v===undefined)return null;let n=Number(v);return Number.isFinite(n)?n:null}
+function renderOpenings(){
+ $("openings").replaceChildren();
+ openings.forEach((o,i)=>{
+  const row=document.createElement("div");row.className="openingrow";row.style.gridTemplateColumns="1fr 1fr 1fr 1fr 36px";
+  const num=(k,label,ph)=>`<input aria-label="${label}" title="${label}" type="text" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${esc(shown(o[k]))}" data-o="${i}" data-k="${k}">`;
+  row.innerHTML=`<div class="field"><label>Type</label><select data-o="${i}" data-k="type">${OPENING_TYPES.map(t=>`<option ${o.type===t?"selected":""}>${t}</option>`).join("")}</select></div><div class="field"><label>Mur n°</label><select data-o="${i}" data-k="wall">${walls.map((_,j)=>`<option value="${j+1}" ${o.wall===j+1?"selected":""}>${j+1}</option>`).join("")}</select></div><div class="field"><label>L × H (m)</label><div style="display:flex;gap:4px">${num("width","Largeur","L")}${num("height","Hauteur","H")}</div></div><div class="field"><label>Position / appui (facult.)</label><div style="display:flex;gap:4px">${num("offset","Position depuis le début du mur (facultatif)","Pos.")}${num("sill","Hauteur d’appui (facultatif)","Appui")}</div></div><button class="danger smallbtn" data-oremove="${i}" aria-label="Supprimer l’ouverture ${i+1}">×</button>`;
+  $("openings").append(row);
+ });
+}
 function safeStoredState(raw){
  if(!raw||typeof raw!=="object"||Array.isArray(raw))throw new Error("Format de sauvegarde invalide.");
  const arr=(v,max)=>{if(!Array.isArray(v)||v.length>max)throw new Error("Données trop volumineuses ou invalides.");return v};
- const num=(v)=>{if(v===null||v===undefined||v==="")return null;const n=Number(v);if(!Number.isFinite(n)||Math.abs(n)>1000000)throw new Error("Une valeur numérique est invalide.");return n};
- return {...raw,walls:arr(raw.walls??[],100).map(w=>({length:num(w.length),startHeight:num(w.startHeight??w.height),endHeight:num(w.endHeight??w.height),turn:num(w.turn)})),openings:arr(raw.openings??[],300).map(o=>({wall:num(o.wall),type:["Porte","Fenêtre","Autre"].includes(o.type)?o.type:"Autre",width:num(o.width),height:num(o.height),offset:num(o.offset),sill:num(o.sill)}))};
-}function rectangleUnionArea(rectangles){
+ const num=v=>{if(v===null||v===undefined||v==="")return null;const n=readNumber(v);if(n===null||Math.abs(n)>1000000)throw new Error("Une valeur numérique est invalide.");return n};
+ return {...raw,walls:arr(raw.walls??[],100).map(w=>({length:num(w.length),startHeight:num(w.startHeight??w.height),endHeight:num(w.endHeight??w.height),turn:num(w.turn)})),openings:arr(raw.openings??[],300).map(o=>({wall:num(o.wall),type:OPENING_TYPES.includes(o.type)?o.type:"Autre",width:num(o.width),height:num(o.height),offset:num(o.offset),sill:num(o.sill)}))};
+}
+function rectangleUnionArea(rectangles){
  const xs=[...new Set(rectangles.flatMap(r=>[r.x1,r.x2]))].sort((a,b)=>a-b);let area=0;
- for(let i=0;i<xs.length-1;i++){let x1=xs[i],x2=xs[i+1];if(x2<=x1)continue;
+ for(let i=0;i<xs.length-1;i++){const x1=xs[i],x2=xs[i+1];if(x2<=x1)continue;
   const spans=rectangles.filter(r=>r.x1<x2&&r.x2>x1).map(r=>[r.y1,r.y2]).sort((a,b)=>a[0]-b[0]);
   let y1=null,y2=null,total=0;for(const span of spans){if(y1===null){[y1,y2]=span}else if(span[0]<=y2){y2=Math.max(y2,span[1])}else{total+=y2-y1;[y1,y2]=span}}if(y1!==null)total+=y2-y1;area+=(x2-x1)*total;
  }
  return area;
 }
-function calculate(){
- let gross=0,deduct=0,issues=[],validOpenings=[],fatal=false;
- if(!walls.length){issues.push("Ajoute au moins un mur avant le calcul.");fatal=true}
- walls.forEach((w,i)=>{
-  let h0=readNumber(w.startHeight??w.height),h1=readNumber(w.endHeight??w.height);
-  if(!(w.length>0)||!(h0>0)||!(h1>0)){issues.push(`Mur ${i+1} : longueur ou hauteur de début/fin manquante.`);fatal=true}
-  else gross+=w.length*(h0+h1)/2;
+// Analyse pure d'une pièce : aucune donnée manquante n'est remplacée par zéro.
+function analyseRoom(roomWalls,roomOpenings){
+ const issues=[],notes=[];let missing=false,invalid=false;
+ if(!roomWalls.length){issues.push("Ajoute au moins un mur.");missing=true}
+ const res=roomWalls.map((w,i)=>{
+  const L=readNumber(w.length),h0=readNumber(w.startHeight??w.height),h1=readNumber(w.endHeight??w.height);
+  const known=[L,h0,h1].every(v=>v!==null),complete=known&&L>0&&h0>0&&h1>0;
+  if(!known){issues.push(`Mur ${i+1} : longueur ou hauteur manquante.`);missing=true}
+  else if(!complete){issues.push(`Mur ${i+1} : longueur et hauteurs doivent être positives.`);invalid=true}
+  return {n:i+1,L,h0,h1,complete,shape:complete?(Math.abs(h0-h1)<EPS?"Rectangulaire":"Trapézoïdal"):"Incomplet",gross:complete?L*(h0+h1)/2:null,rects:[],loose:0,looseCount:0,raw:0,count:0,deduct:null,net:null};
  });
- openings.forEach((o,i)=>{
-  let width=readNumber(o.width),height=readNumber(o.height),pos=readNumber(o.offset),sill=readNumber(o.sill);
-  if(width===null||height===null||pos===null||sill===null){issues.push(`Ouverture ${i+1} : largeur, hauteur, position ou appui manquant ; aucune déduction.`);fatal=true;return}
-  if(width<=0||height<=0||pos<0||sill<0){issues.push(`Ouverture ${i+1} : dimensions ou position invalides.`);fatal=true;return}
-  let wall=walls[o.wall-1];
-  if(!wall){issues.push(`Ouverture ${i+1} : mur introuvable.`);fatal=true;return}
-  let h0=readNumber(wall.startHeight??wall.height),h1=readNumber(wall.endHeight??wall.height);
-  if(!(wall.length>0)||!(h0>0)||!(h1>0)){issues.push(`Ouverture ${i+1} : mur incomplet.`);fatal=true;return}
-  if(pos+width>wall.length+1e-9){issues.push(`Ouverture ${i+1} : dépassement de la longueur du mur.`);fatal=true;return}
-  let topAt=x=>h0+(h1-h0)*(x/wall.length);
-  if(sill+height>topAt(pos)+1e-9||sill+height>topAt(pos+width)+1e-9){issues.push(`Ouverture ${i+1} : dépassement du rampant du mur.`);fatal=true;return}
-  validOpenings.push({wall:o.wall,x1:pos,x2:pos+width,y1:sill,y2:sill+height});
+ const categories=Object.fromEntries(OPENING_TYPES.map(t=>[t,{count:0,area:0}]));
+ roomOpenings.forEach((o,i)=>{
+  const label=`Ouverture ${i+1}`,width=readNumber(o.width),height=readNumber(o.height),pos=readNumber(o.offset),sill=readNumber(o.sill);
+  if(width===null||height===null){issues.push(`${label} : largeur ou hauteur manquante ; non déduite.`);missing=true;return}
+  if(width<=0||height<=0||(pos!==null&&pos<0)||(sill!==null&&sill<0)){issues.push(`${label} : dimensions ou position invalides ; non déduite.`);invalid=true;return}
+  const wr=res[Number(o.wall)-1];
+  if(!wr){issues.push(`${label} : mur introuvable ; non déduite.`);invalid=true;return}
+  if(!wr.complete){issues.push(`${label} : mur ${wr.n} incomplet ; non déduite.`);missing=true;return}
+  if(width>wr.L+EPS||(pos!==null&&pos+width>wr.L+EPS)){issues.push(`${label} : dépasse la longueur du mur ${wr.n} ; non déduite.`);invalid=true;return}
+  const bottom=sill??0,topAt=x=>wr.h0+(wr.h1-wr.h0)*(x/wr.L);
+  if(pos!==null){if(bottom+height>Math.min(topAt(pos),topAt(pos+width))+EPS){issues.push(`${label} : dépasse la hauteur du mur ${wr.n} ; non déduite.`);invalid=true;return}}
+  else{if(bottom+height>Math.max(wr.h0,wr.h1)+EPS){issues.push(`${label} : dépasse la hauteur du mur ${wr.n} ; non déduite.`);invalid=true;return}
+   if(bottom+height>Math.min(wr.h0,wr.h1)+EPS)notes.push(`${label} : position nécessaire pour contrôler le rampant du mur ${wr.n}.`)}
+  if(sill===null&&o.type!=="Porte")notes.push(`${label} : hauteur d’appui non renseignée, contrôle de hauteur partiel.`);
+  const area=width*height;wr.raw+=area;wr.count++;categories[OPENING_TYPES.includes(o.type)?o.type:"Autre"].count++;categories[OPENING_TYPES.includes(o.type)?o.type:"Autre"].area+=area;
+  if(pos!==null&&(sill!==null||o.type==="Porte"))wr.rects.push({x1:pos,x2:pos+width,y1:bottom,y2:bottom+height});
+  else{wr.loose+=area;wr.looseCount++}
  });
- const rawDeduct=validOpenings.reduce((sum,r)=>sum+(r.x2-r.x1)*(r.y2-r.y1),0);
- const grouped=new Map();
- validOpenings.forEach(r=>{if(!grouped.has(r.wall))grouped.set(r.wall,[]);grouped.get(r.wall).push(r)});
- grouped.forEach(rects=>{deduct+=rectangleUnionArea(rects)});
- if(deduct<rawDeduct-1e-8)issues.push("Des ouvertures se chevauchent ; leur surface commune n’est déduite qu’une seule fois.");
- if(deduct>gross+1e-8){issues.push("La surface déduite dépasse la surface des murs ; vérifie les mesures.");fatal=true}
- const net=Math.max(0,gross-deduct);
- $("grossArea").textContent=fmt(gross)+" m²";$("deductions").textContent=fmt(deduct)+" m²";$("netArea").textContent=fmt(net)+" m²";$("wallCount").textContent=walls.length;
- $("warnings").className="notice "+(issues.length?"":"success");$("warnings").textContent=issues.length?issues.join(" "):"Calcul effectué. Vérifie l’implantation réelle de chaque ouverture.";
- const coverage=readNumber($("coverage").value),coats=readNumber($("coats").value),price=readNumber($("price").value);
- const validEstimate=!fatal&&coverage!==null&&coverage>0&&coats!==null&&Number.isInteger(coats)&&coats>0;
- const litres=validEstimate?net*coats/coverage:null;
- $("litres").textContent=litres===null?(fatal?"Corrige les mesures avant le chiffrage.":"Rendement et nombre entier de couches requis.") :fmt(litres)+" L";
- $("materialCost").textContent=price!==null&&price<0?"Prix invalide":litres!==null&&price!==null?fmt(litres*price)+" €":"Non calculable";
- updateClosure();renderFloorPlan();
+ let overlap=false;
+ res.forEach(wr=>{
+  if(!wr.complete)return;
+  wr.deduct=rectangleUnionArea(wr.rects)+wr.loose;
+  if(wr.deduct<wr.raw-1e-8)overlap=true;
+  if(wr.looseCount&&wr.count>1)notes.push(`Mur ${wr.n} : chevauchements non contrôlables tant que la position et l’appui de chaque ouverture ne sont pas saisis.`);
+  if(wr.deduct>wr.gross+1e-8){issues.push(`Mur ${wr.n} : les ouvertures dépassent la surface du mur.`);invalid=true;wr.net=null}
+  else wr.net=wr.gross-wr.deduct;
+ });
+ if(overlap)notes.push("Des ouvertures se chevauchent : leur surface commune n’est déduite qu’une seule fois.");
+ const done=res.filter(r=>r.complete&&r.net!==null),sum=k=>done.reduce((s,r)=>s+r[k],0);
+ const status=invalid?"invalid":missing?"partial":"complete";
+ return {walls:res,categories,issues,notes,status,gross:sum("gross"),deduct:sum("deduct"),net:sum("net")};
 }
-function closureVector(){if(!walls.length)return null;let x=0,y=0,heading=0;for(let i=0;i<walls.length;i++){let l=readNumber(walls[i].length),t=readNumber(walls[i].turn);if(!(l>0)||t===null)return null;let r=heading*Math.PI/180;x+=l*Math.cos(r);y+=l*Math.sin(r);heading+=t}return {x,y,angle:heading}}
-function updateClosure(){let v=closureVector();if(!v){$("closure").textContent="Le plan se complète dès que chaque mur a une longueur et une rotation.";return}let err=Math.hypot(v.x,v.y);$("closure").textContent=`Écart de fermeture indicatif : ${fmt(err*100)} cm · Somme des rotations : ${fmt(v.angle)}°. Les angles sont des rotations relatives.`;}
+function renderResults(a){
+ const partial=a.status!=="complete",suffix=partial?" (partiel)":"";
+ $("grossArea").textContent=fmt(a.gross)+" m²"+suffix;$("deductions").textContent=fmt(a.deduct)+" m²"+suffix;$("wallCount").textContent=walls.length;
+ $("netArea").textContent=a.status==="complete"?fmt(a.net)+" m²":a.status==="partial"?"Incomplet":"Non calculable";
+ const badge=$("netBadge");badge.className="badge "+(a.status==="complete"?"ok":a.status==="partial"?"warn":"err");badge.textContent=a.status==="complete"?(a.notes.length?"Complet, à contrôler":"Complet"):a.status==="partial"?"Provisoire":"Invalide";
+ if(a.walls.length){
+  const rows=a.walls.map(w=>`<tr><td>${w.n}</td><td>${w.shape}</td>${w.complete?`<td>${fmt(w.gross)}</td><td>${w.count?"− "+fmt(w.deduct):"—"}</td><td>${w.net===null?'<span class="na">invalide</span>':fmt(w.net)}</td>`:'<td class="na" colspan="3">données manquantes</td>'}</tr>`).join("");
+  $("wallResults").innerHTML=`<table class="restable"><thead><tr><th>Mur</th><th>Forme</th><th>Brute</th><th>Ouv.</th><th>Nette</th></tr></thead><tbody>${rows}</tbody></table><div class="muted">Surfaces en m².</div>`;
+ }else $("wallResults").textContent="Aucun mur.";
+ const cats=OPENING_TYPES.filter(t=>a.categories[t].count);
+ $("categoryResults").innerHTML=cats.length?`<table class="restable"><thead><tr><th>Type</th><th>Nombre</th><th>Surface</th></tr></thead><tbody>${cats.map(t=>`<tr><td>${t}</td><td>${a.categories[t].count}</td><td>${fmt(a.categories[t].area)}</td></tr>`).join("")}</tbody></table><div class="muted">Surfaces unitaires cumulées, avant correction des chevauchements. Seules les ouvertures valides sont comptées.</div>`:"Aucune ouverture déduite.";
+ const w=$("warnings");w.className="notice "+(a.status==="invalid"?"error":a.issues.length||a.notes.length?"":"success");
+ const lines=[...a.issues,...a.notes];if(!lines.length)lines.push("Calcul complet. Vérifie l’implantation réelle de chaque ouverture.");
+ w.replaceChildren(...lines.map(t=>{const d=document.createElement("div");d.textContent=t;return d}));
+}
+let lastAnalysis=null;
+function calculate(){
+ const a=analyseRoom(walls,openings);lastAnalysis=a;renderResults(a);
+ const coverage=readNumber($("coverage").value),coats=readNumber($("coats").value),price=readNumber($("price").value);
+ let litres=null,msg="";
+ if(a.status!=="complete")msg=a.status==="partial"?"Incomplet : mesures manquantes.":"Corrige les mesures invalides.";
+ else if(coverage===null||coats===null)msg="Rendement et nombre de couches requis.";
+ else if(!(coverage>0)||!Number.isInteger(coats)||coats<=0)msg="Rendement positif et nombre entier de couches requis.";
+ else litres=a.net*coats/coverage;
+ $("litres").textContent=litres===null?msg:fmt(litres)+" L (test)";
+ $("materialCost").textContent=$("price").value.trim()===""?"Prix non renseigné":price===null||price<0?"Prix invalide":litres===null?"Non calculable":fmt(litres*price)+" € TTC";
+ updateClosure();renderFloorPlan();schedulePersist();
+}
+function closureVector(){if(!walls.length)return null;let x=0,y=0,heading=0;for(let i=0;i<walls.length;i++){const l=readNumber(walls[i].length),t=readNumber(walls[i].turn);if(!(l>0)||t===null)return null;const r=heading*Math.PI/180;x+=l*Math.cos(r);y+=l*Math.sin(r);heading+=t}return {x,y,angle:heading}}
+function updateClosure(){const v=closureVector();if(!v){$("closure").textContent="Le contrôle de fermeture se fait dès que chaque mur a une longueur et une rotation.";return}const err=Math.hypot(v.x,v.y);$("closure").textContent=`Écart de fermeture indicatif : ${fmt(err*100)} cm · Somme des rotations : ${fmt(v.angle)}°. Les angles sont des rotations relatives.`}
 function renderFloorPlan(){
- const svg=$("floorPlan"),info=$("planInfo"),segments=[],issues=[];let x=0,y=0,heading=0,points=[{x,y}];
+ const svg=$("floorPlan"),info=$("planInfo"),segments=[],issues=[];let x=0,y=0,heading=0;const points=[{x,y}];
  walls.forEach((wall,i)=>{const length=readNumber(wall.length),turn=readNumber(wall.turn);if(!(length>0)){issues.push(`Mur ${i+1} : longueur à saisir`);return}if(turn===null)issues.push(`Mur ${i+1} : rotation manquante`);const a={x,y},r=heading*Math.PI/180;x+=length*Math.cos(r);y+=length*Math.sin(r);const b={x,y};segments.push({i,length,a,b});points.push(b);if(turn!==null)heading+=turn});
  if(!segments.length){svg.innerHTML='<text x="400" y="225" text-anchor="middle" class="planlabel">Saisis la longueur du premier mur pour commencer le plan</text>';info.textContent=issues.join(" · ")||"Ajoute un mur et saisis sa longueur.";return}
  const xs=points.map(p=>p.x),ys=points.map(p=>p.y),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),spanX=Math.max(.1,maxX-minX),spanY=Math.max(.1,maxY-minY),pad=82,scale=Math.min((800-pad*2)/spanX,(460-pad*2)/spanY),offsetX=(800-spanX*scale)/2,offsetY=(460-spanY*scale)/2,sx=v=>offsetX+(v-minX)*scale,sy=v=>460-offsetY-(v-minY)*scale;
  const screenPoints=points.map(p=>({x:sx(p.x),y:sy(p.y)}));let area2=0;for(let i=0;i<screenPoints.length-1;i++)area2+=screenPoints[i].x*screenPoints[i+1].y-screenPoints[i+1].x*screenPoints[i].y;const interiorSide=area2?Math.sign(area2):-1;let markup="",shownOpenings=0;
  segments.forEach(({i,length,a,b})=>{
   const ax=sx(a.x),ay=sy(a.y),bx=sx(b.x),by=sy(b.y),dx=bx-ax,dy=by-ay,n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,nx=-uy*interiorSide,ny=ux*interiorSide,mx=(ax+bx)/2+uy*interiorSide*20,my=(ay+by)/2-ux*interiorSide*20;
-  const attached=openings.filter(o=>Number(o.wall)===i+1).map(o=>({o,start:readNumber(o.offset),width:readNumber(o.width)})).sort((a,b)=>(a.start??Infinity)-(b.start??Infinity));const cuts=[];let lastEnd=0;
+  const attached=openings.filter(o=>Number(o.wall)===i+1).map(o=>({o,start:readNumber(o.offset),width:readNumber(o.width)})).sort((p,q)=>(p.start??Infinity)-(q.start??Infinity));const cuts=[];let lastEnd=0;
   attached.forEach(({o,start,width})=>{if(start===null||width===null||start<0||!(width>0)||start+width>length+1e-7||start<lastEnd)return;cuts.push({o,start,end:start+width});lastEnd=start+width});
   let cursor=0;cuts.forEach(({o,start,end})=>{
    const p1={x:ax+ux*start*scale,y:ay+uy*start*scale},p2={x:ax+ux*end*scale,y:ay+uy*end*scale};if(start>cursor)markup+=`<line class="planwall" x1="${ax+ux*cursor*scale}" y1="${ay+uy*cursor*scale}" x2="${p1.x}" y2="${p1.y}"/>`;
-   const pxWidth=(end-start)*scale,label=o.type==="Porte"?"Porte":o.type==="Fenêtre"?"Fenêtre":"Ouverture";
+   const pxWidth=(end-start)*scale,label=OPENING_TYPES.includes(o.type)&&o.type!=="Autre"?o.type:"Ouverture";
    if(o.type==="Porte"){const leafEnd={x:p1.x+nx*pxWidth,y:p1.y+ny*pxWidth},sweep=interiorSide>0?1:0;markup+=`<path class="planopening" d="M ${p2.x} ${p2.y} A ${pxWidth} ${pxWidth} 0 0 ${sweep} ${leafEnd.x} ${leafEnd.y}"/><line class="planopening" x1="${p1.x}" y1="${p1.y}" x2="${leafEnd.x}" y2="${leafEnd.y}"/>`}
-   else if(o.type==="Fenêtre"){[-4,4].forEach(offset=>markup+=`<line class="planopening-window" x1="${p1.x+nx*offset}" y1="${p1.y+ny*offset}" x2="${p2.x+nx*offset}" y2="${p2.y+ny*offset}"/>`);markup+=`<line class="planopening-window" x1="${p1.x+nx*7}" y1="${p1.y+ny*7}" x2="${p1.x-nx*7}" y2="${p1.y-ny*7}"/><line class="planopening-window" x1="${p2.x+nx*7}" y1="${p2.y+ny*7}" x2="${p2.x-nx*7}" y2="${p2.y-ny*7}"/>`}
+   else if(o.type==="Fenêtre"||o.type==="Baie"){[-4,4].forEach(off=>markup+=`<line class="planopening-window" x1="${p1.x+nx*off}" y1="${p1.y+ny*off}" x2="${p2.x+nx*off}" y2="${p2.y+ny*off}"/>`);markup+=`<line class="planopening-window" x1="${p1.x+nx*7}" y1="${p1.y+ny*7}" x2="${p1.x-nx*7}" y2="${p1.y-ny*7}"/><line class="planopening-window" x1="${p2.x+nx*7}" y1="${p2.y+ny*7}" x2="${p2.x-nx*7}" y2="${p2.y-ny*7}"/>`}
    else markup+=`<line class="planopening" x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke-dasharray="4 3"/>`;
    markup+=`<text class="planopening-label" x="${(p1.x+p2.x)/2+nx*30}" y="${(p1.y+p2.y)/2+ny*30}" text-anchor="middle">${label} · ${fmt(end-start)} m</text>`;shownOpenings++;cursor=end
   });
   if(cursor<length)markup+=`<line class="planwall" x1="${ax+ux*cursor*scale}" y1="${ay+uy*cursor*scale}" x2="${bx}" y2="${by}"/>`;markup+=`<text class="planlabel" x="${mx}" y="${my}" text-anchor="middle">Mur ${i+1} · ${fmt(length)} m</text><circle class="planstart" cx="${ax}" cy="${ay}" r="4"/>`;
  });
  const last=segments[segments.length-1].b,first=segments[0].a,closure=Math.hypot(last.x-first.x,last.y-first.y);if(closure>.03)markup+=`<line class="plan-end" x1="${sx(last.x)}" y1="${sy(last.y)}" x2="${sx(first.x)}" y2="${sy(first.y)}"/>`;
- svg.innerHTML=markup;const vector=closureVector(),closureText=vector?`Fermeture : ${fmt(Math.hypot(vector.x,vector.y))} m d’écart.`:"Plan partiel : complète les rotations et longueurs manquantes.";const missingOpenings=Math.max(0,openings.length-shownOpenings);info.textContent=[`${segments.length} mur(s) coté(s).`,`${shownOpenings} ouverture(s) affichée(s) sur le plan.`,missingOpenings?`${missingOpenings} ouverture(s) non affichée(s) : renseigne un mur, une largeur et une position valides.`:"",closureText,...issues].filter(Boolean).join(" ");
+ svg.innerHTML=markup;const vector=closureVector(),closureText=vector?`Fermeture : ${fmt(Math.hypot(vector.x,vector.y))} m d’écart.`:"Plan partiel : complète les rotations et longueurs manquantes.";const missingOpenings=Math.max(0,openings.length-shownOpenings);info.textContent=[`${segments.length} mur(s) coté(s).`,`${shownOpenings} ouverture(s) affichée(s) sur le plan.`,missingOpenings?`${missingOpenings} ouverture(s) non affichée(s) : position non saisie, invalide ou chevauchante.`:"",closureText,...issues].filter(Boolean).join(" ");
 }
 function captureRoom(){if(!rooms[activeRoom])return;rooms[activeRoom].name=$("roomName").value.trim()||`Pièce ${activeRoom+1}`;rooms[activeRoom].defaultHeight=$("defaultHeight").value;rooms[activeRoom].walls=walls;rooms[activeRoom].openings=openings}
-function renderRoomSelect(){const sel=$("roomSelect"),old=String(activeRoom);sel.replaceChildren(...rooms.map((room,i)=>{const option=document.createElement("option");option.value=String(i);option.textContent=room.name||`Pièce ${i+1}`;return option}));sel.value=old;$("deleteRoom").disabled=rooms.length<=1}
-function showActiveRoom(){const room=rooms[activeRoom];if(!room)return;walls=room.walls;openings=room.openings;$("roomName").value=room.name;$("defaultHeight").value=room.defaultHeight??"2.5";$("activeRoomHeading").textContent=`Informations de la pièce — ${room.name}`;$("openingsHeading").textContent=`Ouvertures — ${room.name}`;$("resultHeading").textContent=`Résultat — ${room.name}`;renderRoomSelect();renderWalls();renderOpenings();calculate()}
-$("roomName").addEventListener("input",()=>{captureRoom();renderRoomSelect();$("activeRoomHeading").textContent=`Informations de la pièce — ${rooms[activeRoom].name}`});
+function renderRoomSelect(){const sel=$("roomSelect");sel.replaceChildren(...rooms.map((room,i)=>{const option=document.createElement("option");option.value=String(i);option.textContent=room.name||`Pièce ${i+1}`;return option}));sel.value=String(activeRoom);$("deleteRoom").disabled=rooms.length<=1}
+function showActiveRoom(){const room=rooms[activeRoom];if(!room)return;walls=room.walls;openings=room.openings;$("roomName").value=room.name;$("defaultHeight").value=shown(readNumber(room.defaultHeight));$("activeRoomHeading").textContent=`Informations de la pièce — ${room.name}`;$("openingsHeading").textContent=`Ouvertures — ${room.name}`;$("resultHeading").textContent=`Résultat — ${room.name}`;renderRoomSelect();renderWalls();renderOpenings();calculate()}
+const hasData=()=>walls.some(w=>readNumber(w.length)!==null)||openings.length>0;
+$("roomName").addEventListener("input",()=>{captureRoom();renderRoomSelect();["activeRoomHeading","openingsHeading","resultHeading"].forEach((id,k)=>$(id).textContent=["Informations de la pièce","Ouvertures","Résultat"][k]+" — "+rooms[activeRoom].name);schedulePersist()});
 $("roomSelect").addEventListener("change",e=>{captureRoom();activeRoom=Math.max(0,Math.min(rooms.length-1,Number(e.target.value)||0));showActiveRoom()});
-$("addRoom").onclick=()=>{captureRoom();const height=readNumber($("defaultHeight").value)||2.5;rooms.push({id:Date.now()+Math.random(),name:`Pièce ${rooms.length+1}`,defaultHeight:String(height),walls:[{length:null,startHeight:height,endHeight:height,turn:90}],openings:[]});activeRoom=rooms.length-1;showActiveRoom()};
+$("addRoom").onclick=()=>{captureRoom();const h=readNumber($("defaultHeight").value);rooms.push({id:Date.now()+Math.random(),name:`Pièce ${rooms.length+1}`,defaultHeight:h===null?"":String(h),walls:rectWalls(null,null,h),openings:[]});activeRoom=rooms.length-1;showActiveRoom()};
 $("deleteRoom").onclick=()=>{if(rooms.length<=1)return;if(!confirm(`Supprimer « ${rooms[activeRoom].name} » et ses murs ?`))return;rooms.splice(activeRoom,1);activeRoom=Math.max(0,activeRoom-1);showActiveRoom()};
-$("walls").addEventListener("input",e=>{const i=Number(e.target.dataset.i),key=e.target.dataset.k;if(key){walls[i][key]=readNumber(e.target.value);captureRoom();calculate()}});
-$("walls").addEventListener("change",e=>{const i=Number(e.target.dataset.i),key=e.target.dataset.k;if(["length","startHeight","endHeight","turn"].includes(key)){walls[i][key]=readNumber(e.target.value);captureRoom();calculate()}});
+$("resetRoom").onclick=()=>{if(!confirm(`Réinitialiser « ${rooms[activeRoom].name} » ? Ses murs et ouvertures seront effacés.`))return;const h=readNumber($("defaultHeight").value);walls=rectWalls(null,null,h);openings=[];captureRoom();showActiveRoom()};
+$("applyRect").onclick=()=>{const a=readNumber($("rectLength").value),b=readNumber($("rectWidth").value),h=readNumber($("defaultHeight").value);if(!(a>0)||!(b>0)){alert("Saisis une longueur et une largeur positives.");return}if(hasData()&&!confirm("Remplacer les murs actuels par 4 murs rectangulaires ? Les ouvertures sur les murs 1 à 4 sont conservées."))return;walls=rectWalls(a,b,h);openings=openings.filter(o=>o.wall>=1&&o.wall<=4);captureRoom();renderWalls();renderOpenings();calculate()};
+function onWallEdit(e){const i=Number(e.target.dataset.i),key=e.target.dataset.k;if(walls[i]&&["length","startHeight","endHeight","turn"].includes(key)){walls[i][key]=readNumber(e.target.value);captureRoom();calculate()}}
+$("walls").addEventListener("input",onWallEdit);$("walls").addEventListener("change",onWallEdit);
 $("walls").addEventListener("click",e=>{const raw=e.target.dataset.remove;if(raw===undefined)return;const i=Number(raw),wallNumber=i+1,attached=openings.filter(o=>o.wall===wallNumber).length;if(attached&&!confirm(`Supprimer le mur ${wallNumber} et ses ${attached} ouverture(s) ?`))return;walls.splice(i,1);openings=openings.filter(o=>o.wall!==wallNumber).map(o=>({...o,wall:o.wall>wallNumber?o.wall-1:o.wall}));captureRoom();renderWalls();renderOpenings();calculate()});
-$("addWall").onclick=()=>{const height=readNumber($("defaultHeight").value);walls.push({length:null,startHeight:height,endHeight:height,turn:90});captureRoom();renderWalls();renderOpenings();calculate()};
-$("openings").addEventListener("input",e=>{const i=Number(e.target.dataset.o),key=e.target.dataset.k;if(key){openings[i][key]=key==="type"?e.target.value:key==="wall"?Number(e.target.value):readNumber(e.target.value);captureRoom();calculate()}});
-$("openings").addEventListener("change",e=>{const i=Number(e.target.dataset.o),key=e.target.dataset.k;if(key){openings[i][key]=key==="type"?e.target.value:key==="wall"?Number(e.target.value):readNumber(e.target.value);captureRoom();calculate()}});
+$("addWall").onclick=()=>{const h=readNumber($("defaultHeight").value);walls.push({length:null,startHeight:h,endHeight:h,turn:90});captureRoom();renderWalls();renderOpenings();calculate()};
+function onOpeningEdit(e){const i=Number(e.target.dataset.o),key=e.target.dataset.k;if(!openings[i]||!key)return;openings[i][key]=key==="type"?e.target.value:key==="wall"?Number(e.target.value):readNumber(e.target.value);captureRoom();calculate()}
+$("openings").addEventListener("input",onOpeningEdit);$("openings").addEventListener("change",onOpeningEdit);
 $("openings").addEventListener("click",e=>{const i=e.target.dataset.oremove;if(i!==undefined){openings.splice(Number(i),1);captureRoom();renderOpenings();calculate()}});
-$("addOpening").onclick=()=>{if(!walls.length){$("warnings").className="notice";$("warnings").textContent="Ajoute un mur avant de créer une ouverture.";return}openings.push({wall:1,type:"Autre",width:null,height:null,offset:null,sill:null});captureRoom();renderOpenings();calculate()};
+$("addOpening").onclick=()=>{if(!walls.length){$("warnings").className="notice";$("warnings").textContent="Ajoute un mur avant de créer une ouverture.";return}openings.push({wall:1,type:"Porte",width:null,height:null,offset:null,sill:null});captureRoom();renderOpenings();calculate()};
 ["defaultHeight","coverage","coats","price"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="defaultHeight")captureRoom();calculate()}));
 document.querySelectorAll(".tab").forEach(button=>button.onclick=()=>{activeTab=button.dataset.tab;document.querySelectorAll(".tab").forEach(item=>item.classList.toggle("active",item===button));$("wallPanel").classList.toggle("hidden",activeTab!=="walls");$("planPanel").classList.toggle("hidden",activeTab!=="plan");if(activeTab==="plan")renderFloorPlan()});
-function state(){captureRoom();return {rooms:rooms.map(room=>({id:room.id,name:room.name,defaultHeight:room.defaultHeight,walls:room.walls,openings:room.openings})),activeRoom,coverage:$("coverage").value,coats:$("coats").value,price:$("price").value}}
-function applyState(input){let list;if(Array.isArray(input?.rooms)){list=input.rooms.map((room,i)=>{if(!room||typeof room!=="object")throw new Error("Pièce enregistrée invalide.");const clean=safeStoredState(room);return{id:room.id??i+1,name:String(room.name??`Pièce ${i+1}`).slice(0,120),defaultHeight:String(room.defaultHeight??"2.5"),walls:clean.walls,openings:clean.openings}})}else{const clean=safeStoredState(input);list=[{id:1,name:String(clean.roomName??"Pièce 1").slice(0,120)||"Pièce 1",defaultHeight:String(clean.defaultHeight??"2.5"),walls:clean.walls,openings:clean.openings}]};if(!list.length)throw new Error("La sauvegarde ne contient aucune pièce.");rooms=list;activeRoom=Math.max(0,Math.min(rooms.length-1,Number(input.activeRoom)||0));$("coverage").value=input.coverage??"";$("coats").value=input.coats??"";$("price").value=input.price??"";showActiveRoom()}
-$("save").onclick=()=>{try{localStorage.setItem("metria-lab-v04",JSON.stringify(state()));$("saveMsg").textContent="Logement enregistré sur cet appareil."}catch{$("saveMsg").textContent="Enregistrement impossible : espace local indisponible ou saturé."}};
-$("load").onclick=()=>{let saved;try{saved=localStorage.getItem("metria-lab-v04")||localStorage.getItem("metria-lab-v03");if(!saved){$("saveMsg").textContent="Aucune sauvegarde trouvée sur cet appareil.";return}applyState(JSON.parse(saved));$("saveMsg").textContent="Données du logement chargées."}catch(e){$("saveMsg").textContent=e?.message||"Sauvegarde illisible."}};
-$("reset").onclick=()=>{if(!confirm("Réinitialiser le logement et supprimer ses pièces de cet essai ?"))return;rooms=[{id:1,name:"Pièce 1",defaultHeight:"2.5",walls:[],openings:[]}];activeRoom=0;$("coverage").value="";$("coats").value="";$("price").value="";showActiveRoom();$("saveMsg").textContent="Logement réinitialisé."};
-renderRoomSelect();renderWalls();renderOpenings();calculate();
-// V14 — calcul matière par groupe, avec contrôle de source et optimisation des formats.
+function roomState(){captureRoom();return {rooms:rooms.map(room=>({id:room.id,name:room.name,defaultHeight:room.defaultHeight,walls:room.walls,openings:room.openings})),activeRoom,coverage:$("coverage").value,coats:$("coats").value,price:$("price").value}}
+function applyState(input){let list;if(Array.isArray(input?.rooms)){list=input.rooms.slice(0,50).map((room,i)=>{if(!room||typeof room!=="object")throw new Error("Pièce enregistrée invalide.");const clean=safeStoredState(room);return{id:room.id??i+1,name:String(room.name??`Pièce ${i+1}`).slice(0,120),defaultHeight:String(room.defaultHeight??""),walls:clean.walls,openings:clean.openings}})}else{const clean=safeStoredState(input);list=[{id:1,name:String(clean.roomName??"Pièce 1").slice(0,120)||"Pièce 1",defaultHeight:String(clean.defaultHeight??""),walls:clean.walls,openings:clean.openings}]};if(!list.length)throw new Error("La sauvegarde ne contient aucune pièce.");rooms=list;activeRoom=Math.max(0,Math.min(rooms.length-1,Number(input.activeRoom)||0));$("coverage").value=input.coverage??"";$("coats").value=input.coats??"";$("price").value=input.price??"";showActiveRoom()}
+// Stockage local : enregistrement automatique, restauration après actualisation, remise à zéro explicite.
+let persistTimer=null,persistReady=false;
+const storageGet=k=>{try{return localStorage.getItem(k)}catch{return null}};
+function schedulePersist(){if(!persistReady)return;clearTimeout(persistTimer);persistTimer=setTimeout(persist,300)}
+function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({version:18,savedAt:new Date().toISOString(),...roomState(),tc:typeof tcState==="function"?tcState():{}}));$("saveMsg").textContent="Enregistré automatiquement sur cet appareil à "+new Date().toLocaleTimeString("fr-FR")+"."}catch{$("saveMsg").textContent="Enregistrement local impossible (navigation privée ou espace saturé) : les données seront perdues à l’actualisation."}}
 const tcCatalog=[{"id":"METRIA-PR-SIK-ALPHA-CLASSIC-PRIMER","name":"Alpha Classic Primer","manufacturer":"Sikkens / AkzoNobel","category":"Primaire","supports":["Plâtre","plaque de plâtre","enduit intérieur"],"basis":"coverage","application":"coat","yield":8,"unit":"L","coats":1,"packages":["1 L","5 L","15 L"],"source":"https://www.sikkens.fr/fr/produits/alpha-classic-primer","verified":true},{"id":"METRIA-PR-SIK-ALPHA-PRIM-ISOL","name":"Alpha Prim Isol","manufacturer":"Sikkens / AkzoNobel","category":"Primaire","supports":["Ancienne peinture adhérente","bois","plâtre","plaque de plâtre","béton ancien","faïence","métaux non ferreux"],"basis":"coverage","application":"coat","yield":10,"unit":"L","coats":null,"packages":["1 L","2,5 L","10 L"],"source":"https://www.sikkens.fr/fr/produits/alpha-prim-isol","verified":true},{"id":"METRIA-PR-SIK-ROLLIMPRIM","name":"Rollimprim","manufacturer":"Sikkens / AkzoNobel","category":"Primaire","supports":["Plâtre","enduits maigres","enduits à l'eau","bois et dérivés"],"basis":"coverage","application":"coat","yield":13,"unit":"L","coats":null,"packages":["5 L","15 L"],"source":"https://www.sikkens.fr/fr/produits/rollimprim","verified":true},{"id":"METRIA-PR-MAE-NORWAY","name":"Norway","manufacturer":"Maestria","category":"Primaire","supports":["Plaque de plâtre","béton","enduit minéral","ancienne peinture compatible","bois","verre","faïence","métaux non ferreux préparés"],"basis":"coverage","application":"coat","yield":10,"unit":"L","coats":null,"packages":["0,5 L","2,5 L","15 L"],"source":"https://www.pabion.net/ressources/FICH_TECH/NORWAY.pdf","verified":true},{"id":"METRIA-PR-MAE-IKARPRIM","name":"Ikarprim","manufacturer":"Maestria","category":"Primaire","supports":["Bois et dérivés","plâtre","enduits","anciennes peintures compatibles et adhérentes"],"basis":"coverage","application":"coat","yield":10,"unit":"L","coats":1,"packages":["1 L","2,5 L","10 L"],"source":"https://www.couleursdargence.fr/shop/ikarprim-impression-universelle-bois-murs-interieur-exterieur-glycero-193/document/134","verified":true},{"id":"METRIA-PR-BD-MAPEI-PRIMAIRE-ACCROCHAGE-1KG","name":"Primaire d'accrochage prêt à l'emploi – 1 kg","manufacturer":"Mapei","category":"Primaire","supports":["Chape ciment","dalle béton","chape anhydrite","plâtre","carreaux de plâtre","plaque de plâtre cartonnée"],"basis":"rate","application":"coat","yield":0.2,"unit":"kg","coats":1,"packages":["1 kg","5 kg"],"source":"https://www.bricodepot.fr/images/_CustomProductCatalog/m570055_Fiche_441456_441457_Primaire_accro.pdf","verified":true},{"id":"METRIA-EN-ALLTEK-WW203","name":"WW203","manufacturer":"ALLTEK (ICP)","category":"Enduit","supports":["Béton brut","brique","terre cuite","plâtre","carreau de plâtre","plaque de plâtre"],"basis":"thickness","application":"thickness","yield":1,"unit":"L","coats":null,"packages":["15 L","112 L"],"source":"https://wp-icp-alltek-fr.s3.fr-par.scw.cloud/uploads/2024/04/ALLTEK-CATALOGUE-2023-VF_03_2024.pdf","verified":true,"defaultThicknessMM":3,"thicknessNote":"3 mm est l’épaisseur maximale conseillée par passe dans la documentation fabricant (plage 0,3–3 mm), et non une mesure de ton mur. Ajuste-la à l’épaisseur moyenne réelle du chantier."},{"id":"METRIA-EN-ALLTEK-ALPHA-F","name":"Alpha F","manufacturer":"ALLTEK (ICP)","category":"Enduit","supports":["Carreau de plâtre","plaque de plâtre après reprise des joints","plâtre projeté","béton en finition","bois et dérivés","ancienne peinture adhérente"],"basis":"thickness","application":"thickness","yield":1,"unit":"L","coats":null,"packages":["15 L"],"source":"https://icp-alltek.com/fr-fr/boutique/enduits-airless/alltek-alpha-f/","verified":true,"defaultThicknessMM":1,"thicknessNote":"1 mm est la borne haute de l’épaisseur conseillée par passe dans la fiche fabricant (0,2–1 mm). Ajuste-la à l’épaisseur moyenne réelle du chantier."},{"id":"METRIA-EN-ALLTEK-ALPHA-JET","name":"Alpha Jet","manufacturer":"ALLTEK (ICP)","category":"Enduit","supports":["Murs et plafonds intérieurs sur supports courants","béton brut"],"basis":"rate","application":"coat","yield":0.9,"unit":"kg","coats":null,"packages":["25 kg"],"source":"https://icp-alltek.com/fr-fr/boutique/enduits-airless/alltek-alpha-jet/","verified":true,"defaultThicknessMM":3,"thicknessNote":"3 mm est la borne haute de l’épaisseur indiquée par la fiche fabricant (0,3–3 mm). Ajuste-la à l’épaisseur moyenne réelle. Le calcul du produit reste exprimé par couche."},{"id":"METRIA-EN-POLYFILLA-F210","name":"Polyfilla Pro F210","manufacturer":"Sikkens / AkzoNobel","category":"Enduit","supports":["Plâtre","carreau de plâtre","plaque de plâtre","bois","brique","pierre","plupart des supports du bâtiment","ancienne peinture"],"basis":"unknown","application":"system","yield":null,"unit":"kg","coats":null,"packages":["1 kg","5 kg"],"source":"https://www.sikkens.fr/fr/produits/enduit-de-rebouchage-int%C3%A9rieur-en-p%C3%A2te-all%C3%A9g%C3%A9e-f210","verified":true},{"id":"METRIA-EN-BEISSIER-PRESTONETT-R","name":"Prestonett R Pâte","manufacturer":"Beissier","category":"Enduit","supports":["Béton","béton cellulaire","ciment","parpaing","brique","plâtre et dérivés","plaque de plâtre cartonnée","ancienne peinture"],"basis":"rate","application":"system","yield":0.5,"unit":"kg","coats":null,"packages":["0,33 kg","1 kg","4 kg"],"source":"https://beissier.fr/produit/prestonett-r-pate-rebouchage/","verified":true},{"id":"METRIA-EN-BEISSIER-PRESTONETT-L","name":"Prestonett L Pâte","manufacturer":"Beissier","category":"Enduit","supports":["Béton","béton cellulaire","ciment","parpaing","brique","plâtre et dérivés","plaque de plâtre cartonnée","ancienne peinture","ancienne gouttelette","toile de verre"],"basis":"rate","application":"system","yield":1,"unit":"kg","coats":null,"packages":["7 kg","15 kg","25 kg"],"source":"https://beissier.fr/produit/prestonett-l-pate/","verified":true,"defaultThicknessMM":5,"thicknessNote":"5 mm est la limite de rattrapage publiée par Beissier, pas une épaisseur moyenne garantie. Ajuste-la à l’état réel du support. Le rendement de cette référence reste exprimé par système."},{"id":"METRIA-EN-TOUPRET-GF2","name":"GF2","manufacturer":"Toupret","category":"Enduit","supports":["Plâtre","carreau de plâtre","plaque de plâtre","ancien fond peint","enduits","ciment","béton","béton cellulaire","parpaing","brique","pierre","toile de verre","gouttelette","crépi"],"basis":"thickness","application":"thickness","yield":1.7,"unit":"kg","coats":null,"packages":["25 kg"],"source":"https://toupret.com/fr/enduit-professionnels/produit/enduits-degalisage/gf2-enduit-garnissant-lissant","verified":true,"defaultThicknessMM":5,"thicknessNote":"5 mm est l’épaisseur maximale indiquée par Toupret ; la valeur préremplie est un plafond de passe, pas une mesure du chantier. Ajuste-la à l’épaisseur moyenne réelle."},{"id":"METRIA-EN-BAGAR-AIRLISS-G","name":"Airliss G","manufacturer":"BAGAR","category":"Enduit","supports":["Béton","béton cellulaire","ciment","parpaing","brique","plâtre et dérivés","plaque de plâtre cartonnée","ancienne peinture","ancienne gouttelette","toile de verre"],"basis":"rate","application":"system","yield":3,"unit":"kg","coats":null,"packages":["25 kg"],"source":"https://www.beissier.fr/produit/bagar-airliss-g/","verified":true,"defaultThicknessMM":5,"thicknessNote":"5 mm est la limite d’épaisseur publiée par Beissier ; la valeur préremplie est une borne haute. Ajuste-la à l’épaisseur moyenne réelle. La consommation de cette référence reste exprimée par système."},{"id":"METRIA-EN-TOUPRET-CACHET-BLEU","name":"Cachet Bleu","manufacturer":"Toupret","category":"Enduit","supports":["Plâtre","carreau de plâtre","plaque de plâtre","ancien fond peint","enduits","ciment","béton"],"basis":"rate","application":"system","yield":0.25,"unit":"kg","coats":null,"packages":["0,33 kg","1 kg","4 kg","5 kg","15 kg","25 kg"],"source":"https://toupret.com/fr/enduit-professionnels/produit/enduits-de-lissage/cachet-bleu-gain-de-temps","verified":true,"defaultThicknessMM":2,"thicknessNote":"2 mm est l’épaisseur maximale de couche publiée par Toupret ; la valeur préremplie est une borne haute. Ajuste-la à l’épaisseur moyenne réelle. Le calcul de cette référence est exprimé par système."},{"id":"METRIA-PR-MAE-AQUASTRIA-PRIMER","name":"Aquastria Primer","manufacturer":"Maestria","category":"Primaire","supports":["Bois et dérivés","enduits au mortier hydraulique","enduits de dégrossissage ou lissage","plaques de plâtre cartonnées","anciennes peintures compatibles"],"basis":"coverage","application":"coat","yield":8,"unit":"L","coats":null,"packages":["5 L","15 L"],"source":"https://questionsdeco.com/system/Attachment/000/001/375/original/d818f221cbcb7016316f8a918c9a9967eb7d71ec54785211ec1d0a9ba7923dcd.pdf","verified":true},{"id":"METRIA-PR-BD-TOLLENS-PLAQUE-PLATRE-5L","name":"Sous-couche plaque de plâtre","manufacturer":"Tollens / Cromology","category":"Primaire","supports":["Plaques de plâtre cartonnées","carreaux de plâtre","enduits de rebouchage et de lissage"],"basis":"coverage","application":"coat","yield":10,"unit":"L","coats":null,"packages":["5 L"],"source":"https://cromoblobacc.blob.core.windows.net/cromoblobbucket/production/products/files/UOF_KFSCPP/technical_data_sheet_pdf/fr_FR/Fiche_technique_Blanc_KF_sous_couche_platre_2019.pdf","verified":true,"technicalNote":"Rendement 10–11 m²/L sur la fiche technique Tollens ; 10 m²/L est prérempli comme borne prudente."},{"id":"METRIA-PT-SIK-ALPHA-CLASSIC-MAT","name":"Alpha Classic Mat","manufacturer":"Sikkens / AkzoNobel","category":"Peinture","supports":["Murs intérieurs","plafonds intérieurs (compatibilité exacte à confirmer par fiche technique)"],"basis":"coverage","application":"coat","yield":8,"unit":"L","coats":2,"packages":["1 L","5 L","15 L"],"source":"https://www.sikkens.fr/fr/produits/alpha-classic-mat","verified":true},{"id":"METRIA-PT-SIK-ALPHA-UNIVERSAL-MAT","name":"Alpha Universal Mat","manufacturer":"Sikkens / AkzoNobel","category":"Peinture","supports":["Murs","plafonds","boiseries selon prescriptions fabricant à confirmer"],"basis":"coverage","application":"coat","yield":10,"unit":"L","coats":null,"packages":["1 L","5 L","10 L"],"source":"https://www.sikkens.fr/fr/produits/alpha-universal-mat","verified":true},{"id":"METRIA-PT-MAE-AQUASTRIA-MAT","name":"Aquastria Mat","manufacturer":"Maestria","category":"Peinture","supports":["Murs intérieurs en pièces sèches (selon documentation consultée)"],"basis":"coverage","application":"coat","yield":8,"unit":"L","coats":2,"packages":["1 L","2,5 L","5 L","15 L"],"source":"https://www.couleursdargence.fr/shop/aquastria-mat-1l-25l-15l-38/document/8","verified":true},{"id":"METRIA-PT-SIK-ALPHA-REZISTO-ANTI-MARKS-VELOURS","name":"Alpha Rezisto Anti-Marks Velours","manufacturer":"Sikkens / AkzoNobel","category":"Peinture","supports":["Murs intérieurs (selon fiche fabricant)"],"basis":"coverage","application":"coat","yield":10,"unit":"L","coats":null,"packages":["1 L","5 L","10 L"],"source":"https://www.sikkens.fr/fr/produits/alpha-rezisto-anti-marks-velours","verified":true},{"id":"METRIA-PT-BD-EVALUX-MAT-12L","name":"EVALUX Mat — 12 L","manufacturer":"Kingfisher International Products B.V.","category":"Peinture","supports":["Murs et plafonds intérieurs — à confirmer sur fiche technique fabricant"],"basis":"coverage","application":"coat","yield":null,"unit":"L","coats":null,"packages":["12 L"],"source":"https://www.bricodepot.fr/p/5063022839794/peinture-interieure-blanche-mat-murs-12-l","verified":false,"technicalNote":"La fiche produit Brico Dépôt consultée confirme le conditionnement et le prix, mais ne publie ni rendement ni nombre de couches. Valeur technique laissée vide faute de fiche technique attribuable à cette référence."},{"id":"METRIA-PT-BD-EVALUX-VELOURS-12L","name":"EVALUX Velours — 12 L","manufacturer":"Kingfisher International Products B.V.","category":"Peinture","supports":["Murs et plafonds intérieurs — à confirmer sur fiche technique fabricant"],"basis":"coverage","application":"coat","yield":null,"unit":"L","coats":null,"packages":["12 L"],"source":"https://www.bricodepot.fr/p/5063022839787/peinture-interieure-blanche-velours-murs-et-plafonds-12-l","verified":false,"technicalNote":"La fiche produit Brico Dépôt consultée confirme le conditionnement et le prix, mais ne publie ni rendement ni nombre de couches. Valeur technique laissée vide faute de fiche technique attribuable à cette référence."}];
 const tcPriceCatalog={"METRIA-PR-SIK-ALPHA-CLASSIC-PRIMER":{"prices":{"1 L":{"ttc":22.14}},"date":"2026-11-18","sources":[{"label":"Peinture de France","url":"https://www.peinturedefrance.fr/peinture-mur-et-plafond/1926-alpha-classic-primer-sikkens-sous-couche-interieur-professionnel-sechage-rapide-ecolabel.html"}]},"METRIA-PR-BD-MAPEI-PRIMAIRE-ACCROCHAGE-1KG":{"prices":{"1 kg":{"ttc":16.9},"5 kg":{"ttc":48.9}},"date":"2026-11-20","sources":[{"label":"Brico Dépôt — 1 kg","url":"https://www.bricodepot.fr/p/8022452019036/media.bricodepot.fr"},{"label":"Brico Dépôt — 5 kg","url":"https://www.bricodepot.fr/p/8022452019029/primaire-d-accrochage-5-kg"}]},"METRIA-EN-BEISSIER-PRESTONETT-R":{"prices":{"0,33 kg":{"ttc":7.6},"1 kg":{"ttc":10.6},"4 kg":{"ht":22.42,"ttc":26.9}},"date":"2026-11-18","sources":[{"label":"Brico Cash — 330 g et 1 kg","url":"https://www.bricocash.fr/c/peinture-et-droguerie/sous-couche-et-enduit/enduit/enduit-de-rebouchage/131005"},{"label":"Tecnomat — 4 kg","url":"https://www.tecnomat.fr/peinture-et-decoration/preparation-des-supports/enduits/enduit-de-lissage/prestonette-p.html"}]},"METRIA-EN-ALLTEK-WW203":{"prices":{"15 L":{"ht":39.67,"ttc":47.6}},"date":"2026-11-18","sources":[{"label":"Bricozor — 15 L","url":"https://www.bricozor.com/enduit-airless-allege-3-en-1-pret-a-lemploi-alltek-ww203-bricozor.html"},{"label":"Documentation Alltek — conditionnements","url":"https://wp-icp-alltek-fr.s3.fr-par.scw.cloud/uploads/2024/04/ALLTEK-CATALOGUE-2023-VF_03_2024.pdf"}]},"METRIA-EN-BEISSIER-PRESTONETT-L":{"prices":{"7 kg":{"ttc":26.9},"15 kg":{"ttc":34.9},"25 kg":{"ttc":44.9}},"date":"2026-11-18","sources":[{"label":"Bricomarché — 7 kg","url":"https://www.bricomarche.com/p/prestonett-l-pate-7-kg/3132155071530"},{"label":"Brico Dépôt Artigues — 15 kg","url":"https://www.bricodepot.fr/p/3132155071585/enduit-de-lissage-en-pate-prestonett-l-15-kg"},{"label":"Leroy Merlin — 25 kg","url":"https://www.leroymerlin.fr/produits/enduit-de-lissage-pate-l-pate-prestonett-blanc-25-kg-88566930.html"}]},"METRIA-EN-TOUPRET-GF2":{"prices":{"25 kg":{"ht":20.75,"ttc":24.9}},"date":"2026-11-18","sources":[{"label":"Tecnomat","url":"https://www.tecnomat.fr/produits/enduit-garnissant-en-pate-airless-interieur-25-kg-gf2-toupret-1566530.html"}]},"METRIA-EN-BAGAR-AIRLISS-G":{"prices":{"25 kg":{"ht":18.83,"ttc":22.6}},"date":"2026-11-18","sources":[{"label":"Tecnomat","url":"https://www.tecnomat.fr/produits/enduit-garnissant-en-pate-airless-interieur-25-kg-airliss-g-bagar-1315825.html"}]},"METRIA-EN-TOUPRET-CACHET-BLEU":{"prices":{"0,33 kg":{"ht":6.17,"ttc":7.4},"4 kg":{"ht":15.44,"ttc":18.53}},"date":"2026-11-18","sources":[{"label":"Tecnomat","url":"https://www.tecnomat.fr/produits/enduit-de-lissage-en-pate-gain-de-temps-interieur-4-kg-cachet-bleu-toupret-1154566.html"}]},"METRIA-PR-BD-TOLLENS-PLAQUE-PLATRE-5L":{"prices":{"5 L":{"ttc":45.9}},"date":"2026-11-18","sources":[{"label":"Brico Dépôt","url":"https://www.bricodepot.fr/p/3463975195435/sous-couche-plaque-de-platre-blanc-5-l"}]},"METRIA-PT-SIK-ALPHA-CLASSIC-MAT":{"prices":{"15 L":{"ttc":128.5}},"date":"2026-11-18","sources":[{"label":"Leroy Merlin — vendeur Art Color","url":"https://www.leroymerlin.fr/produits/alpha-classic-mat-blanc-15-l-sikkens-79652587.html"}]},"METRIA-PT-BD-EVALUX-MAT-12L":{"prices":{"12 L":{"ttc":27.9}},"date":"2026-11-20","sources":[{"label":"Brico Dépôt — 12 L","url":"https://www.bricodepot.fr/p/5063022839794/peinture-interieure-blanche-mat-murs-12-l"}]},"METRIA-PT-BD-EVALUX-VELOURS-12L":{"prices":{"12 L":{"ttc":29.9}},"date":"2026-11-20","sources":[{"label":"Brico Dépôt — 12 L","url":"https://www.bricodepot.fr/p/5063022839787/peinture-interieure-blanche-velours-murs-et-plafonds-12-l"}]},"METRIA-PT-MAE-AQUASTRIA-MAT":{"prices":{"1 L":{"ttc":16.84}},"date":"2026-11-18","sources":[{"label":"Peinture Tendance — référence H15571-1L","url":"https://www.peinturetendance.fr/peinture-de-decoration-interieur-aquastria-mat-xml-244_301-2177.html"}]},"METRIA-PR-MAE-IKARPRIM":{"prices":{"1 L":{"ttc":28.92}},"date":"2026-11-18","sources":[{"label":"Couleurs d’Argence — 1 L","url":"https://www.couleursdargence.fr/shop/ikarprim-impression-universelle-bois-murs-interieur-exterieur-glycero-193"}]}};
-const tcIds=["tcProduct","tcArea","tcSupport","tcCompatible","tcBasis","tcApplication","tcYield","tcUnit","tcCoats","tcThickness","tcPacks","tcPrices","tcPriceSource","tcPricesVerified","tcSource","tcVerified"];
+const tcIds=["tcProduct","tcArea","tcSupport","tcCompatible","tcBasis","tcApplication","tcYield","tcUnit","tcCoats","tcThickness","tcPacks","tcPrices","tcPriceSource","tcPricesVerified","tcSource","tcSourceDate","tcVerified"];
 const tcGet=id=>document.getElementById(id);
-const tcNumber=id=>{let v=Number(String(tcGet(id).value).replace(",", "."));return Number.isFinite(v)?v:null};
+const tcNumber=id=>readNumber(tcGet(id).value);
+const tcFindProduct=()=>tcCatalog.find(item=>item.id===tcGet("tcProduct").value)||null;
 function tcRenderProductInfo(product){
  const target=tcGet("tcProductInfo");target.replaceChildren();
- if(!product){target.textContent="Sélectionne un produit pour afficher sa fiche et ses données disponibles.";tcGet("tcThicknessHint").textContent="Choisis un enduit pour afficher la valeur de la fiche si elle existe.";return}
+ if(!product){target.textContent="Saisie manuelle : renseigne la valeur technique, sa source et sa date ; sans elles, le résultat reste une donnée de test.";tcGet("tcThicknessHint").textContent="Utilisé seulement pour les produits exprimés par m² et par mm.";return}
  target.append(document.createTextNode(product.name+" · "+product.manufacturer+" · "+product.category+" · "));
- target.append(document.createTextNode(product.verified?"Données techniques vérifiées. ":"Données à confirmer : calcul fiable bloqué. "));
+ target.append(document.createTextNode(product.verified?"Données techniques relevées sur la source. ":"Données à confirmer : résultat non fiable. "));
  const link=document.createElement("a");link.href=product.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ouvrir la source technique";target.append(link);
+ if(!product.checkedAt)target.append(document.createTextNode(" · Date de vérification technique non enregistrée dans la bibliothèque : renseigne-la après contrôle de la fiche."));
  const priceData=tcPriceCatalog[product.id];
  if(priceData){
   target.append(document.createTextNode(" · Tarifs relevés le "+priceData.date+" : "));
@@ -258,9 +326,7 @@ function tcRenderProductInfo(product){
  }else if(product.category==="Enduit"){
   tcGet("tcThicknessHint").textContent="La fiche ne fixe pas d’épaisseur moyenne unique ; saisis la valeur constatée sur le chantier.";
   target.append(document.createTextNode(" · Aucune épaisseur moyenne unique n’est publiée ; renseigne l’épaisseur réelle du chantier."));
- }else{
-  tcGet("tcThicknessHint").textContent=product.basis==="thickness"?"Requis pour calculer ce produit.":"Utilisé seulement pour les produits exprimés par m² et par mm.";
- }
+ }else tcGet("tcThicknessHint").textContent=product.basis==="thickness"?"Requis pour calculer ce produit.":"Utilisé seulement pour les produits exprimés par m² et par mm.";
  if(product.technicalNote)target.append(document.createTextNode(" · "+product.technicalNote));
  if(product.yield===null)target.append(document.createTextNode(" · Rendement absent de la fiche."));
  if(product.coats===null&&product.application==="coat")target.append(document.createTextNode(" · Nombre de couches à saisir."));
@@ -271,96 +337,115 @@ function tcSetSupports(product,selected=""){
  supports.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;control.append(option)});
  control.disabled=!supports.length;control.value=supports.includes(selected)?selected:"";tcGet("tcCompatible").value=supports.join(" ; ");
 }
-function tcSelectProduct(){
- const select=tcGet("tcProduct");
- tcCatalog.forEach(product=>{const option=document.createElement("option");option.value=product.id;option.textContent=product.name+" — "+product.manufacturer+" ("+product.category+")";select.append(option)});
- select.addEventListener("change",()=>{
-  const product=tcCatalog.find(item=>item.id===select.value);
-  if(!product){tcSetSupports(null);tcGet("tcBasis").value="coverage";tcGet("tcApplication").value="coat";tcGet("tcYield").value="";tcGet("tcUnit").value="L";tcGet("tcCoats").value="2";tcGet("tcThickness").value="";tcGet("tcPacks").value="";tcGet("tcPrices").value="";tcGet("tcPriceSource").value="";tcGet("tcPricesVerified").checked=false;tcGet("tcSource").value="";tcGet("tcVerified").checked=false;tcRenderProductInfo(null);tcGet("tcResult").textContent="Aucun produit sélectionné.";return}
-  tcSetSupports(product);
-  tcGet("tcBasis").value=product.basis;
-  tcGet("tcApplication").value=product.application;
-  tcGet("tcYield").value=product.yield===null?"":product.yield;
-  tcGet("tcUnit").value=product.unit;
-  tcGet("tcCoats").value=product.coats===null?"":product.coats;
-  tcGet("tcThickness").value=product.defaultThicknessMM??"";
-  const priceData=tcPriceCatalog[product.id];
-  tcGet("tcPrices").value=product.packages.map(format=>{const price=priceData?.prices?.[format]||{};return `${format} | ${price.ht??""} | ${price.ttc??""}`}).join(" ; ");
-  tcGet("tcPriceSource").value=priceData?priceData.sources.map(source=>source.label+" — "+source.url).join(" ; "):"";
-  tcGet("tcPricesVerified").checked=!!priceData&&product.packages.some(format=>priceData.prices[format]&&(priceData.prices[format].ht!==undefined||priceData.prices[format].ttc!==undefined));
-  tcGet("tcPacks").value=product.packages.join(" ; ");
-  tcGet("tcSource").value=product.source;
-  tcGet("tcVerified").checked=product.verified;
-  tcRenderProductInfo(product);
-  tcGet("tcResult").textContent=product.verified?"Données du produit chargées. Saisis la surface et choisis un support compatible.":"Produit chargé, mais ses données techniques ne sont pas vérifiées : le calcul fiable restera bloqué.";
- });
+function tcClear(){tcSetSupports(null);tcGet("tcProduct").value="";tcGet("tcArea").value="";tcGet("tcBasis").value="coverage";tcGet("tcApplication").value="coat";tcGet("tcYield").value="";tcGet("tcUnit").value="L";tcGet("tcCoats").value="2";tcGet("tcThickness").value="";tcGet("tcPacks").value="";tcGet("tcPrices").value="";tcGet("tcPriceSource").value="";tcGet("tcPricesVerified").checked=false;tcGet("tcSource").value="";tcGet("tcSourceDate").value="";tcGet("tcVerified").checked=false;tcRenderProductInfo(null)}
+function tcApplyProduct(product){
+ tcSetSupports(product);
+ tcGet("tcBasis").value=product.basis;tcGet("tcApplication").value=product.application;
+ tcGet("tcYield").value=product.yield===null?"":shown(product.yield);
+ tcGet("tcUnit").value=product.unit;
+ tcGet("tcCoats").value=product.coats===null?"":product.coats;
+ tcGet("tcThickness").value=shown(product.defaultThicknessMM??null);
+ const priceData=tcPriceCatalog[product.id];
+ tcGet("tcPrices").value=product.packages.map(format=>{const price=priceData?.prices?.[format]||{};return `${format} | ${shown(price.ht??null)} | ${shown(price.ttc??null)}`}).join(" ; ");
+ tcGet("tcPriceSource").value=priceData?priceData.sources.map(source=>source.label+" — "+source.url).join(" ; ")+" (relevé du "+priceData.date+")":"";
+ tcGet("tcPricesVerified").checked=!!priceData&&product.packages.some(format=>priceData.prices[format]&&(priceData.prices[format].ht!==undefined||priceData.prices[format].ttc!==undefined));
+ tcGet("tcPacks").value=product.packages.join(" ; ");
+ tcGet("tcSource").value=product.source;tcGet("tcSourceDate").value=product.checkedAt||"";
+ tcGet("tcVerified").checked=!!product.verified;
+ tcRenderProductInfo(product);
 }
-tcSelectProduct();
+(function tcInitProducts(){const select=tcGet("tcProduct");tcCatalog.forEach(product=>{const option=document.createElement("option");option.value=product.id;option.textContent=product.name+" — "+product.manufacturer+" ("+product.category+")";select.append(option)})})();
+tcGet("tcProduct").addEventListener("change",()=>{const area=tcGet("tcArea").value,product=tcFindProduct();if(product)tcApplyProduct(product);else tcClear();tcGet("tcArea").value=area;tcCalculate();schedulePersist()});
+const tcPriceNumber=x=>{if(!x)return null;const v=readNumber(String(x).replace("€","").replace(/HT|TTC/gi,"").trim());return v!==null&&v>=0?v:null};
 function tcParsePackages(useVerifiedPrices=false){
- const sizes=tcGet("tcPacks").value.split(";").map(x=>x.trim()).filter(Boolean).map(label=>{
-  const m=label.replace(",",".").match(/[0-9]+(?:\.[0-9]+)?/);return m?{label,quantity:Number(m[0])}:null;
- }).filter(x=>x&&x.quantity>0).sort((a,b)=>a.quantity-b.quantity);
+ const sizes=tcGet("tcPacks").value.split(";").map(x=>x.trim()).filter(Boolean).map(label=>{const m=label.replace(",",".").match(/[0-9]+(?:\.[0-9]+)?/);return m?{label,quantity:Number(m[0])}:null}).filter(x=>x&&x.quantity>0).sort((a,b)=>a.quantity-b.quantity);
  const prices={};
- if(useVerifiedPrices)tcGet("tcPrices").value.split(";").map(x=>x.trim()).filter(Boolean).forEach(line=>{
-  const a=line.split("|").map(x=>x.trim());if(a.length<2)return;
-  const key=a[0].toLowerCase().replace(/\s/g,"");
-  const n=x=>{if(!x)return null;let v=Number(x.replace(",",".").replace("€","").replace("HT","").replace("TTC","").trim());return Number.isFinite(v)&&v>=0?v:null};
-  prices[key]={ht:n(a[1]),ttc:n(a[2])};
- });
+ if(useVerifiedPrices)tcGet("tcPrices").value.split(";").map(x=>x.trim()).filter(Boolean).forEach(line=>{const a=line.split("|").map(x=>x.trim());if(a.length<2)return;prices[a[0].toLowerCase().replace(/\s/g,"")]={ht:tcPriceNumber(a[1]),ttc:tcPriceNumber(a[2])}});
  return sizes.map(p=>{const price=prices[p.label.toLowerCase().replace(/\s/g,"")]||{};return {...p,ht:price.ht??null,ttc:price.ttc??null}});
 }
+// Combinaison de formats : reliquat minimal d'abord ; à reliquat égal, coût minimal si tous les formats ont un prix sur la même base, sinon moins d'emballages.
 function tcOptimize(required,packages){
  if(!packages.length)return null;
- const scale=1000,need=Math.ceil(required*scale-1e-9),sizes=packages.map(p=>Math.max(1,Math.round(p.quantity*scale)));
- const max=Math.max(...sizes),limit=need+max;if(!Number.isSafeInteger(limit)||limit>250000)return null;
- const ht=packages.every(p=>p.ht!==null&&p.ht!==undefined),ttc=packages.every(p=>p.ttc!==null&&p.ttc!==undefined),compare=ht||ttc;
- const price=p=>ht?p.ht:p.ttc;
- const dp=Array(limit+1).fill(null);dp[0]={cost:0,count:0,counts:Array(packages.length).fill(0)};
- for(let amount=0;amount<=limit;amount++){if(!dp[amount])continue;packages.forEach((p,i)=>{let next=amount+sizes[i];if(next>limit)return;let c={cost:dp[amount].cost+(compare?price(p):0),count:dp[amount].count+1,counts:[...dp[amount].counts]};c.counts[i]++;let old=dp[next];if(!old||(compare?(c.cost<old.cost-1e-9||(Math.abs(c.cost-old.cost)<=1e-9&&c.count<old.count)):c.count<old.count))dp[next]=c})}
- const amount=dp.findIndex((v,i)=>i>=need&&!!v);if(amount<0)return null;
- const chosen=dp[amount],lines=packages.map((p,i)=>({p,count:chosen.counts[i]})).filter(x=>x.count);
- return {lines,purchased:amount/scale,surplus:Math.max(0,amount/scale-required),ht:ht?lines.reduce((s,x)=>s+(x.p.ht||0)*x.count,0):null,ttc:ttc?lines.reduce((s,x)=>s+(x.p.ttc||0)*x.count,0):null};
+ const scale=[1,10,100,1000].find(s=>packages.every(p=>Math.abs(p.quantity*s-Math.round(p.quantity*s))<1e-9))||1000;
+ const need=Math.ceil(required*scale-1e-9),sizes=packages.map(p=>Math.max(1,Math.round(p.quantity*scale)));
+ const limit=need+Math.max(...sizes);if(!Number.isSafeInteger(limit)||limit>400000)return {tooLarge:true};
+ const ht=packages.every(p=>p.ht!==null),ttc=packages.every(p=>p.ttc!==null),compare=ht||ttc,price=p=>ht?p.ht:p.ttc;
+ const cost=new Float64Array(limit+1).fill(Infinity),count=new Int32Array(limit+1).fill(-1),from=new Int32Array(limit+1).fill(-1);cost[0]=0;count[0]=0;
+ for(let amount=0;amount<=limit;amount++){if(count[amount]<0)continue;packages.forEach((p,i)=>{const next=amount+sizes[i];if(next>limit)return;const c=cost[amount]+(compare?price(p):0),k=count[amount]+1;if(count[next]<0||(compare?(c<cost[next]-1e-9||(Math.abs(c-cost[next])<=1e-9&&k<count[next])):k<count[next])){cost[next]=c;count[next]=k;from[next]=i}})}
+ let amount=need;while(amount<=limit&&count[amount]<0)amount++;if(amount>limit)return null;
+ const counts=Array(packages.length).fill(0);for(let a=amount;a>0;a-=sizes[from[a]])counts[from[a]]++;
+ const lines=packages.map((p,i)=>({p,count:counts[i]})).filter(x=>x.count);
+ return {lines,purchased:amount/scale,surplus:Math.max(0,amount/scale-required),ht:ht?lines.reduce((s,x)=>s+x.p.ht*x.count,0):null,ttc:ttc?lines.reduce((s,x)=>s+x.p.ttc*x.count,0):null};
 }
+function tcShow(kind,lines){const r=tcGet("tcResult");r.className="notice "+kind;r.replaceChildren(...lines.map(t=>{const d=document.createElement("div");d.textContent=t;return d}))}
 function tcCalculate(){
- const area=tcNumber("tcArea"),yieldValue=tcNumber("tcYield"),basis=tcGet("tcBasis").value,application=tcGet("tcApplication").value;
+ const incomplete=msg=>tcShow("",["Calcul incomplet : "+msg]),invalid=msg=>tcShow("error",["Non calculable : "+msg]);
+ const product=tcFindProduct(),area=tcNumber("tcArea"),yieldValue=tcNumber("tcYield"),basis=tcGet("tcBasis").value,application=tcGet("tcApplication").value;
  const support=tcGet("tcSupport").value.trim(),compatible=tcGet("tcCompatible").value.split(";").map(x=>x.trim()).filter(Boolean);
- const result=tcGet("tcResult"),fail=msg=>{result.textContent=msg;return};
- if(!tcGet("tcVerified").checked||!tcGet("tcSource").value.trim())return fail("Calcul non fiable : coche la vérification et indique la source technique.");
- if(area===null||area<=0)return fail("Surface absente ou invalide.");
- if(!support||!compatible.some(item=>item.toLocaleLowerCase("fr-FR")===support.toLocaleLowerCase("fr-FR")))return fail("Support non renseigné ou non déclaré compatible.");
- if(!["coverage","rate","thickness","unknown"].includes(basis))return fail("Base de rendement invalide.");
- if(!["coat","system","thickness"].includes(application))return fail("Type d’application invalide.");
- if(basis==="unknown")return fail("Rendement / consommation non renseigné dans la fiche technique.");
- if(yieldValue===null||yieldValue<=0)return fail("Rendement / consommation technique absent ou invalide.");
- if((basis==="thickness")!==(application==="thickness"))return fail("La base et le type d’application ne correspondent pas.");
- const unit=tcGet("tcUnit").value.trim()||"unité";
- let required=null;
+ if(tcGet("tcArea").value.trim()===""&&!product&&tcGet("tcYield").value.trim()==="")return tcShow("",["En attente des données."]);
+ if(area===null)return incomplete("surface du groupe manquante.");
+ if(area<=0)return invalid("la surface doit être positive.");
+ if(product&&!support)return incomplete("choisis le support du groupe parmi les supports compatibles.");
+ if(support&&compatible.length&&!compatible.some(item=>item.toLocaleLowerCase("fr-FR")===support.toLocaleLowerCase("fr-FR")))return invalid("support non déclaré compatible avec ce produit.");
+ if(basis==="unknown")return incomplete("rendement / consommation non renseigné dans la fiche technique.");
+ if(yieldValue===null)return incomplete("valeur technique (rendement ou consommation) manquante.");
+ if(yieldValue<=0)return invalid("la valeur technique doit être positive.");
+ if((basis==="thickness")!==(application==="thickness"))return invalid("la base de rendement et le type d’application ne correspondent pas.");
+ const unit=tcGet("tcUnit").value;let required=null,formula="";
  if(basis==="coverage"||basis==="rate"){
   const coats=application==="coat"?tcNumber("tcCoats"):1;
-  if(coats===null||coats<=0||!Number.isInteger(coats))return fail("Le nombre de couches doit être un entier positif.");
-  required=basis==="coverage"?area*(application==="coat"?coats:1)/yieldValue:area*yieldValue*(application==="coat"?coats:1);
+  if(coats===null)return incomplete("nombre de couches manquant.");
+  if(coats<=0||!Number.isInteger(coats))return invalid("le nombre de couches doit être un entier positif.");
+  const k=application==="coat"?coats:1;
+  required=basis==="coverage"?area*k/yieldValue:area*yieldValue*k;
+  formula=basis==="coverage"?`${fmt(area)} m² × ${k} ${application==="coat"?"couche(s)":"système"} ÷ ${shown(yieldValue)} m²/${unit}`:`${fmt(area)} m² × ${shown(yieldValue)} ${unit}/m² × ${k} ${application==="coat"?"couche(s)":"système"}`;
  }else{
   const thickness=tcNumber("tcThickness");
-  if(thickness===null||thickness<=0)return fail("Pour ce produit, renseigne une épaisseur positive.");
-  required=area*yieldValue*thickness;
+  if(thickness===null)return incomplete("épaisseur moyenne manquante.");
+  if(thickness<=0)return invalid("l’épaisseur doit être positive.");
+  required=area*yieldValue*thickness;formula=`${fmt(area)} m² × ${shown(yieldValue)} ${unit}/m²/mm × ${shown(thickness)} mm`;
  }
- if(!Number.isFinite(required)||required<=0)return fail("Résultat de consommation invalide.");
- const hasPriceEntries=tcGet("tcPrices").value.split(";").some(line=>line.split("|").slice(1,3).some(value=>value.trim()!==""&&Number.isFinite(Number(value.replace(",",".").replace("€","").replace("HT","").replace("TTC","").trim())))),pricesVerified=tcGet("tcPricesVerified").checked&&!!tcGet("tcPriceSource").value.trim();
- const packages=tcParsePackages(pricesVerified),expected=unit.toLowerCase()==="l"?"l":unit.toLowerCase()==="kg"?"kg":null;
- if(packages.length&&packages.some(p=>{const m=p.label.match(/(kg|l)\s*$/i);return !expected||!m||m[1].toLowerCase()!==expected}))return fail("L’unité des conditionnements ne correspond pas à l’unité technique.");
+ if(!Number.isFinite(required)||required<=0)return invalid("résultat de consommation invalide.");
+ const packages=tcParsePackages(tcGet("tcPricesVerified").checked&&!!tcGet("tcPriceSource").value.trim());
+ if(packages.some(p=>{const m=p.label.match(/(kg|l)\s*$/i);return !m||m[1].toLowerCase()!==unit.toLowerCase()}))return invalid("l’unité des conditionnements ne correspond pas à l’unité technique ("+unit+").");
+ const reasons=[];
+ if(!tcGet("tcVerified").checked)reasons.push("données techniques non confirmées");
+ if(!tcGet("tcSource").value.trim())reasons.push("source technique absente");
+ if(!tcGet("tcSourceDate").value)reasons.push("date de vérification absente");
+ const lines=[reasons.length?"DONNÉE DE TEST — résultat non fiable ("+reasons.join(", ")+").":"Données techniques confirmées, sourcées et datées (vérifié le "+tcGet("tcSourceDate").value+")."];
+ lines.push(`Consommation théorique : ${fmt(required)} ${unit} (${formula}). Aucun coefficient de perte ajouté.`);
  const plan=tcOptimize(required,packages);
- let out=`Besoin théorique : ${required.toFixed(2)} ${unit}.`;
- if(plan){out+=` À acheter : ${plan.purchased.toFixed(2)} ${unit} · surplus : ${plan.surplus.toFixed(2)} ${unit}. `;out+=plan.lines.map(x=>`${x.p.label} × ${x.count}`).join(" + ");if(plan.ht!==null)out+=` · Total HT : ${plan.ht.toFixed(2)} €`;else if(plan.ttc!==null)out+=` · Total TTC : ${plan.ttc.toFixed(2)} €`;else if(!hasPriceEntries)out+=" · Aucun tarif vérifié pour ces formats.";else if(!pricesVerified)out+=" · Tarifs ignorés : ajoute leur source et confirme leur vérification.";else out+=" · Prix par format incomplets : comparaison indisponible."}
- else out+=" Ajoute des conditionnements pour calculer les quantités à acheter.";
- result.textContent=out;
+ if(!packages.length)lines.push("Quantités achetées : ajoute des conditionnements pour les calculer.");
+ else if(plan?.tooLarge)lines.push("Quantités achetées : besoin trop important pour l’optimisation automatique des formats.");
+ else if(!plan)lines.push("Quantités achetées : aucune combinaison de formats trouvée.");
+ else{
+  lines.push(`Quantités achetées : ${fmt(plan.purchased)} ${unit} — ${plan.lines.map(x=>`${x.count} × ${x.p.label}`).join(" + ")}.`);
+  lines.push(`Reliquat : ${fmt(plan.surplus)} ${unit}.`);
+  const hasPriceEntries=tcGet("tcPrices").value.split(";").some(line=>line.split("|").slice(1,3).some(v=>tcPriceNumber(v.trim())!==null));
+  const pricesOk=tcGet("tcPricesVerified").checked&&!!tcGet("tcPriceSource").value.trim();
+  if(plan.ht!==null||plan.ttc!==null)lines.push("Coût matière indicatif (non ferme, hors main-d’œuvre) : "+[plan.ht!==null?fmt(plan.ht)+" € HT":"",plan.ttc!==null?fmt(plan.ttc)+" € TTC":""].filter(Boolean).join(" · ")+".");
+  else if(!hasPriceEntries)lines.push("Coût : aucun tarif renseigné pour ces formats.");
+  else if(!pricesOk)lines.push("Coût : tarifs ignorés tant que leur source n’est pas indiquée et confirmée.");
+  else lines.push("Coût : prix incomplets pour au moins un format, comparaison et total indisponibles.");
+ }
+ tcShow(reasons.length?"":"success",lines);
 }
-function tcMarkTechnicalEdited(){if(!tcGet("tcProduct").value)return;tcGet("tcVerified").checked=false;const product=tcCatalog.find(item=>item.id===tcGet("tcProduct").value);tcRenderProductInfo(product||null);tcGet("tcProductInfo").append(document.createTextNode(" · Valeurs modifiées : vérifie-les avant de recocher la confirmation."));tcCalculate()}
-["tcCompatible","tcBasis","tcApplication","tcYield","tcUnit","tcCoats","tcPacks","tcSource"].forEach(id=>tcGet(id).addEventListener("input",tcMarkTechnicalEdited));
-["tcPrices","tcPriceSource"].forEach(id=>tcGet(id).addEventListener("input",()=>{tcGet("tcPricesVerified").checked=false;tcCalculate()}));
+function tcState(){const data={};tcIds.forEach(id=>data[id]=tcGet(id).type==="checkbox"?tcGet(id).checked:tcGet(id).value);return data}
+function tcApplyState(obj){if(!obj||typeof obj!=="object")return;tcIds.forEach(id=>{if(obj[id]===undefined)return;if(tcGet(id).type==="checkbox")tcGet(id).checked=!!obj[id];else if(id!=="tcSupport")tcGet(id).value=String(obj[id]).slice(0,2000)});if(!tcFindProduct())tcGet("tcProduct").value="";if(!["L","kg"].includes(tcGet("tcUnit").value))tcGet("tcUnit").value=String(obj.tcUnit).toLowerCase()==="kg"?"kg":"L";const product=tcFindProduct();tcSetSupports(product,obj.tcSupport||"");tcRenderProductInfo(product)}
+function tcMarkTechnicalEdited(){if(!tcGet("tcProduct").value||!tcGet("tcVerified").checked)return;tcGet("tcVerified").checked=false;tcRenderProductInfo(tcFindProduct());tcGet("tcProductInfo").append(document.createTextNode(" · Valeurs techniques modifiées : vérifie-les avant de recocher la confirmation."))}
+tcIds.filter(id=>id!=="tcProduct").forEach(id=>{const el=tcGet(id);const handler=e=>{if(e.isTrusted&&["tcBasis","tcApplication","tcYield","tcUnit","tcPacks","tcSource"].includes(id))tcMarkTechnicalEdited();if(e.isTrusted&&["tcPrices","tcPriceSource"].includes(id))tcGet("tcPricesVerified").checked=false;tcCalculate();schedulePersist()};el.addEventListener("input",handler);el.addEventListener("change",handler)});
 tcGet("tcCalculate").onclick=tcCalculate;
-tcGet("tcSave").onclick=()=>{try{let data={};tcIds.forEach(id=>data[id]=tcGet(id).type==="checkbox"?tcGet(id).checked:tcGet(id).value);localStorage.setItem("metria-v14-treatment",JSON.stringify(data));tcGet("tcResult").textContent="Essai enregistré sur cet appareil."}catch{tcGet("tcResult").textContent="Enregistrement impossible : espace local indisponible ou saturé."}};
-tcGet("tcLoad").onclick=()=>{let data=localStorage.getItem("metria-v14-treatment");if(!data){tcGet("tcResult").textContent="Aucun essai enregistré.";return}try{let obj=JSON.parse(data);tcIds.forEach(id=>{if(obj[id]!==undefined){if(tcGet(id).type==="checkbox")tcGet(id).checked=!!obj[id];else tcGet(id).value=obj[id]}});const product=tcCatalog.find(item=>item.id===tcGet("tcProduct").value);tcSetSupports(product||null,obj.tcSupport||"");tcRenderProductInfo(product||null);tcGet("tcResult").textContent="Essai chargé."; }catch{tcGet("tcResult").textContent="Données enregistrées illisibles."}};
-
+tcGet("tcUseRoom").onclick=()=>{const a=lastAnalysis;if(!a||a.status!=="complete"){tcShow("error",["Surface nette de la pièce indisponible : complète ou corrige d’abord ses mesures."]);return}tcGet("tcArea").value=shown(Math.round(a.net*100)/100);tcCalculate();tcGet("tcResult").prepend(Object.assign(document.createElement("div"),{textContent:`Surface reprise : murs de « ${rooms[activeRoom].name} ». Vérifie qu’ils ont tous le même support et la même finition.`}));schedulePersist()};
+$("reset").onclick=()=>{if(!confirm("Effacer définitivement toutes les données de test de cet appareil (pièces, ouvertures, essais de consommation) ?"))return;try{[STORAGE_KEY,...LEGACY_ROOM_KEYS,LEGACY_TC_KEY].forEach(k=>localStorage.removeItem(k))}catch{}persistReady=false;rooms=[{id:1,name:"Pièce 1",defaultHeight:"2.5",walls:rectWalls(null,null,2.5),openings:[]}];activeRoom=0;$("coverage").value="";$("coats").value="";$("price").value="";tcClear();showActiveRoom();tcCalculate();persistReady=true;persist();$("saveMsg").textContent="Toutes les données de test ont été effacées de cet appareil. Les prochaines saisies seront de nouveau enregistrées automatiquement."};
+(function restore(){
+ let msg="Aucune sauvegarde sur cet appareil : exemple de pièce chargé.";
+ try{
+  const raw=storageGet(STORAGE_KEY);
+  if(raw){const data=JSON.parse(raw);applyState(data);tcApplyState(data.tc);msg="Données restaurées depuis cet appareil"+(data.savedAt?" (enregistrées le "+new Date(data.savedAt).toLocaleString("fr-FR")+")":"")+"."}
+  else{const legacy=LEGACY_ROOM_KEYS.map(storageGet).find(Boolean),legacyTc=storageGet(LEGACY_TC_KEY);if(legacy)applyState(JSON.parse(legacy));if(legacyTc)tcApplyState(JSON.parse(legacyTc));if(legacy||legacyTc)msg="Données d’une version précédente du laboratoire reprises."}
+ }catch(e){rooms=exampleRooms();activeRoom=0;msg="Sauvegarde locale illisible ("+(e?.message||"format inconnu")+") : exemple chargé. Elle sera remplacée à la prochaine saisie."}
+ showActiveRoom();tcCalculate();persistReady=true;$("saveMsg").textContent=msg;
+ try{localStorage.setItem("metria-lab-probe","1");localStorage.removeItem("metria-lab-probe")}catch{$("saveMsg").textContent=msg+" Attention : le stockage local est indisponible dans ce navigateur (navigation privée ?) ; rien ne sera conservé."}
+})();
 </script>
 </body></html>
-
