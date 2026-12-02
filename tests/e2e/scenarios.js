@@ -151,7 +151,7 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  const pdfPath=DIR+'export.pdf';await dl27.saveAs(pdfPath);const pdf=fs.readFileSync(pdfPath);
  const pages=(pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g)||[]).length;
  const msg27=await t('pdfMsg'),reportCleared=await p.$eval('#report',r=>r.childElementCount===0);
- check(27,'Export PDF',pdf.slice(0,5).toString()==='%PDF-'&&pages>=1&&pdf.length>30000&&/^METRIA - Essai automatique - \d{4}-\d{2}-\d{2}\.pdf$/.test(dl27.suggestedFilename().replace(/_/g,' '))&&msg27.startsWith('PDF téléchargé')&&reportCleared,`fichier « ${dl27.suggestedFilename()} », ${pages} page(s), ${Math.round(pdf.length/1024)} Ko ; message « ${msg27.slice(0,40)} »`);
+ check(27,'Export PDF',pdf.slice(0,5).toString()==='%PDF-'&&pages>=1&&pdf.length>3000&&/^METRIA - Essai automatique - \d{4}-\d{2}-\d{2}\.pdf$/.test(dl27.suggestedFilename().replace(/_/g,' '))&&msg27.startsWith('PDF téléchargé')&&reportCleared,`fichier « ${dl27.suggestedFilename()} », ${pages} page(s), ${Math.round(pdf.length/1024)} Ko ; message « ${msg27.slice(0,40)} »`);
  // 23
  step=23;
  await p.waitForTimeout(400);const ref23=await t('shoppingList');

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#30204f">
-<title>MÉTRIA — Métrage V23</title>
+<title>MÉTRIA — Métrage V24</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MÉTRIA">
 <link rel="manifest" href="manifest.webmanifest">
@@ -64,7 +64,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </style>
 </head>
 <body>
-<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V23</div></div><span class="status">Outil Web</span></header>
+<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V24</div></div><span class="status">Outil Web</span></header>
 <main>
 <section class="intro"><h1>Mesurer un logement</h1><p>Ajoute les pièces, saisis les murs et les ouvertures : surfaces, quantités et liste d’achat se calculent automatiquement.</p></section>
 <section class="panel projectbar">
@@ -184,7 +184,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </section>
 </aside>
 </div>
-<div class="footer">MÉTRIA Web V23 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
+<div class="footer">MÉTRIA Web V24 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
 </main>
 <section id="report" class="report" aria-hidden="true"></section>
 <script src="metria-core.js"></script>
@@ -489,87 +489,138 @@ tcGet("tcAddGroup").onclick=()=>{tcCapture();tcGroups.push(tcNewGroup());tcActiv
 tcGet("tcDeleteGroup").onclick=()=>{if(tcGroups.length<=1)return;if(!confirm(`Supprimer le calcul « ${tcGroupLabel(tcState(),tcActive)} » ?`))return;tcGroups.splice(tcActive,1);tcActive=Math.max(0,tcActive-1);tcApplyState(tcGroups[tcActive]);tcGet("tcTech").open=!tcFindProduct();tcCalculate();schedulePersist()};
 // ---- Sauvegarde : export / import d'un fichier ----
 // ---- Export PDF : document imprimable (relevé, plans, calculs, liste d'achat) ----
-function buildReport(){
+// ---- Rapport : modèle unique, rendu HTML (impression) et PDF vectoriel (jsPDF) ----
+function reportModel(){
  captureRoom();tcCapture();
  const title=$("reportTitle").value.trim()||"Relevé MÉTRIA",now=new Date();
  const date=now.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
- const m2=v=>v===null||v===undefined?"—":fmt(v)+" m²",h=v=>v===null||v===undefined?"—":fmt(v)+" m";
+ const m2=v=>v===null||v===undefined?"—":fmt(v)+" m²",h=v=>v===null||v===undefined?"—":fmt(v)+" m",ml=v=>v===null||v===undefined?"—":fmt(v)+" m";
  const statusLabel={complete:"Complet",partial:"Provisoire (données manquantes)",invalid:"Invalide (données incohérentes)"};
- let html=`<div class="r-head"><div class="r-brand">MÉTRIA</div><div><h1>${esc(title)}</h1><p>Relevé et liste d’achat — ${esc(date)}</p></div></div>
-<p class="r-warn">Surfaces et quantités indicatives, calculées à partir des mesures saisies, sans coefficient de perte. À vérifier sur place avant tout achat ou devis.</p>`;
- // Synthèse du logement
+ const blocks=[];const B=b=>blocks.push(b);
+ B({type:"warn",text:"Surfaces et quantités indicatives, calculées à partir des mesures saisies, sans coefficient de perte. À vérifier sur place avant tout achat ou devis."});
  const per=rooms.map(r=>({r,s:MetriaCore.roomSurfaces(r)}));
- const sum=(k)=>{const vals=per.map(x=>k==="walls"?(x.s.walls.status==="complete"?x.s.walls.net:null):x.s[k]);return {v:vals.reduce((a,b)=>a+(b??0),0),partial:vals.some(v=>v===null)}};
- const tw=sum("walls"),tf=sum("floor"),tc=sum("ceiling"),tot=x=>x.partial?(x.v?fmt(x.v)+" m² (partiel)":"—"):fmt(x.v)+" m²";
- html+=`<h2>Synthèse du logement</h2><table><thead><tr><th>Pièce</th><th class="n">Murs (nets)</th><th class="n">Sol</th><th class="n">Plafond</th><th class="n">Plinthes</th><th>Statut</th></tr></thead><tbody>${per.map(({r,s})=>`<tr><td>${esc(r.name)}</td><td class="n">${s.walls.status==="complete"?m2(s.walls.net):"—"}</td><td class="n">${m2(s.floor)}</td><td class="n">${m2(s.ceiling)}</td><td class="n">${s.annexes.skirting===null?"—":fmt(s.annexes.skirting)+" m"}</td><td>${statusLabel[s.walls.status]}</td></tr>`).join("")}<tr class="r-total"><td>Total</td><td class="n">${tot(tw)}</td><td class="n">${tot(tf)}</td><td class="n">${tot(tc)}</td><td class="n">${per.every(x=>x.s.annexes.skirting!==null)?fmt(per.reduce((a,x)=>a+x.s.annexes.skirting,0))+" m":"—"}</td><td></td></tr></tbody></table>`;
- // Détail par pièce
+ const sumOf=get=>{const vals=per.map(get);return {v:vals.reduce((a,b)=>a+(b??0),0),partial:vals.some(v=>v===null)}};
+ const tot=(x,u)=>x.partial?(x.v?fmt(x.v)+" "+u+" (partiel)":"—"):fmt(x.v)+" "+u;
+ B({type:"h2",text:"Synthèse du logement"});
+ B({type:"table",head:["Pièce","Murs (nets)","Sol","Plafond","Plinthes","Statut"],align:["l","r","r","r","r","l"],widths:[3,2,1.6,1.6,1.6,2.6],
+  rows:per.map(({r,s})=>[r.name,s.walls.status==="complete"?m2(s.walls.net):"—",m2(s.floor),m2(s.ceiling),ml(s.annexes.skirting),statusLabel[s.walls.status]]),
+  total:["Total",tot(sumOf(x=>x.s.walls.status==="complete"?x.s.walls.net:null),"m²"),tot(sumOf(x=>x.s.floor),"m²"),tot(sumOf(x=>x.s.ceiling),"m²"),tot(sumOf(x=>x.s.annexes.skirting),"m"),""]});
  per.forEach(({r,s})=>{
   const roomH=readNumber(r.defaultHeight),plan=buildPlan(r.walls,r.openings);
-  html+=`<section class="r-room"><h2>${esc(r.name)}</h2><p class="r-sub">Hauteur sous plafond : ${h(roomH)} · ${r.walls.length} mur(s) · ${r.openings.length} ouverture(s)</p>`;
-  if(!plan.empty)html+=`<div class="r-plan"><svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg">${plan.markup}</svg><p class="r-small">${esc(plan.info)}</p></div>`;
-  html+=`<table><thead><tr><th>Mur</th><th class="n">Longueur</th><th class="n">Hauteur</th><th>Forme</th><th class="n">Brute</th><th class="n">Ouvertures</th><th class="n">Nette</th></tr></thead><tbody>${s.walls.walls.map(w=>`<tr><td>${w.n}</td><td class="n">${h(w.L)}</td><td class="n">${w.h0===null?"—":Math.abs((w.h1??w.h0)-w.h0)<1e-9?h(w.h0):fmt(w.h0)+" → "+h(w.h1)}</td><td>${w.shape}</td><td class="n">${m2(w.gross)}</td><td class="n">${w.count?"− "+m2(w.deduct):"—"}</td><td class="n">${m2(w.net)}</td></tr>`).join("")}<tr class="r-total"><td colspan="4">Total murs</td><td class="n">${m2(s.walls.gross)}</td><td class="n">− ${m2(s.walls.deduct)}</td><td class="n">${s.walls.status==="complete"?m2(s.walls.net):"Incomplet"}</td></tr></tbody></table>`;
-  if(r.openings.length)html+=`<table><thead><tr><th>Ouverture</th><th>Type</th><th>Mur</th><th class="n">L × H</th><th class="n">Position / appui</th><th>Remarque</th></tr></thead><tbody>${r.openings.map((o,i)=>{const issue=s.walls.issues.find(t=>t.startsWith(`Ouverture ${i+1} :`));return `<tr><td>${i+1}</td><td>${esc(o.type)}</td><td>${esc(o.wall)}</td><td class="n">${o.width===null||o.height===null?"—":fmt(o.width)+" × "+fmt(o.height)+" m"}</td><td class="n">${o.offset===null||o.offset===undefined?"—":h(o.offset)} / ${o.sill===null||o.sill===undefined?"—":h(o.sill)}</td><td>${issue?esc(issue.replace(/^Ouverture \d+ : /,"")):o.preset?"Dimensions types, à vérifier":""}</td></tr>`}).join("")}</tbody></table>`;
-  html+=`<p class="r-sub">Sol : ${s.floor!==null?m2(s.floor):"non calculable"} · Plafond : ${s.ceiling!==null?m2(s.ceiling):"non calculable"}${s.ceilingReason||s.floorReason?" — "+esc(s.ceilingReason||s.floorReason):""}</p>`;
-  const ax=s.annexes;html+=`<p class="r-sub">Périmètre : ${ax.perimeter===null?"incomplet":fmt(ax.perimeter)+" m"} · Plinthes : ${ax.skirting===null?"—":fmt(ax.skirting)+" m"}${ax.revealCount?" · Embrasures : "+fmt(ax.reveals)+" m²":""}${ax.doorCount?" · Portes à peindre : "+fmt(ax.doorLeaves)+" m² · Huisseries : "+fmt(ax.doorFrames)+" m":""}${ax.partial?" (provisoire)":""}</p>`;
+  B({type:"h2",text:r.name,newRoom:true});
+  B({type:"sub",text:`Hauteur sous plafond : ${h(roomH)} · ${r.walls.length} mur(s) · ${r.openings.length} ouverture(s)`});
+  if(!plan.empty)B({type:"plan",markup:plan.markup,info:plan.info});
+  B({type:"table",head:["Mur","Longueur","Hauteur","Forme","Brute","Ouvertures","Nette"],align:["l","r","r","l","r","r","r"],widths:[1,1.6,1.9,2.2,1.6,1.7,1.6],
+   rows:s.walls.walls.map(w=>[String(w.n),h(w.L),w.h0===null?"—":Math.abs((w.h1??w.h0)-w.h0)<1e-9?h(w.h0):fmt(w.h0)+" → "+h(w.h1),w.shape,m2(w.gross),w.count?"− "+m2(w.deduct):"—",m2(w.net)]),
+   total:["Total murs","","","",m2(s.walls.gross),"− "+m2(s.walls.deduct),s.walls.status==="complete"?m2(s.walls.net):"Incomplet"]});
+  if(r.openings.length)B({type:"table",head:["N°","Type","Mur","L × H","Position / appui","Remarque"],align:["l","l","l","r","r","l"],widths:[0.8,1.6,0.9,2.2,2.2,4],
+   rows:r.openings.map((o,i)=>{const issue=s.walls.issues.find(t=>t.startsWith(`Ouverture ${i+1} :`));const extra=[readNumber(o.reveal)!==null?"embrasure "+fmt(readNumber(o.reveal))+" m":"",o.type==="Porte"&&Number(o.paintFaces)>0?`à peindre (${o.paintFaces} face${Number(o.paintFaces)>1?"s":""})`:""].filter(Boolean).join(", ");return [String(i+1),o.type,String(o.wall),o.width===null||o.height===null?"—":fmt(o.width)+" × "+fmt(o.height)+" m",`${o.offset===null||o.offset===undefined?"—":h(o.offset)} / ${o.sill===null||o.sill===undefined?"—":h(o.sill)}`,[issue?issue.replace(/^Ouverture \d+ : /,""):o.preset?"Dimensions types, à vérifier":"",extra].filter(Boolean).join(" ; ")]})});
+  const ax=s.annexes;
+  B({type:"sub",text:`Sol : ${s.floor!==null?m2(s.floor):"non calculable"} · Plafond : ${s.ceiling!==null?m2(s.ceiling):"non calculable"}${s.ceilingReason||s.floorReason?" — "+(s.ceilingReason||s.floorReason):""}`});
+  B({type:"sub",text:`Périmètre : ${ax.perimeter===null?"incomplet":ml(ax.perimeter)} · Plinthes : ${ml(ax.skirting)}${ax.revealCount?" · Embrasures : "+m2(ax.reveals):""}${ax.doorCount?" · Portes à peindre : "+m2(ax.doorLeaves)+" · Huisseries : "+ml(ax.doorFrames):""}${ax.partial?" (provisoire)":""}`});
   const alerts=[...s.walls.issues,...s.walls.notes,...ax.notes];
-  if(alerts.length)html+=`<ul class="r-alerts">${alerts.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`;
-  html+=`</section>`;
+  if(alerts.length)B({type:"alerts",items:alerts});
  });
- // Calculs de consommation
  const computed=tcGroups.map((g,i)=>{const {product,result}=tcComputeGroup(g);return {g,i,product,result}});
- html+=`<h2>Calculs de consommation</h2><table><thead><tr><th>Calcul</th><th>Produit</th><th>Surface</th><th class="n">Consommation</th><th>Fiabilité</th></tr></thead><tbody>${computed.map(({g,i,product,result:r})=>`<tr><td>${i+1}</td><td>${esc(product?product.name+" — "+product.manufacturer:"Saisie manuelle")}${g.tcSupport?"<br><span class=r-small>Support : "+esc(g.tcSupport)+"</span>":""}</td><td>${r.state==="ok"?m2(r.area)+"<br><span class=r-small>"+esc(r.areaLabel)+"</span>":"—"}</td><td class="n">${r.state==="ok"?fmt(r.required)+" "+r.unit+"<br><span class=r-small>"+esc(r.formula)+"</span>":"—"}</td><td>${r.state==="ok"?(r.reliable?"Sourcée et datée ("+esc(g.tcSourceDate)+")":"Donnée de test : "+esc(r.reasons.join(", "))):(r.state==="waiting"?"Non renseigné":"Non calculé : "+esc(r.message))}</td></tr>`).join("")}</tbody></table>`;
- // Liste d'achat
+ B({type:"h2",text:"Calculs de consommation"});
+ B({type:"table",head:["Calcul","Produit","Surface","Consommation","Fiabilité"],align:["l","l","l","r","l"],widths:[0.9,3.2,2.6,3,2.6],
+  rows:computed.map(({g,i,product,result:r})=>[String(i+1),(product?product.name+" — "+product.manufacturer:"Saisie manuelle")+(g.tcSupport?"\nSupport : "+g.tcSupport:""),r.state==="ok"?m2(r.area)+"\n"+r.areaLabel:"—",r.state==="ok"?fmt(r.required)+" "+r.unit+"\n"+r.formula:"—",r.state==="ok"?(r.reliable?"Sourcée et datée ("+g.tcSourceDate+")":"Donnée de test : "+r.reasons.join(", ")):(r.state==="waiting"?"Non renseigné":"Non calculé : "+r.message)])});
  const list=MetriaCore.shoppingList(computed.map(({g,i,product,result})=>({group:{...g,label:tcGroupLabel(g,i),product:g.tcProduct||null,packs:g.tcPacks,prices:g.tcPrices},result,productName:product?product.name:"Saisie manuelle"})));
- html+=`<h2>Liste d’achat</h2>`;
- if(list.lines.length){
-  html+=`<table><thead><tr><th>Produit</th><th class="n">Besoin</th><th>À acheter</th><th class="n">Reliquat</th><th class="n">Coût TTC</th></tr></thead><tbody>${list.lines.map(l=>{const plan=l.plan&&!l.plan.tooLarge?l.plan:null;return `<tr><td>${esc(l.productName)}${l.groups.length>1?` (${l.groups.length} calculs)`:""}${l.reliable?"":" — donnée de test"}</td><td class="n">${fmt(l.required)} ${l.unit}</td><td>${plan?esc(plan.lines.map(x=>`${x.count} × ${x.p.label}`).join(" + ")):"formats à renseigner"}</td><td class="n">${plan?fmt(plan.surplus)+" "+l.unit:"—"}</td><td class="n">${plan&&plan.ttc!==null?fmt(plan.ttc)+" €":"—"}</td></tr>`}).join("")}<tr class="r-total"><td colspan="4">Total matière indicatif (TTC, non ferme)${list.total.complete?"":" — partiel"}</td><td class="n">${list.total.pricedLines?fmt(list.total.ttc)+" €":"—"}</td></tr></tbody></table>`;
- }else html+=`<p>Aucun calcul abouti.</p>`;
+ B({type:"h2",text:"Liste d’achat"});
+ if(list.lines.length)B({type:"table",head:["Produit","Besoin","À acheter","Reliquat","Coût TTC"],align:["l","r","l","r","r"],widths:[3.4,1.7,3.6,1.6,1.8],
+  rows:list.lines.map(l=>{const plan=l.plan&&!l.plan.tooLarge?l.plan:null;return [l.productName+(l.groups.length>1?` (${l.groups.length} calculs)`:"")+(l.reliable?"":" — donnée de test"),`${fmt(l.required)} ${l.unit}`,plan?plan.lines.map(x=>`${x.count} × ${x.p.label}`).join(" + "):"formats à renseigner",plan?fmt(plan.surplus)+" "+l.unit:"—",plan&&plan.ttc!==null?fmt(plan.ttc)+" €":"—"]}),
+  total:["Total matière indicatif (TTC, non ferme)"+(list.total.complete?"":" — partiel"),"","","",list.total.pricedLines?fmt(list.total.ttc)+" €":"—"]});
+ else B({type:"p",text:"Aucun calcul abouti."});
  const notes=[];
  if(list.total.pricedLines<list.total.lines)notes.push(`${list.total.lines-list.total.pricedLines} produit(s) sans prix TTC complet, non compté(s) dans le total.`);
  list.skipped.forEach(x=>notes.push(`${x.group.label} : non calculé (${x.message})`));
- if(notes.length)html+=`<ul class="r-alerts">${notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`;
- // Sources
+ if(notes.length)B({type:"alerts",items:notes});
  const used=[...new Set(tcGroups.map(g=>g.tcProduct).filter(Boolean))].map(id=>tcCatalog.find(p=>p.id===id)).filter(Boolean);
- if(used.length)html+=`<h2>Sources des données produits</h2><ul class="r-sources">${used.map(p=>{const pr=tcPriceCatalog[p.id];return `<li><b>${esc(p.name)}</b> (${esc(p.manufacturer)}) : fiche ${esc(p.source)}${p.checkedAt?", contrôlée le "+esc(p.checkedAt):""}.${pr?" Prix relevés le "+esc(pr.date)+" : "+pr.sources.map(s=>esc(s.label)).join(" ; ")+".":""}</li>`}).join("")}</ul>`;
- html+=`<p class="r-foot">Document généré par MÉTRIA Web V23 le ${esc(now.toLocaleString("fr-FR"))}. Prix variables selon le vendeur ; hors main-d’œuvre.</p>`;
- $("report").innerHTML=html;
- return title;
+ if(used.length){B({type:"h2",text:"Sources des données produits"});B({type:"sources",items:used.map(p=>{const pr=tcPriceCatalog[p.id];return {name:p.name,text:` (${p.manufacturer}) : fiche ${p.source}${p.checkedAt?", contrôlée le "+p.checkedAt:""}.${pr?" Prix relevés le "+pr.date+" : "+pr.sources.map(s=>s.label).join(" ; ")+".":""}`}})})}
+ return {title,date,generated:`Document généré par MÉTRIA Web V24 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
 }
-// Fichier PDF généré sur l'appareil (fonctionne aussi dans l'app installée sur iPhone, où l'impression est indisponible).
-const PLAN_SVG_CSS='.planwall{stroke:#7655b8;stroke-width:3;fill:none}.planstart{fill:#30204f}.planlabel{font:700 13px sans-serif;fill:#30204f;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.plan-end{stroke:#b7a5da;stroke-width:1;stroke-dasharray:5 5}.planopening{stroke:#16856b;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}.planopening-window{stroke:#16856b;stroke-width:2;fill:none}.planopening-label{font:700 11px sans-serif;fill:#126b56;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}';
+function renderReportHtml(m){
+ const cell=t=>esc(t).replace(/\n/g,"<br><span class=r-small>").replace(/(<br><span class=r-small>[^<]*)/g,"$1</span>");
+ let html=`<div class="r-head"><div class="r-brand">MÉTRIA</div><div><h1>${esc(m.title)}</h1><p>Relevé et liste d’achat — ${esc(m.date)}</p></div></div>`;
+ for(const b of m.blocks){
+  if(b.type==="warn")html+=`<p class="r-warn">${esc(b.text)}</p>`;
+  else if(b.type==="h2")html+=`<h2>${esc(b.text)}</h2>`;
+  else if(b.type==="sub"||b.type==="p")html+=`<p class="r-sub">${esc(b.text)}</p>`;
+  else if(b.type==="plan")html+=`<div class="r-plan"><svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg">${b.markup}</svg><p class="r-small">${esc(b.info)}</p></div>`;
+  else if(b.type==="table"){const td=(t,k)=>`<td${b.align[k]==="r"?' class="n"':""}>${cell(t)}</td>`;html+=`<table><thead><tr>${b.head.map((t,k)=>`<th${b.align[k]==="r"?' class="n"':""}>${esc(t)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r=>`<tr>${r.map(td).join("")}</tr>`).join("")}${b.total?`<tr class="r-total">${b.total.map(td).join("")}</tr>`:""}</tbody></table>`}
+  else if(b.type==="alerts")html+=`<ul class="r-alerts">${b.items.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`;
+  else if(b.type==="sources")html+=`<ul class="r-sources">${b.items.map(s=>`<li><b>${esc(s.name)}</b>${esc(s.text)}</li>`).join("")}</ul>`;
+ }
+ return html+`<p class="r-foot">${esc(m.generated)}</p>`;
+}
+function buildReport(){const m=reportModel();$("report").innerHTML=renderReportHtml(m);return m.title}
 const loadScript=src=>new Promise((ok,ko)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>ko(new Error("module "+src+" indisponible"));document.head.append(s)});
-async function makePdfFile(title){
- await loadScript("vendor/html2canvas-1.4.1.min.js");await loadScript("vendor/jspdf-2.5.1.umd.min.js");
- const R=$("report");R.querySelectorAll(".r-plan svg").forEach(svg=>{const st=document.createElementNS("http://www.w3.org/2000/svg","style");st.textContent=PLAN_SVG_CSS;svg.prepend(st);svg.setAttribute("width","734");svg.setAttribute("height","422")});
- R.classList.add("r-render");
- try{
-  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-  const scale=2,canvas=await html2canvas(R,{scale,backgroundColor:"#ffffff",logging:false,windowWidth:900});
-  // Coupures de page entre deux éléments (lignes de tableau, titres, plans, paragraphes), jamais au milieu d'une ligne.
-  const top=R.getBoundingClientRect().top,cuts=[...[...R.querySelectorAll("tbody tr,.r-plan,li,.r-head,.r-warn")].map(e=>e.getBoundingClientRect().bottom),...[...R.querySelectorAll("h2")].map(e=>e.getBoundingClientRect().top-4)].map(v=>Math.round((v-top)*scale)).filter(y=>y>0).sort((a,b)=>a-b);
-  const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"mm",format:"a4",compress:true});
-  const pageW=210,margin=0,pagePx=Math.floor(canvas.width*297/210),total=canvas.height;
-  let y=0,page=0;
-  while(y<total-2){
-   let end=Math.min(total,y+pagePx);
-   if(end<total){const ok=cuts.filter(c=>c>y+pagePx*0.5&&c<=end);if(ok.length)end=ok[ok.length-1]}
-   const slice=document.createElement("canvas");slice.width=canvas.width;slice.height=end-y;
-   const ctx=slice.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,slice.width,slice.height);ctx.drawImage(canvas,0,y,canvas.width,end-y,0,0,canvas.width,end-y);
-   if(page)pdf.addPage();
-   pdf.addImage(slice.toDataURL("image/jpeg",0.9),"JPEG",margin,margin,pageW,(end-y)*pageW/canvas.width);
-   pdf.setFontSize(7);pdf.setTextColor(150);pdf.text(`${title} — page ${page+1}`,105,292,{align:"center"});
-   y=end;page++;
+// Texte compatible avec les polices standard du PDF (WinAnsi).
+const pdfText=t=>String(t??"").replace(/[  ]/g," ").replace(/−/g,"-").replace(/→/g,"->").replace(/[✓✔]/g,"").replace(/[⚠]/g,"!").replace(/[^\x00-\xff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/g,"?");
+function drawPlan(pdf,markup,x0,y0,w){
+ const k=w/800,doc=new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${markup}</svg>`,"image/svg+xml");
+ const P=(x,y)=>[x0+Number(x)*k,y0+Number(y)*k];
+ const style=cls=>cls==="planwall"?{c:[118,85,184],w:0.75}:cls==="plan-end"?{c:[183,165,218],w:0.25,dash:[1.2,1.2]}:cls==="planopening-window"?{c:[22,133,107],w:0.45}:{c:[22,133,107],w:0.7};
+ const els=[...doc.documentElement.children];els.sort((p,q)=>(p.tagName==="text")-(q.tagName==="text"));
+ for(const el of els){
+  const cls=el.getAttribute("class")||"";
+  if(el.tagName==="line"){const st=style(cls);pdf.setDrawColor(...st.c);pdf.setLineWidth(st.w);pdf.setLineDashPattern(st.dash||(el.getAttribute("stroke-dasharray")?[1,0.8]:[]),0);const [a,b]=P(el.getAttribute("x1"),el.getAttribute("y1")),[c,d]=P(el.getAttribute("x2"),el.getAttribute("y2"));pdf.line(a,b,c,d)}
+  else if(el.tagName==="path"){
+   const n=(el.getAttribute("d")||"").match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/gi)?.map(Number)||[];if(n.length<9)continue;
+   const [x1,y1,r,,,fA,fS,x2,y2]=n,hx=(x1-x2)/2,hy=(y1-y2)/2,sign=fA!==fS?1:-1,num=Math.max(0,r*r*r*r-r*r*hy*hy-r*r*hx*hx),den=r*r*hy*hy+r*r*hx*hx||1,coef=sign*Math.sqrt(num/den);
+   const cx=coef*hy+(x1+x2)/2,cy=-coef*hx+(y1+y2)/2;let t1=Math.atan2(y1-cy,x1-cx),dt=Math.atan2(y2-cy,x2-cx)-t1;if(!fS&&dt>0)dt-=2*Math.PI;if(fS&&dt<0)dt+=2*Math.PI;
+   const st=style(cls);pdf.setDrawColor(...st.c);pdf.setLineWidth(st.w);pdf.setLineDashPattern([],0);
+   let prev=P(x1,y1);for(let s=1;s<=20;s++){const a=t1+dt*s/20,pt=P(cx+r*Math.cos(a),cy+r*Math.sin(a));pdf.line(prev[0],prev[1],pt[0],pt[1]);prev=pt}
   }
-  const name=`METRIA - ${title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w .,()'-]/g," ").replace(/\s+/g," ").trim()||"Releve"} - ${new Date().toISOString().slice(0,10)}.pdf`;
-  return {file:new File([pdf.output("blob")],name,{type:"application/pdf"}),pages:page};
- }finally{R.classList.remove("r-render")}
+  else if(el.tagName==="circle"){const [a,b]=P(el.getAttribute("cx"),el.getAttribute("cy"));pdf.setFillColor(48,32,79);pdf.circle(a,b,0.7,"F")}
+  else if(el.tagName==="text"){const [a,b]=P(el.getAttribute("x"),el.getAttribute("y"));pdf.setFont("helvetica","bold");pdf.setFontSize(cls==="planopening-label"?6.5:7.5);pdf.setTextColor(...(cls==="planopening-label"?[18,107,86]:[48,32,79]));const txt=pdfText(el.textContent),tw=pdf.getTextWidth(txt),mid=el.getAttribute("text-anchor")==="middle",fsz=pdf.getFontSize()*0.353;pdf.setFillColor(255,255,255);pdf.rect((mid?a-tw/2:a)-0.6,b-fsz*0.85,tw+1.2,fsz*1.1,"F");pdf.text(txt,a,b,{align:mid?"center":"left"})}
+ }
+ pdf.setLineDashPattern([],0);
 }
+async function makeVectorPdf(m){
+ await loadScript("vendor/jspdf-2.5.1.umd.min.js");
+ const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"mm",format:"a4",compress:true});
+ const L=14,R=196,W=R-L,BOTTOM=282,PURPLE=[48,32,79],ACCENT=[118,85,184];let y=14;
+ const ensure=hgt=>{if(y+hgt>BOTTOM){pdf.addPage();y=16;return true}return false};
+ const para=(t,{size=8.5,color=[60,60,60],bold=false,indent=0,gap=1.2}={})=>{pdf.setFont("helvetica",bold?"bold":"normal");pdf.setFontSize(size);pdf.setTextColor(...color);const lines=pdf.splitTextToSize(pdfText(t),W-indent),lh=size*0.42;ensure(lines.length*lh);lines.forEach(line=>{ensure(lh);pdf.text(line,L+indent,y+lh*0.8);y+=lh});y+=gap};
+ // En-tête
+ pdf.setFillColor(...PURPLE);pdf.roundedRect(L,y,26,10,1.5,1.5,"F");pdf.setFont("helvetica","bold");pdf.setFontSize(9);pdf.setTextColor(255);pdf.text("MÉTRIA",L+13,y+6.4,{align:"center"});
+ pdf.setTextColor(...PURPLE);pdf.setFontSize(15);pdf.text(pdfText(m.title),L+31,y+5);pdf.setFont("helvetica","normal");pdf.setFontSize(8.5);pdf.setTextColor(110);pdf.text(pdfText("Relevé et liste d’achat — "+m.date),L+31,y+9.5);
+ y+=13;pdf.setDrawColor(...PURPLE);pdf.setLineWidth(0.8);pdf.line(L,y,R,y);y+=4;
+ for(const b of m.blocks){
+  if(b.type==="warn"){pdf.setFont("helvetica","normal");pdf.setFontSize(8.5);const lines=pdf.splitTextToSize(pdfText(b.text),W-6),hh=lines.length*3.6+3;ensure(hh);pdf.setFillColor(255,247,232);pdf.rect(L,y,W,hh,"F");pdf.setFillColor(192,138,30);pdf.rect(L,y,0.9,hh,"F");pdf.setTextColor(118,82,13);lines.forEach((l,i)=>pdf.text(l,L+4,y+4+i*3.6));y+=hh+3}
+  else if(b.type==="h2"){if(ensure(b.newRoom?60:16)===false)y+=2;pdf.setFont("helvetica","bold");pdf.setFontSize(12);pdf.setTextColor(...PURPLE);pdf.text(pdfText(b.text),L,y+4);y+=7}
+  else if(b.type==="sub"||b.type==="p")para(b.text,{size:8.3,color:[85,85,85]});
+  else if(b.type==="plan"){const ph=W*460/800;ensure(ph+8);pdf.setDrawColor(225,221,233);pdf.setLineWidth(0.3);pdf.roundedRect(L,y,W,ph,1.5,1.5,"S");drawPlan(pdf,b.markup,L,y,W);y+=ph+1.5;para(b.info,{size:7,color:[110,110,110]})}
+  else if(b.type==="alerts"||b.type==="sources"){for(const it of b.items){const text=typeof it==="string"?it:it.name+it.text;pdf.setFont("helvetica","normal");pdf.setFontSize(7.8);const lines=pdf.splitTextToSize(pdfText(text),W-5),lh=3.3;ensure(lines.length*lh+1);pdf.setTextColor(...(b.type==="alerts"?[118,82,13]:[70,70,70]));pdf.text("•",L+1,y+2.6);lines.forEach((l,i)=>pdf.text(l,L+4,y+2.6+i*lh));y+=lines.length*lh+1}y+=2}
+  else if(b.type==="table"){
+   const tw=b.widths.reduce((a,c)=>a+c,0),cw=b.widths.map(c=>c/tw*W),pad=1.3,fs=7.6,lh=3.2;
+   // Cellules : texte principal, puis précisions (après un saut de ligne) en plus petit et en gris ; cellules vides d'un total fusionnées.
+   const layout=(r,bold)=>{const cells=[];r.forEach((t,k)=>{if(bold&&k>0&&t===""&&cells.length&&cells[cells.length-1].mergeable){cells[cells.length-1].w+=cw[k];return}cells.push({t,k,w:cw[k],mergeable:bold&&k===0})});
+    return cells.map(c=>{const parts=String(c.t??"").split("\n");const lines=[];parts.forEach((part,pi)=>{pdf.setFont("helvetica",bold&&pi===0?"bold":"normal");pdf.setFontSize(pi?fs-0.8:fs);pdf.splitTextToSize(pdfText(part),c.w-2*pad).forEach(l=>lines.push({l,sec:pi>0}))});return {...c,lines}})};
+   const height=(r,bold)=>Math.max(...layout(r,bold).map(c=>c.lines.length))*lh+2*pad-0.6;
+   const drawRow=(r,{head=false,total=false,keep=0}={})=>{const bold=head||total,cells=layout(r,bold),hh=Math.max(...cells.map(c=>c.lines.length))*lh+2*pad-0.6;
+    if(y+hh+keep>BOTTOM){pdf.addPage();y=16;if(!head)drawRow(b.head,{head:true})}
+    if(bold){pdf.setFillColor(...(head?[241,238,247]:[250,249,252]));pdf.rect(L,y,W,hh,"F")}
+    let x=L;cells.forEach(c=>{const right=b.align[c.k]==="r"&&!(total&&c.mergeable);c.lines.forEach((ln,j)=>{pdf.setFont("helvetica",bold&&!ln.sec?"bold":"normal");pdf.setFontSize(ln.sec?fs-0.8:fs);pdf.setTextColor(...(head?PURPLE:ln.sec?[110,110,110]:[34,34,34]));pdf.text(ln.l,right?x+c.w-pad:x+pad,y+pad+lh*0.75+j*lh,{align:right?"right":"left"})});
+     pdf.setDrawColor(207,202,217);pdf.setLineWidth(0.2);pdf.rect(x,y,c.w,hh,"S");x+=c.w});y+=hh};
+   ensure(14);drawRow(b.head,{head:true});
+   b.rows.forEach((r,ri)=>drawRow(r,{keep:ri===b.rows.length-1&&b.total?height(b.total,true):0}));
+   if(b.total)drawRow(b.total,{total:true});y+=3;
+  }
+ }
+ para(m.generated,{size:7,color:[130,130,130]});
+ const n=pdf.getNumberOfPages();for(let i=1;i<=n;i++){pdf.setPage(i);pdf.setFont("helvetica","normal");pdf.setFontSize(7);pdf.setTextColor(150);pdf.text(pdfText(`${m.title} — page ${i} / ${n}`),105,291,{align:"center"})}
+ const name=`METRIA - ${m.title.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w .,()'-]/g," ").replace(/\s+/g," ").trim()||"Releve"} - ${new Date().toISOString().slice(0,10)}.pdf`;
+ return {file:new File([pdf.output("blob")],name,{type:"application/pdf"}),pages:n};
+}
+async function makePdfFile(){return makeVectorPdf(reportModel())}
 let pendingPdf=null;
 async function sharePdf(file){await navigator.share({files:[file],title:file.name})}
 $("exportPdf").onclick=async()=>{
  const btn=$("exportPdf"),msg=$("pdfMsg");btn.disabled=true;$("sharePdf").classList.add("hidden");pendingPdf=null;msg.textContent="Préparation du PDF…";
  try{
-  const title=buildReport(),{file,pages}=await makePdfFile(title);
+  const {file,pages}=await makePdfFile();
   if(navigator.canShare&&navigator.canShare({files:[file]})){
    try{await sharePdf(file);msg.textContent=`PDF prêt (${pages} page(s)).`}
    catch(e){
