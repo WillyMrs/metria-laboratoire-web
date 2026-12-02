@@ -1,13 +1,15 @@
-// Exécution automatisée des 27 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
-// Usage : node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
+// Exécution automatisée des 31 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
-const {chromium,devices}=require('playwright');
+const PW=require('playwright'),{devices}=PW;
+const ENGINE=process.env.BROWSER||'chromium',engine=PW[ENGINE];
+if(!engine||!engine.launch){console.error('Moteur inconnu : '+ENGINE);process.exit(1)}
 const fs=require('fs');
 const URL_=process.argv[2]||'http://localhost:8000/';
 const DIR=require('fs').mkdtempSync(require('path').join(require('os').tmpdir(),'metria-e2e-'))+'/';
 const results=[];const check=(n,name,ok,detail='')=>{results.push({n,name,ok:!!ok,detail});};
 (async()=>{
- const b=await chromium.launch();const errors=[];
+ const b=await engine.launch();const errors=[];
  const ctx=await b.newContext({acceptDownloads:true,locale:'fr-FR'});const p=await ctx.newPage();
  p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
  const t=async sel=>((await p.textContent(sel.startsWith('#')||sel.startsWith('.')||sel.includes('[')?sel:'#'+sel))||'').replace(/\s+/g,' ').trim();
@@ -96,7 +98,7 @@ const results=[];const check=(n,name,ok,detail='')=>{results.push({n,name,ok:!!o
  await p.reload();await p.waitForTimeout(300);const after17={net:await t('netArea'),groups:await p.$$eval('#tcGroupSelect option',o=>o.length),rooms:await p.$$eval('#roomSelect option',o=>o.length)};
  const other=await b.newContext();const o=await other.newPage();await o.goto(URL_);const otherMsg=(await o.textContent('#saveMsg')).trim();await other.close();
  const legacyCtx=await b.newContext();const lp=await legacyCtx.newPage();await lp.goto(URL_);
- await lp.evaluate(()=>localStorage.setItem('metria-lab-v04',JSON.stringify({rooms:[{name:'V15',walls:[{length:4,startHeight:2.5,endHeight:2.5,turn:90},{length:3,startHeight:2.5,endHeight:2.5,turn:90},{length:4,startHeight:2.5,endHeight:2.5,turn:90},{length:3,startHeight:2.5,endHeight:2.5,turn:90}],openings:[]}],activeRoom:0})));
+ await lp.evaluate(()=>{localStorage.clear();localStorage.setItem('metria-lab-v04',JSON.stringify({rooms:[{name:'V15',walls:[{length:4,startHeight:2.5,endHeight:2.5,turn:90},{length:3,startHeight:2.5,endHeight:2.5,turn:90},{length:4,startHeight:2.5,endHeight:2.5,turn:90},{length:3,startHeight:2.5,endHeight:2.5,turn:90}],openings:[]}],activeRoom:0}))});
  await lp.reload();const legacy=(await lp.textContent('#grossArea')).trim();await legacyCtx.close();
  check(17,'Stockage',JSON.stringify(before17)===JSON.stringify(after17)&&otherMsg.startsWith('Aucune sauvegarde')&&legacy==='35,00 m²',`avant/après ${JSON.stringify(before17)} / ${JSON.stringify(after17)} ; autre appareil : « ${otherMsg.slice(0,40)} » ; sauvegarde V15 reprise : ${legacy}`);
  // 18 (fait après 23, pour garder les données) — voir plus bas
@@ -157,6 +159,32 @@ const results=[];const check=(n,name,ok,detail='')=>{results.push({n,name,ok:!!o
  await q.fill('#rectLength','5');await q.fill('#rectWidth','4');await q.tap('#applyRect');
  const off=((await q.textContent('#grossArea'))||'').trim();await ip.setOffline(false);
  check(26,'Hors ligne',off==='45,00 m²',`hors ligne : page chargée, saisie 5 × 4 → ${off}`);
+ // 28 : valeurs inhabituelles
+ await p.click('#reset');await p.fill('#rectLength','420');await p.fill('#rectWidth','360');await p.click('#applyRect');
+ const w28=await t('warnings'),b28=await t('netBadge');
+ await p.fill('#rectLength','4,2');await p.fill('#rectWidth','3,6');await p.click('#applyRect');const w28b=await t('warnings');
+ check(28,'Valeurs inhabituelles',w28.includes('Mur 1 : longueur de 420 m inhabituelle (saisie en cm ?)')&&b28==='Complet, à contrôler'&&!w28b.includes('inhabituelle'),`420 × 360 → « ${w28.slice(0,70)} » (${b28}) ; 4,20 × 3,60 → pas d’alerte`);
+ // 29 : dupliquer une pièce
+ await p.fill('#roomName','Chambre');await p.click('[data-preset="1"]');await p.click('#duplicateRoom');
+ const r29={rooms:await p.$$eval('#roomSelect option',o=>o.map(x=>x.textContent)),net:await t('netArea'),openings:await p.$$eval('#openings .openingrow',x=>x.length)};
+ check(29,'Dupliquer une pièce',JSON.stringify(r29.rooms)==='["Chambre","Chambre (copie)"]'&&r29.net==='37,31 m²'&&r29.openings===1,JSON.stringify(r29));
+ // 30 : plusieurs relevés
+ await p.fill('#reportTitle','Chantier A');await p.waitForTimeout(400);
+ await p.click('#newProject');await p.fill('#reportTitle','Chantier B');await p.fill('#rectLength','3');await p.fill('#rectWidth','3');await p.click('#applyRect');await p.waitForTimeout(400);
+ const names30=await p.$$eval('#projectSelect option',o=>o.map(x=>x.textContent));
+ const idA=await p.$eval('#projectSelect',s=>[...s.options].find(o=>o.textContent==='Chantier A').value);
+ await p.selectOption('#projectSelect',idA);const a30={title:await p.inputValue('#reportTitle'),rooms:await p.$$eval('#roomSelect option',o=>o.length),net:await t('netArea')};
+ const idB=await p.$eval('#projectSelect',s=>[...s.options].find(o=>o.textContent==='Chantier B').value);
+ await p.selectOption('#projectSelect',idB);const b30=await t('grossArea');
+ await p.click('#duplicateProject');const dup30=await p.$$eval('#projectSelect option',o=>o.map(x=>x.textContent));
+ await p.click('#deleteProject');const del30=await p.$$eval('#projectSelect option',o=>o.map(x=>x.textContent));
+ await p.waitForTimeout(400);await p.reload();await p.waitForTimeout(300);const after30={title:await p.inputValue('#reportTitle'),count:await p.$$eval('#projectSelect option',o=>o.length)};
+ check(30,'Plusieurs relevés',names30.includes('Chantier A')&&names30.includes('Chantier B')&&a30.title==='Chantier A'&&a30.rooms===2&&a30.net==='37,31 m²'&&b30==='30,00 m²'&&dup30.includes('Chantier B (copie)')&&!del30.includes('Chantier B (copie)')&&after30.count===del30.length,`relevés ${names30.join(', ')} ; A rouvert : ${a30.rooms} pièces, ${a30.net} ; B : ${b30} ; après duplication ${dup30.length}, après suppression ${del30.length} ; après actualisation « ${after30.title} », ${after30.count} relevé(s)`);
+ // 31 : rappel de sauvegarde
+ const s31a=await t('backupStatus'),c31a=await p.$eval('#backupStatus',e=>e.className);
+ const [dl31]=await Promise.all([p.waitForEvent('download'),p.click('#exportData')]);
+ const s31b=await t('backupStatus'),c31b=await p.$eval('#backupStatus',e=>e.className);
+ check(31,'Rappel de sauvegarde',s31a.includes('jamais été exporté')&&c31a==='notice'&&s31b.includes('aujourd’hui')&&c31b==='muted'&&/^metria-chantier-a-\d{4}-\d{2}-\d{2}\.json$/.test(dl31.suggestedFilename()),`avant : « ${s31a.slice(0,45)} » (${c31a}) ; après export « ${dl31.suggestedFilename()} » : « ${s31b.slice(0,60)} » (${c31b})`);
  // 18
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
  const r18={rooms:await p.$$eval('#roomSelect option',o=>o.length),walls:await p.$$eval('#walls [data-k="length"]',x=>x.map(i=>i.value).join('|')),groups:await p.$$eval('#tcGroupSelect option',o=>o.length),product:await p.inputValue('#tcProduct')};
@@ -164,6 +192,6 @@ const results=[];const check=(n,name,ok,detail='')=>{results.push({n,name,ok:!!o
  await b.close();
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
- console.log(`\n${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==27||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
+ if(results.length!==31||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{console.error('ARRÊT',e.message);process.exit(1)});

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#30204f">
-<title>MÉTRIA — Métrage V21.1</title>
+<title>MÉTRIA — Métrage V22</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MÉTRIA">
 <link rel="manifest" href="manifest.webmanifest">
@@ -49,12 +49,18 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 .report .r-plan{border:1px solid #e1dde9;border-radius:6px;padding:4px;margin:4px 0 6px;break-inside:avoid}.report .r-plan svg{display:block;width:100%;height:auto;max-height:80mm}.report .r-alerts{margin:2px 0 8px;padding-left:16px;color:#76520d;font-size:8.6pt}.report .r-sources{font-size:8.4pt;padding-left:16px;word-break:break-all}.report .r-foot{margin-top:12px;border-top:1px solid #ddd;padding-top:5px;font-size:8pt;color:#777}
 .report.r-render{display:block;position:absolute;left:-10000px;top:0;width:794px;padding:28px 30px;background:#fff}
 @media print{@page{size:A4;margin:13mm 12mm}body{background:#fff}body>header,body>main{display:none!important}.report{display:block!important;position:static!important;width:auto!important;padding:0!important}}
+.roombar{display:flex!important;flex-wrap:wrap;align-items:flex-end;gap:8px}.roombar>label{flex:1 1 220px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:#5e5b69;font-weight:600}.roombar>button{flex:0 0 auto}.projectbar{border-color:#d8c9f3;background:#fbf9ff}
+@media(max-width:760px){.roombar>label{flex-basis:100%}.roombar>button{flex:1 1 auto}}
 </style>
 </head>
 <body>
-<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V21.1</div></div><span class="status">Outil Web</span></header>
+<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V22</div></div><span class="status">Outil Web</span></header>
 <main>
 <section class="intro"><h1>Mesurer un logement</h1><p>Ajoute les pièces, saisis les murs et les ouvertures : surfaces, quantités et liste d’achat se calculent automatiquement.</p></section>
+<section class="panel projectbar">
+<div class="roombar"><label>Relevé<select id="projectSelect" aria-label="Relevé ouvert"></select></label><button class="secondary" id="newProject">+ Nouveau relevé</button><button class="secondary" id="duplicateProject">Dupliquer</button><button class="danger" id="deleteProject">Supprimer</button></div>
+<div class="field" style="margin:10px 0 0"><label for="reportTitle">Nom du relevé</label><input id="reportTitle" maxlength="120" placeholder="Ex. Appartement Dupont — rénovation"></div>
+</section>
 <div class="notice">Les surfaces et quantités sont indicatives : vérifie les mesures sur place avant tout achat ou travaux. Les données restent sur cet appareil ; exporte régulièrement une sauvegarde.</div>
 <div class="tabs">
 <button class="tab active" data-tab="walls">Saisie des mesures</button>
@@ -64,7 +70,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 <div>
 <section class="panel" id="wallPanel">
 <h2 id="activeRoomHeading">Informations de la pièce</h2>
-<div class="roombar"><label>Pièce active<select id="roomSelect" aria-label="Pièce active"></select></label><button class="secondary" id="addRoom">+ Ajouter une pièce</button><button class="danger" id="deleteRoom">Supprimer la pièce</button></div>
+<div class="roombar"><label>Pièce active<select id="roomSelect" aria-label="Pièce active"></select></label><button class="secondary" id="addRoom">+ Ajouter une pièce</button><button class="secondary" id="duplicateRoom">Dupliquer</button><button class="danger" id="deleteRoom">Supprimer la pièce</button></div>
 <div class="grid2">
 <div class="field"><label for="roomName">Nom de la pièce</label><input id="roomName" placeholder="Ex. Séjour"></div>
 <div class="field"><label for="defaultHeight">Hauteur sous plafond (m)</label><input id="defaultHeight" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 2,50"></div>
@@ -146,21 +152,22 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </section>
 <section class="panel">
 <h2>Export PDF</h2>
-<p class="muted">Relevé complet (synthèse, plans, murs, ouvertures, sol et plafond), calculs et liste d’achat dans un fichier PDF. Sur iPhone, le menu de partage s’ouvre : « Enregistrer dans Fichiers », Mail, Messages… Sur PC, le fichier est téléchargé.</p>
-<div class="field"><label for="reportTitle">Titre du document</label><input id="reportTitle" maxlength="120" placeholder="Ex. Appartement Dupont — rénovation"></div>
+<p class="muted">Relevé complet (synthèse, plans, murs, ouvertures, sol et plafond), calculs et liste d’achat dans un fichier PDF, titré avec le nom du relevé. Sur iPhone, le menu de partage s’ouvre : « Enregistrer dans Fichiers », Mail, Messages… Sur PC, le fichier est téléchargé.</p>
 <div class="actions"><button class="primary" id="exportPdf">Exporter en PDF</button><button class="secondary hidden" id="sharePdf">Partager / enregistrer le PDF</button></div>
 <div id="pdfMsg" class="muted" aria-live="polite" style="margin-top:8px"></div>
 </section>
 <section class="panel">
 <h2>Données et sauvegarde</h2>
-<p class="muted">Enregistrement automatique sur cet appareil uniquement (aucun compte, aucun serveur, aucune synchronisation entre PC et iPhone). Exporte une sauvegarde pour conserver tes données ou les passer d’un appareil à l’autre.</p>
+<p class="muted">Enregistrement automatique sur cet appareil uniquement (aucun compte, aucun serveur, aucune synchronisation entre PC et iPhone). Exporte une sauvegarde de chaque relevé pour le conserver ou le passer d’un appareil à l’autre ; un fichier importé devient un nouveau relevé.</p>
 <div id="installHint" class="notice hidden">Sur iPhone, ajoute MÉTRIA à l’écran d’accueil (bouton Partager, puis « Sur l’écran d’accueil ») : l’outil fonctionnera hors ligne et Safari n’effacera pas tes données après 7 jours sans utilisation.</div>
+<div id="backupStatus" class="muted"></div>
+<div id="autosave" class="muted" style="margin-top:6px"></div>
 <div id="saveMsg" class="muted" style="margin:9px 0" aria-live="polite"></div>
 <div class="actions"><button class="secondary" id="exportData">Exporter une sauvegarde</button><button class="secondary" id="importData">Importer une sauvegarde</button><input id="importFile" type="file" accept="application/json,.json" class="hidden"><button class="danger" id="reset">Tout effacer</button></div>
 </section>
 </aside>
 </div>
-<div class="footer">MÉTRIA Web V21.1 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
+<div class="footer">MÉTRIA Web V22 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
 </main>
 <section id="report" class="report" aria-hidden="true"></section>
 <script src="metria-core.js"></script>
@@ -274,6 +281,7 @@ const hasData=()=>walls.some(w=>readNumber(w.length)!==null)||openings.length>0;
 $("roomName").addEventListener("input",()=>{captureRoom();renderRoomSelect();["activeRoomHeading","openingsHeading","resultHeading"].forEach((id,k)=>$(id).textContent=["Informations de la pièce","Ouvertures","Résultat"][k]+" — "+rooms[activeRoom].name);schedulePersist()});
 $("roomSelect").addEventListener("change",e=>{captureRoom();activeRoom=Math.max(0,Math.min(rooms.length-1,Number(e.target.value)||0));showActiveRoom()});
 $("addRoom").onclick=()=>{captureRoom();rooms.push({id:Date.now()+Math.random(),name:`Pièce ${rooms.length+1}`,defaultHeight:$("defaultHeight").value,freeShape:false,walls:rectWalls(null,null),openings:[]});activeRoom=rooms.length-1;showActiveRoom()};
+$("duplicateRoom").onclick=()=>{captureRoom();const src=rooms[activeRoom];if(!src)return;const copy=JSON.parse(JSON.stringify(src));copy.id=Date.now()+Math.random();copy.name=`${src.name} (copie)`;rooms.splice(activeRoom+1,0,copy);activeRoom++;showActiveRoom();$("saveMsg").textContent=`Pièce « ${src.name} » dupliquée.`};
 $("deleteRoom").onclick=()=>{if(rooms.length<=1)return;if(!confirm(`Supprimer « ${rooms[activeRoom].name} » et ses murs ?`))return;rooms.splice(activeRoom,1);activeRoom=Math.max(0,activeRoom-1);showActiveRoom()};
 $("resetRoom").onclick=()=>{if(!confirm(`Réinitialiser « ${rooms[activeRoom].name} » ? Ses murs et ouvertures seront effacés.`))return;walls=rectWalls(null,null);openings=[];$("freeShape").checked=false;captureRoom();showActiveRoom()};
 $("applyRect").onclick=()=>{const a=readNumber($("rectLength").value),b=readNumber($("rectWidth").value);if(!(a>0)||!(b>0)){alert("Saisis une longueur et une largeur positives.");return}if(hasData()&&!confirm("Remplacer les murs actuels par 4 murs rectangulaires ? Les ouvertures sur les murs 1 à 4 sont conservées."))return;walls=rectWalls(a,b);openings=openings.filter(o=>o.wall>=1&&o.wall<=4);$("freeShape").checked=false;openWallDetails.clear();captureRoom();renderWalls();renderOpenings();calculate()};
@@ -304,7 +312,6 @@ function applyState(input){if(input&&typeof input==="object")$("reportTitle").va
 let persistTimer=null,persistReady=false;
 const storageGet=k=>{try{return localStorage.getItem(k)}catch{return null}};
 function schedulePersist(){if(!persistReady)return;clearTimeout(persistTimer);persistTimer=setTimeout(persist,300)}
-function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(fullState()));$("saveMsg").textContent="Enregistré automatiquement sur cet appareil à "+new Date().toLocaleTimeString("fr-FR")+"."}catch{$("saveMsg").textContent="Enregistrement local impossible (navigation privée ou espace saturé) : exporte une sauvegarde pour ne pas perdre tes données."}}
 const tcIds=["tcProduct","tcAreaScope","tcAreaPart","tcArea","tcSupport","tcCompatible","tcBasis","tcApplication","tcYield","tcUnit","tcCoats","tcThickness","tcPacks","tcPrices","tcPriceSource","tcPricesVerified","tcSource","tcSourceDate","tcVerified"];
 const tcGet=id=>document.getElementById(id);
 const tcNumber=id=>readNumber(tcGet(id).value);
@@ -462,18 +469,7 @@ TC_FIELDS.filter(id=>id!=="tcProduct").forEach(id=>{const el=tcGet(id);const han
 tcGet("tcGroupSelect").addEventListener("change",e=>{tcCapture();tcActive=Math.max(0,Math.min(tcGroups.length-1,Number(e.target.value)||0));tcApplyState(tcGroups[tcActive]);tcGet("tcTech").open=!tcFindProduct();tcCalculate();schedulePersist()});
 tcGet("tcAddGroup").onclick=()=>{tcCapture();tcGroups.push(tcNewGroup());tcActive=tcGroups.length-1;tcClear();tcApplyState(tcGroups[tcActive]);tcGet("tcTech").open=true;tcCalculate();schedulePersist();tcGet("tcProduct").focus()};
 tcGet("tcDeleteGroup").onclick=()=>{if(tcGroups.length<=1)return;if(!confirm(`Supprimer le calcul « ${tcGroupLabel(tcState(),tcActive)} » ?`))return;tcGroups.splice(tcActive,1);tcActive=Math.max(0,tcActive-1);tcApplyState(tcGroups[tcActive]);tcGet("tcTech").open=!tcFindProduct();tcCalculate();schedulePersist()};
-$("reset").onclick=()=>{if(!confirm("Effacer définitivement toutes les données de cet appareil (pièces, ouvertures, calculs) ? Pense à exporter une sauvegarde avant si besoin."))return;try{[STORAGE_KEY,...LEGACY_ROOM_KEYS,LEGACY_TC_KEY].forEach(k=>localStorage.removeItem(k))}catch{}persistReady=false;rooms=[{id:1,name:"Pièce 1",defaultHeight:"2.5",freeShape:false,walls:rectWalls(null,null),openings:[]}];activeRoom=0;showActiveRoom();tcClear();tcLoadGroups(null);tcCalculate();persistReady=true;persist();$("saveMsg").textContent="Toutes les données ont été effacées de cet appareil."};
 // ---- Sauvegarde : export / import d'un fichier ----
-function fullState(){tcCapture();return {app:"metria-web",format:2,version:21,savedAt:new Date().toISOString(),reportTitle:$("reportTitle").value,...roomState(),tc:{groups:tcGroups,active:tcActive}}}
-$("exportData").onclick=()=>{try{const data=JSON.stringify(fullState(),null,1),blob=new Blob([data],{type:"application/json"}),a=document.createElement("a"),d=new Date();a.href=URL.createObjectURL(blob);a.download=`metria-sauvegarde-${d.toISOString().slice(0,10)}.json`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);$("saveMsg").textContent="Sauvegarde exportée. Conserve le fichier hors du navigateur (Fichiers, iCloud, e-mail…)."}catch(e){$("saveMsg").textContent="Export impossible : "+(e?.message||"erreur inconnue")}};
-$("importData").onclick=()=>$("importFile").click();
-$("importFile").addEventListener("change",async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;
- try{if(file.size>5e6)throw new Error("fichier trop volumineux");const data=JSON.parse(await file.text());if(!data||typeof data!=="object"||(!Array.isArray(data.rooms)&&!Array.isArray(data.walls)))throw new Error("ce fichier n’est pas une sauvegarde MÉTRIA");
-  if(!confirm(`Remplacer les données actuelles par celles de « ${file.name} » ?`))return;
-  const backup=fullState();
-  try{applyState(data);tcLoadGroups(data.tc);tcCalculate();persist();$("saveMsg").textContent=`Sauvegarde importée (${rooms.length} pièce(s), ${tcGroups.length} calcul(s)).`}
-  catch(err){applyState(backup);tcLoadGroups(backup.tc);tcCalculate();throw err}
- }catch(err){$("saveMsg").textContent="Import impossible : "+(err?.message||"fichier illisible")+". Les données actuelles sont conservées."}});
 // ---- Export PDF : document imprimable (relevé, plans, calculs, liste d'achat) ----
 function buildReport(){
  captureRoom();tcCapture();
@@ -516,7 +512,7 @@ function buildReport(){
  // Sources
  const used=[...new Set(tcGroups.map(g=>g.tcProduct).filter(Boolean))].map(id=>tcCatalog.find(p=>p.id===id)).filter(Boolean);
  if(used.length)html+=`<h2>Sources des données produits</h2><ul class="r-sources">${used.map(p=>{const pr=tcPriceCatalog[p.id];return `<li><b>${esc(p.name)}</b> (${esc(p.manufacturer)}) : fiche ${esc(p.source)}${p.checkedAt?", contrôlée le "+esc(p.checkedAt):""}.${pr?" Prix relevés le "+esc(pr.date)+" : "+pr.sources.map(s=>esc(s.label)).join(" ; ")+".":""}</li>`}).join("")}</ul>`;
- html+=`<p class="r-foot">Document généré par MÉTRIA Web V21.1 le ${esc(now.toLocaleString("fr-FR"))}. Prix variables selon le vendeur ; hors main-d’œuvre.</p>`;
+ html+=`<p class="r-foot">Document généré par MÉTRIA Web V22 le ${esc(now.toLocaleString("fr-FR"))}. Prix variables selon le vendeur ; hors main-d’œuvre.</p>`;
  $("report").innerHTML=html;
  return title;
 }
@@ -571,17 +567,96 @@ $("exportPdf").onclick=async()=>{
 $("sharePdf").onclick=async()=>{if(!pendingPdf)return;try{await sharePdf(pendingPdf);$("pdfMsg").textContent="PDF partagé.";$("sharePdf").classList.add("hidden");pendingPdf=null}catch(e){$("pdfMsg").textContent=e&&e.name==="AbortError"?"Partage annulé.":"Partage impossible : "+(e?.message||"erreur inconnue")}};
 window.addEventListener("beforeprint",()=>{if(!$("report").childElementCount)buildReport()});
 window.addEventListener("afterprint",()=>{$("report").replaceChildren()});
+// ---- Plusieurs relevés (un logement ou un chantier par relevé), sauvegarde et rappel d'export ----
+const PROJECTS_KEY="metria-releves-v1",projectKey=id=>"metria-releve-"+id;
+let projects={current:null,list:[]},lastExportAt=null;
+const newProjectId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const emptyState=name=>({reportTitle:name,rooms:[{id:1,name:"Pièce 1",defaultHeight:"2.5",freeShape:false,walls:rectWalls(null,null),openings:[]}],activeRoom:0,tc:null,lastExportAt:null});
+function fullState(){tcCapture();return {app:"metria-web",format:3,version:22,savedAt:new Date().toISOString(),reportTitle:$("reportTitle").value,lastExportAt,...roomState(),tc:{groups:tcGroups,active:tcActive}}}
+function saveIndex(){localStorage.setItem(PROJECTS_KEY,JSON.stringify(projects))}
+function persist(){
+ if(!projects.current)return;
+ try{
+  const state=fullState();localStorage.setItem(projectKey(projects.current),JSON.stringify(state));
+  const entry=projects.list.find(p=>p.id===projects.current);if(entry){entry.name=state.reportTitle.trim()||"Relevé sans nom";entry.updatedAt=state.savedAt}
+  saveIndex();renderProjectSelect();updateBackupStatus();
+  $("autosave").textContent="Enregistré automatiquement sur cet appareil à "+new Date().toLocaleTimeString("fr-FR")+".";
+ }catch{$("saveMsg").textContent="Enregistrement local impossible (navigation privée ou espace saturé) : exporte une sauvegarde pour ne pas perdre tes données."}
+}
+function flushPersist(){clearTimeout(persistTimer);if(persistReady)persist()}
+function renderProjectSelect(){
+ const sel=$("projectSelect");sel.replaceChildren(...projects.list.map(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name||"Relevé sans nom";return o}));
+ sel.value=projects.current||"";$("deleteProject").disabled=false;
+}
+function applyProjectState(data){applyState(data);tcLoadGroups(data.tc);lastExportAt=typeof data.lastExportAt==="string"?data.lastExportAt:null;tcCalculate()}
+function loadProject(id){
+ const raw=storageGet(projectKey(id));let msg="";
+ persistReady=false;
+ try{applyProjectState(raw?JSON.parse(raw):emptyState(projects.list.find(p=>p.id===id)?.name||"Relevé"))}
+ catch(e){applyProjectState(emptyState("Relevé récupéré"));msg="Relevé illisible ("+(e?.message||"format inconnu")+") : il a été réinitialisé."}
+ projects.current=id;persistReady=true;persist();if(msg)$("saveMsg").textContent=msg;
+}
+function addProject(state,name){const id=newProjectId();state.reportTitle=name;projects.list.push({id,name,updatedAt:new Date().toISOString()});localStorage.setItem(projectKey(id),JSON.stringify(state));saveIndex();return id}
+function nextProjectName(base="Relevé"){let n=projects.list.length+1;while(projects.list.some(p=>p.name===`${base} ${n}`))n++;return `${base} ${n}`}
+$("projectSelect").addEventListener("change",e=>{const id=e.target.value;flushPersist();loadProject(id);$("saveMsg").textContent=`Relevé « ${currentName()} » ouvert.`});
+const currentName=()=>$("reportTitle").value.trim()||"Relevé sans nom";
+$("newProject").onclick=()=>{flushPersist();try{const id=addProject(emptyState(""),nextProjectName());loadProject(id);$("reportTitle").focus();$("reportTitle").select();$("saveMsg").textContent="Nouveau relevé créé : donne-lui un nom."}catch{$("saveMsg").textContent="Création impossible : stockage local indisponible."}};
+$("duplicateProject").onclick=()=>{flushPersist();try{const st=fullState();st.lastExportAt=null;const id=addProject(st,currentName()+" (copie)");loadProject(id);$("saveMsg").textContent="Relevé dupliqué."}catch{$("saveMsg").textContent="Duplication impossible : stockage local indisponible."}};
+$("deleteProject").onclick=()=>{if(!confirm(`Supprimer définitivement le relevé « ${currentName()} » de cet appareil ?`))return;const id=projects.current;try{localStorage.removeItem(projectKey(id))}catch{}projects.list=projects.list.filter(p=>p.id!==id);if(!projects.list.length)addProject(emptyState(""),"Relevé 1");loadProject(projects.list[0].id);$("saveMsg").textContent="Relevé supprimé."};
 $("reportTitle").addEventListener("input",schedulePersist);
+// Rappel d'export : la sauvegarde exportée est la seule protection si l'appareil est perdu ou réinitialisé.
+function updateBackupStatus(){
+ const el=$("backupStatus"),hasData=rooms.some(r=>r.walls.some(w=>readNumber(w.length)!==null));
+ const days=lastExportAt?Math.floor((Date.now()-new Date(lastExportAt).getTime())/864e5):null;
+ el.textContent=lastExportAt?`Dernière sauvegarde exportée de ce relevé : le ${new Date(lastExportAt).toLocaleDateString("fr-FR")} (${days===0?"aujourd’hui":days===1?"hier":"il y a "+days+" jours"}).`:"Ce relevé n’a encore jamais été exporté.";
+ el.className=hasData&&(days===null||days>=14)?"notice":"muted";
+ if(hasData&&(days===null||days>=14))el.textContent+=" Pense à exporter une sauvegarde : si l’appareil est perdu ou réinitialisé, les données le sont aussi.";
+}
+$("exportData").onclick=()=>{try{lastExportAt=new Date().toISOString();const state=fullState(),data=JSON.stringify(state,null,1),blob=new Blob([data],{type:"application/json"}),a=document.createElement("a"),slug=currentName().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w-]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||"releve";a.href=URL.createObjectURL(blob);a.download=`metria-${slug}-${lastExportAt.slice(0,10)}.json`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);persist();$("saveMsg").textContent="Sauvegarde exportée. Conserve le fichier hors du navigateur (Fichiers, iCloud, e-mail…)."}catch(e){$("saveMsg").textContent="Export impossible : "+(e?.message||"erreur inconnue")}};
+$("importData").onclick=()=>$("importFile").click();
+$("importFile").addEventListener("change",async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;
+ flushPersist();const before=projects.current;let created=null;
+ try{
+  if(file.size>5e6)throw new Error("fichier trop volumineux");
+  const data=JSON.parse(await file.text());
+  if(!data||typeof data!=="object"||(!Array.isArray(data.rooms)&&!Array.isArray(data.walls)))throw new Error("ce fichier n’est pas une sauvegarde MÉTRIA");
+  let name=(typeof data.reportTitle==="string"&&data.reportTitle.trim())||file.name.replace(/\.json$/i,"");
+  if(projects.list.some(p=>p.name===name))name+=" (importé)";
+  created=addProject({...data,lastExportAt:data.lastExportAt??null},name);
+  persistReady=false;applyProjectState({...data,reportTitle:name});projects.current=created;persistReady=true;persist();
+  $("saveMsg").textContent=`Sauvegarde importée comme nouveau relevé « ${name} » (${rooms.length} pièce(s), ${tcGroups.length} calcul(s)).`;
+ }catch(err){
+  if(created){try{localStorage.removeItem(projectKey(created))}catch{}projects.list=projects.list.filter(p=>p.id!==created);try{saveIndex()}catch{}}
+  if(before)loadProject(before);
+  $("saveMsg").textContent="Import impossible : "+(err?.message||"fichier illisible")+". Les relevés existants sont conservés.";
+ }});
+$("reset").onclick=()=>{if(!confirm("Effacer définitivement tous les relevés de cet appareil (pièces, ouvertures, calculs) ? Pense à exporter une sauvegarde avant si besoin."))return;
+ try{projects.list.forEach(p=>localStorage.removeItem(projectKey(p.id)));[PROJECTS_KEY,STORAGE_KEY,...LEGACY_ROOM_KEYS,LEGACY_TC_KEY].forEach(k=>localStorage.removeItem(k))}catch{}
+ projects={current:null,list:[]};try{loadProject(addProject(emptyState(""),"Relevé 1"))}catch{applyProjectState(emptyState("Relevé 1"))}
+ $("saveMsg").textContent="Toutes les données ont été effacées de cet appareil."};
 tcReady=true;
 (function restore(){
- let msg="Aucune sauvegarde sur cet appareil : exemple de pièce chargé.";
+ let msg="";
  try{
-  const raw=storageGet(STORAGE_KEY);
-  if(raw){const data=JSON.parse(raw);applyState(data);tcLoadGroups(data.tc);msg="Données restaurées depuis cet appareil"+(data.savedAt?" (enregistrées le "+new Date(data.savedAt).toLocaleString("fr-FR")+")":"")+"."}
-  else{const legacy=LEGACY_ROOM_KEYS.map(storageGet).find(Boolean),legacyTc=storageGet(LEGACY_TC_KEY);if(legacy)applyState(JSON.parse(legacy));tcLoadGroups(legacyTc?JSON.parse(legacyTc):null);if(legacy||legacyTc)msg="Données d’une version précédente reprises."}
- }catch(e){rooms=exampleRooms();activeRoom=0;tcLoadGroups(null);msg="Sauvegarde locale illisible ("+(e?.message||"format inconnu")+") : exemple chargé. Elle sera remplacée à la prochaine saisie."}
- if(!tcGroups.length)tcLoadGroups(null);
- showActiveRoom();tcCalculate();persistReady=true;$("saveMsg").textContent=msg;
+  const idx=JSON.parse(storageGet(PROJECTS_KEY)||"null");
+  if(idx&&Array.isArray(idx.list)&&idx.list.length){
+   projects={current:idx.current,list:idx.list.filter(p=>p&&typeof p.id==="string").map(p=>({id:p.id,name:String(p.name||"Relevé").slice(0,120),updatedAt:p.updatedAt}))};
+   const id=projects.list.some(p=>p.id===projects.current)?projects.current:projects.list[0].id;
+   loadProject(id);msg=`Relevé « ${currentName()} » restauré (${projects.list.length} relevé(s) sur cet appareil).`;
+  }else{
+   // Première ouverture en V22 : reprise de la sauvegarde unique des versions précédentes.
+   const raw=storageGet(STORAGE_KEY),legacy=LEGACY_ROOM_KEYS.map(storageGet).find(Boolean),legacyTc=storageGet(LEGACY_TC_KEY);
+   let state=null;
+   if(raw)state=JSON.parse(raw);
+   else if(legacy||legacyTc){state=legacy?JSON.parse(legacy):emptyState("");state.tc=legacyTc?JSON.parse(legacyTc):null}
+   if(state){applyProjectState(state);const st=fullState();const name=(st.reportTitle||"").trim()||"Relevé 1";const id=addProject(st,name);projects.current=id;persistReady=true;persist();msg="Données de la version précédente reprises dans le relevé « "+name+" »."}
+   else{const ex={...emptyState("Exemple"),rooms:exampleRooms()};const id=addProject(ex,"Exemple");loadProject(id);msg="Aucune sauvegarde sur cet appareil : relevé d’exemple chargé."}
+  }
+ }catch(e){
+  try{applyProjectState({...emptyState("Exemple"),rooms:exampleRooms()});const id=addProject(fullState(),"Exemple");projects.current=id}catch{}
+  msg="Sauvegarde locale illisible ("+(e?.message||"format inconnu")+") : relevé d’exemple chargé.";
+ }
+ persistReady=true;renderProjectSelect();updateBackupStatus();showActiveRoom();tcCalculate();$("saveMsg").textContent=msg;
  try{localStorage.setItem("metria-lab-probe","1");localStorage.removeItem("metria-lab-probe")}catch{$("saveMsg").textContent=msg+" Attention : le stockage local est indisponible dans ce navigateur (navigation privée ?) ; rien ne sera conservé. Exporte une sauvegarde."}
 })();
 // ---- Application installable et hors ligne ----
