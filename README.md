@@ -1,6 +1,6 @@
-# MÉTRIA Web (V23)
+# MÉTRIA Web (V24)
 
-Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes des murs, du sol et du plafond, consommations de produits et liste d'achat. Les résultats sont indicatifs : ils ne remplacent ni un relevé sur place ni un devis. Le cahier des charges de référence est le **V35** (`docs/`). L'application iOS avec relevé LiDAR est prévue plus tard ; elle reprendra les règles de calcul validées ici.
+Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes des murs, du sol et du plafond, consommations de produits et liste d'achat. Les résultats sont indicatifs : ils ne remplacent ni un relevé sur place ni un devis. Le cahier des charges de référence est le **V36** (`docs/`). L'application iOS avec relevé LiDAR est prévue plus tard ; elle reprendra les règles de calcul validées ici.
 
 **Adresse :** https://willymrs.github.io/metria-laboratoire-web/ — sur iPhone, ouvre-la dans Safari puis Partager → « Sur l'écran d'accueil » pour l'utiliser hors ligne et éviter l'effacement automatique des données.
 
@@ -12,7 +12,7 @@ Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes d
 - **Linéaires et annexes** : périmètre et plinthes (périmètre moins les ouvertures au sol), embrasures (profondeur × (2 × hauteur + largeur), sans l'appui), portes à peindre (1 ou 2 faces) et huisseries (mètres linéaires). Embrasures et portes peuvent faire l'objet d'un calcul de consommation.
 - **Consommations** : plusieurs calculs, chacun portant sur une pièce ou tout le logement, et sur les murs, le plafond, les murs et le plafond, le sol, les embrasures ou les portes à peindre (ou une surface libre). Bibliothèque de produits sourcés et datés ; un résultat sans donnée confirmée, sourcée et datée est signalé « donnée de test ».
 - **Liste d'achat** : besoins additionnés par produit, choix des formats (coût minimal si tous les prix sont connus, sinon reliquat minimal) et total matière indicatif.
-- **Export PDF** : fichier PDF généré sur l'appareil, avec la synthèse du logement, le plan et le détail de chaque pièce, les calculs, la liste d'achat et les sources. Il est téléchargé sur PC et partagé ou enregistré dans Fichiers sur iPhone, y compris dans l'app installée et hors ligne. Bibliothèques utilisées : jsPDF et html2canvas (licence MIT, copiées dans `vendor/`).
+- **Export PDF** : fichier PDF vectoriel généré sur l'appareil (texte sélectionnable, plans nets, environ 5 Ko par page), avec la synthèse du logement, le plan et le détail de chaque pièce, les calculs, la liste d'achat et les sources. Il est téléchargé sur PC et partagé ou enregistré dans Fichiers sur iPhone, y compris dans l'app installée et hors ligne. Bibliothèque : jsPDF (licence MIT, copiée dans `vendor/`).
 - **Données** : enregistrement automatique sur l'appareil, export / import d'une sauvegarde par relevé (fichier JSON ; un import crée un nouveau relevé), rappel d'export après 14 jours, fonctionnement hors ligne. Aucun compte, aucun serveur, aucune synchronisation.
 
 ## Fichiers
@@ -22,7 +22,7 @@ Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes d
 | `metria-core.js` | Moteur de calcul, sans affichage, testé |
 | `catalogue.js` | Bibliothèque produits et tarifs relevés |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installation et fonctionnement hors ligne |
-| `vendor/` | Bibliothèques de génération du PDF (jsPDF 2.5.1, html2canvas 1.4.1, licence MIT) |
+| `vendor/` | Bibliothèque de génération du PDF (jsPDF 2.5.1, licence MIT) |
 | `tests/` | Tests du moteur de calcul (`npm test`) et 33 scénarios dans le navigateur (`tests/e2e/`, `npm run e2e`), lancés par GitHub Actions sous Chromium et WebKit |
 | `SCENARIOS_DE_TEST.md` | Essais manuels sur PC et iPhone |
 | `docs/` | Cahiers des charges (PDF et HTML) |

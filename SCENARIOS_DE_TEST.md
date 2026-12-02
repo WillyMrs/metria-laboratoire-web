@@ -1,10 +1,10 @@
-# MÉTRIA Web V23 — scénarios de test
+# MÉTRIA Web V24 — scénarios de test
 
-Référence : cahier des charges de MÉTRIA Web V35 (§10 critères d'acceptation, §11 inventaire).
+Référence : cahier des charges de MÉTRIA Web V36 (§10 critères d'acceptation, §11 inventaire).
 
 Ces 33 scénarios sont joués automatiquement dans deux navigateurs, Chromium et WebKit (le moteur de Safari), sur PC et en émulation iPhone, par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
 
-Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'accueil (25) et le mode avion (26). Ces deux scénarios ont été validés sur iPhone le 2 décembre 2026. L'inventaire des fonctions figure au §11 du cahier des charges V35.
+Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'accueil (25) et le mode avion (26). Ces deux scénarios ont été validés sur iPhone le 2 décembre 2026. L'inventaire des fonctions figure au §11 du cahier des charges V36.
 
 ## Scénarios d'acceptation (§10)
 
@@ -34,7 +34,7 @@ Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'acc
 24. **Transfert PC → iPhone** : exporter sur le PC, envoyer le fichier sur l'iPhone (e-mail, iCloud), l'importer. Attendu : relevé identique.
 25. **Installation iPhone** : Safari → Partager → « Sur l'écran d'accueil ». Ouvrir depuis l'icône. Attendu : icône MÉTRIA, plein écran, données présentes.
 26. **Hors ligne** : après une première ouverture, mode avion, rouvrir l'application. Attendu : l'outil se charge et calcule.
-27. **Export PDF** : nom du relevé « Essai », puis « Exporter en PDF ». Attendu : un fichier « METRIA - Essai - date.pdf » contenant la synthèse du logement, chaque pièce avec son plan, ses murs, ses ouvertures, le sol et le plafond, les calculs, la liste d'achat et les sources. Sur PC, le fichier est téléchargé. Sur iPhone, y compris dans l'app installée, le menu de partage s'ouvre (« Enregistrer dans Fichiers », Mail…) ; s'il ne s'ouvre pas tout seul, le bouton « Partager / enregistrer le PDF » apparaît.
+27. **Export PDF** : nom du relevé « Essai », puis « Exporter en PDF ». Attendu : un fichier PDF vectoriel « METRIA - Essai - date.pdf » (texte sélectionnable, quelques Ko par page) contenant la synthèse du logement, chaque pièce avec son plan, ses murs, ses ouvertures, le sol et le plafond, les calculs, la liste d'achat et les sources. Sur PC, le fichier est téléchargé. Sur iPhone, y compris dans l'app installée, le menu de partage s'ouvre (« Enregistrer dans Fichiers », Mail…) ; s'il ne s'ouvre pas tout seul, le bouton « Partager / enregistrer le PDF » apparaît.
 28. **Valeurs inhabituelles** : pièce 420 × 360 (saisie en cm par erreur). Attendu : alerte « longueur de 420 m inhabituelle (saisie en cm ?) », statut « Complet, à contrôler » ; aucune alerte pour 4,20 × 3,60.
 29. **Dupliquer une pièce** : pièce « Chambre » avec une porte, « Dupliquer ». Attendu : « Chambre (copie) » avec les mêmes murs, ouvertures et surfaces.
 30. **Plusieurs relevés** : nommer le relevé « Chantier A », « + Nouveau relevé » nommé « Chantier B » (3 × 3), revenir à A puis à B. Attendu : chaque relevé retrouve ses propres données ; « Dupliquer » crée « Chantier B (copie) » ; « Supprimer » l'enlève ; après actualisation, le dernier relevé ouvert est restauré.
