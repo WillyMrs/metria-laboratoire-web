@@ -2,7 +2,9 @@
 
 Référence : cahier des charges de MÉTRIA Web V32 (§10 critères d'acceptation, §11 inventaire).
 
-Les règles de calcul sont aussi couvertes par des tests automatiques (`node --test`, lancés par GitHub Actions à chaque modification). Les scénarios ci-dessous servent aux essais manuels sur PC Windows et sur iPhone : l'inventaire des fonctions figure au §11 du cahier des charges V32.
+Ces 26 scénarios sont joués automatiquement dans un navigateur (Chromium, PC et émulation iPhone) par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
+
+Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'accueil (25) et le mode avion (26). Ces deux scénarios ont été validés sur iPhone le 2 décembre 2026. L'inventaire des fonctions figure au §11 du cahier des charges V32.
 
 ## Scénarios d'acceptation (§10)
 
