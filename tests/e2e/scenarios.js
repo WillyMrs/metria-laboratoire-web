@@ -251,8 +251,8 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  // 35 : ouvertures de plafond
  step=35;
  await p.fill('#ceilingOpenings','1,5');const c35=await t('ceilingArea'),f35=await t('floorArea'),i35=await t('floorInfo');
- await p.fill('#ceilingOpenings','20');const c35b=await t('ceilingArea');await p.fill('#ceilingOpenings','');
- check(35,'Ouvertures de plafond',f35==='9,00 m²'&&c35==='7,50 m²'&&i35.includes('1,50 m² d’ouvertures de plafond déduits')&&c35b==='Non calculable',`sol ${f35}, plafond ${c35} avec 1,5 m² de trémie ; 20 m² → ${c35b}`);
+ await p.fill('#ceilingOpenings','20');const c35b=await t('ceilingArea');await p.fill('#ceilingOpenings','abc');const c35c=await t('ceilingArea'),i35c=await t('floorInfo');await p.fill('#ceilingOpenings','');
+ check(35,'Ouvertures de plafond',f35==='9,00 m²'&&c35==='7,50 m²'&&i35.includes('1,50 m² d’ouvertures de plafond déduits')&&c35b==='Non calculable'&&c35c==='Non calculable'&&i35c.includes('illisible'),`sol ${f35}, plafond ${c35} avec 1,5 m² de trémie ; 20 m² → ${c35b} ; « abc » → ${c35c}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);

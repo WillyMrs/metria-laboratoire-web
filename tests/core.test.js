@@ -116,6 +116,8 @@ test("plafond : trémie déduite du plafond, jamais du sol", () => {
   near(fc.floor, 20); near(fc.ceiling, 18.5);
   assert.equal(C.floorAndCeiling(rect(5, 4), "25").ceiling, null);
   assert.equal(C.floorAndCeiling(rect(5, 4), "").ceiling, 20);
+  const bad = C.floorAndCeiling(rect(5, 4), "abc");
+  assert.equal(bad.ceiling, null); assert.match(bad.ceilingReason, /illisible/); near(bad.floor, 20);
   const r = { ...room(rect(5, 4)), ceilingOpenings: "2" };
   near(C.partArea(r, "ceiling").area, 18);
 });

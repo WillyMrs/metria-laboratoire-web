@@ -139,6 +139,7 @@
     if (sloped) return { floor, ceiling: null, gap: c.gap, ceilingReason: "plafond en pente (mur rampant) : surface de plafond non calculée." };
     // Trémies et autres ouvertures de plafond (m²), facultatives : déduites du plafond, jamais du sol.
     const t = readNumber(ceilingOpenings);
+    if (t === null && String(ceilingOpenings ?? "").trim() !== "") return { floor, ceiling: null, gap: c.gap, ceilingReason: "surface d’ouvertures de plafond illisible : saisis un nombre en m²." };
     if (t !== null && t < 0) return { floor, ceiling: null, gap: c.gap, ceilingReason: "surface d’ouvertures de plafond invalide." };
     if (t !== null && t >= floor) return { floor, ceiling: null, gap: c.gap, ceilingReason: "les ouvertures de plafond dépassent la surface du plafond." };
     return { floor, ceiling: floor - (t || 0), ceilingDeduct: t || 0, gap: c.gap, ceilingReason: null };
