@@ -13,7 +13,7 @@ jobs:
           node-version: 20
       - run: node --test
   scenarios:
-    name: Scénarios dans le navigateur (26)
+    name: Scénarios dans le navigateur (27)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

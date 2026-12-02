@@ -1,10 +1,10 @@
-# MÉTRIA Web V20 — scénarios de test
+# MÉTRIA Web V21 — scénarios de test
 
-Référence : cahier des charges de MÉTRIA Web V32 (§10 critères d'acceptation, §11 inventaire).
+Référence : cahier des charges de MÉTRIA Web V33 (§10 critères d'acceptation, §11 inventaire).
 
-Ces 26 scénarios sont joués automatiquement dans un navigateur (Chromium, PC et émulation iPhone) par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
+Ces 27 scénarios sont joués automatiquement dans un navigateur (Chromium, PC et émulation iPhone) par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
 
-Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'accueil (25) et le mode avion (26). Ces deux scénarios ont été validés sur iPhone le 2 décembre 2026. L'inventaire des fonctions figure au §11 du cahier des charges V32.
+Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'accueil (25) et le mode avion (26). Ces deux scénarios ont été validés sur iPhone le 2 décembre 2026. L'inventaire des fonctions figure au §11 du cahier des charges V33.
 
 ## Scénarios d'acceptation (§10)
 
@@ -34,3 +34,4 @@ Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'acc
 24. **Transfert PC → iPhone** : exporter sur le PC, envoyer le fichier sur l'iPhone (e-mail, iCloud), l'importer. Attendu : relevé identique.
 25. **Installation iPhone** : Safari → Partager → « Sur l'écran d'accueil ». Ouvrir depuis l'icône. Attendu : icône MÉTRIA, plein écran, données présentes.
 26. **Hors ligne** : après une première ouverture, mode avion, rouvrir l'application. Attendu : l'outil se charge et calcule.
+27. **Export PDF** : titre « Essai », puis « Exporter en PDF ». Attendu : fenêtre d'impression avec un document contenant la synthèse du logement, chaque pièce avec son plan, ses murs, ses ouvertures, le sol et le plafond, les calculs, la liste d'achat et les sources. Le nom de fichier proposé est « MÉTRIA - Essai - date ». Sur iPhone : Partager, puis « Enregistrer dans Fichiers » donne un PDF.

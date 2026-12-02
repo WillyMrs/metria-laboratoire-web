@@ -1,4 +1,4 @@
-// Exécution automatisée des 26 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 27 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const {chromium,devices}=require('playwright');
@@ -122,6 +122,14 @@ const results=[];const check=(n,name,ok,detail='')=>{results.push({n,name,ok:!!o
  await p.selectOption('#tcGroupSelect','0');
  const g22={product:await p.inputValue('#tcProduct'),support:await p.inputValue('#tcSupport'),part:await p.inputValue('#tcAreaPart')};
  check(22,'Changement de calcul',g22.product==='METRIA-PT-SIK-ALPHA-CLASSIC-MAT'&&g22.part==='walls'&&g22.support!=='',JSON.stringify(g22));
+ // 27 : export PDF (document imprimable)
+ await p.fill('#reportTitle','Essai automatique');
+ await p.evaluate(()=>{window.__printed=0;window.print=()=>{window.__printed++}});
+ await p.click('#exportPdf');
+ const rep27=await p.evaluate(()=>({printed:window.__printed,title:document.title,h1:document.querySelector('#report h1')?.textContent,sections:[...document.querySelectorAll('#report h2')].map(h=>h.textContent),plans:document.querySelectorAll('#report .r-plan svg').length,text:document.getElementById('report').textContent}));
+ await p.emulateMedia({media:'print'});const pdf=await p.pdf({format:'A4',printBackground:true});await p.emulateMedia({media:'screen'});
+ const pdfPath=DIR+'export.pdf';fs.writeFileSync(pdfPath,pdf);const pages=(pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g)||[]).length;
+ check(27,'Export PDF',rep27.printed===1&&rep27.h1==='Essai automatique'&&/^MÉTRIA - Essai automatique - \d{4}-\d{2}-\d{2}$/.test(rep27.title)&&['Synthèse du logement','Pièce 1','Calculs de consommation','Liste d’achat','Sources des données produits'].every(x=>rep27.sections.includes(x))&&rep27.plans===1&&rep27.text.includes('Alpha Classic Mat (2 calculs)')&&rep27.text.includes('15,12 m²')&&pages>=1&&pdf.length>20000,`titre de fichier « ${rep27.title} », sections ${rep27.sections.join(' / ')}, ${rep27.plans} plan(s), PDF ${pages} page(s), ${Math.round(pdf.length/1024)} Ko`);
  // 23
  await p.waitForTimeout(400);const ref23=await t('shoppingList');
  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#exportData')]);const file=DIR+'scen-export.json';await dl.saveAs(file);
@@ -158,5 +166,5 @@ const results=[];const check=(n,name,ok,detail='')=>{results.push({n,name,ok:!!o
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==26||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==27||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{console.error('ARRÊT',e.message);process.exit(1)});
