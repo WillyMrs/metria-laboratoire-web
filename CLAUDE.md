@@ -1,6 +1,6 @@
 # MÉTRIA Web — guide de reprise pour une session Claude
 
-Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savoir pour reprendre le projet sans l'historique des sessions précédentes. Référence fonctionnelle complète : `docs/cahier-des-charges-metria-web-V51.html` (et le PDF associé), en particulier §12 (reste à faire) et §15 (reprise).
+Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savoir pour reprendre le projet sans l'historique des sessions précédentes. Référence fonctionnelle complète : `docs/cahier-des-charges-metria-web-V52.html` (et le PDF associé), en particulier §12 (reste à faire) et §15 (reprise).
 
 ## Le projet en bref
 - Outil Web de métrage et de quantitatif (peinture, enduits, primaires) : pièces, murs, ouvertures, surfaces nettes, sol, plafond, linéaires, consommations, liste d'achat, export PDF.
@@ -53,7 +53,7 @@ Dans l'environnement cloud de Claude, seul Chromium est installé (ne pas lancer
 1. Partir de `main` à jour, travailler sur une branche dédiée.
 2. Logique de calcul → `metria-core.js` + tests dans `tests/core.test.js`. Interface → `index.html` (structure, CSS) et `js/*.js` (comportement).
 3. Nouvelle fonction visible → ajouter un scénario dans `tests/e2e/scenarios.js` (incrémenter le nombre attendu `results.length!==N` et l'en-tête) et dans `SCENARIOS_DE_TEST.md`.
-4. Nouvelle version : incrémenter le numéro (« V38 ») dans `<title>`, `.sub` de l'en-tête, pied de page, texte « Document généré par MÉTRIA Web Vxx » du PDF, et `CACHE` dans `sw.js`.
+4. Nouvelle version : incrémenter le numéro (« V39 ») dans `<title>`, `.sub` de l'en-tête, pied de page, texte « Document généré par MÉTRIA Web Vxx » du PDF, et `CACHE` dans `sw.js`.
 5. Mettre à jour `README.md` et produire un nouveau cahier des charges `docs/cahier-des-charges-metria-web-Vnn.html` + PDF (copier le précédent, modifier les sections, ajouter l'historique §14 ; PDF généré avec Playwright `page.pdf`, A4, en-tête et pied de page).
 6. Lancer `node --test` et les scénarios Chromium avant de pousser ; ouvrir une PR vers `main` ; attendre que les 3 vérifications GitHub soient vertes (moteur, Chromium, WebKit).
 7. **Fusion autorisée en continu** (accord de l'utilisateur du 4 décembre 2026) : fusionner soi-même la PR dès que les 3 vérifications sont vertes, sans attendre de « fusionne ». Après fusion, vérifier le titre de la page en ligne et le dire à l'utilisateur.
@@ -72,6 +72,8 @@ Dans l'environnement cloud de Claude, seul Chromium est installé (ne pas lancer
 - Nom de fichier téléchargé avec accents → Chromium le remplace par « download » : noms de fichiers sans accents.
 - PDF : polices standard (WinAnsi) ; `pdfText()` remplace les caractères hors Latin-1 (espaces fines de `toLocaleString`, flèches, coches).
 - Transfert entre appareils : « Envoyer ce relevé » (`sendBackup`, `js/releves.js`) ouvre la feuille de partage (`navigator.share` avec un fichier JSON), sinon télécharge le fichier ; l'annulation du partage ne marque pas le relevé comme sauvegardé. Rappel en haut de page (`#backupBanner`) : relevé jamais sauvegardé depuis 2 jours ou dernière sauvegarde de plus de 14 jours, reporté 3 jours par « Plus tard » (clé `metria-rappel-v1`). Pas de base de données : étape 2 possible plus tard (service hébergé en Europe, connexion par e-mail, stockage local conservé), à décider avec l'utilisateur (RGPD).
+- Liste « Produit » : deux groupes (`optgroup`) « Prix connu » (au moins un format avec prix dans `tcPriceCatalog`, mention « prix partiels » si des formats n'en ont pas) et « Prix non connu » ; une seule liste pour ne pas avoir deux sélections concurrentes.
+- Versions des documents : ne jamais remplacer globalement « Vnn » dans le cahier des charges (l'historique §14 a déjà été abîmé ainsi, corrigé en V52) ; remplacer des phrases précises.
 - Safari efface le `localStorage` d'un site non ouvert depuis 7 jours, sauf app installée : d'où le rappel d'export.
 - Annulation : pile de 8 instantanés (`undoStack`, clé locale `metria-annuler-v1`, conservée après rechargement), copie profonde (`JSON.parse(JSON.stringify(...))`) sinon les tableaux de murs sont partagés ; `snapshot()` avant l'action, `showUndo(message)` l'empile.
 - Changer de relevé : lire la valeur du `select` **avant** `flushPersist()` (qui reconstruit la liste).

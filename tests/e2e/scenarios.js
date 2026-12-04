@@ -1,4 +1,4 @@
-// Exécution automatisée des 43 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 44 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const PW=require('playwright'),{devices}=PW;
@@ -339,6 +339,14 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  await p.click('#bannerLater');const bannerLater=await p.$eval('#backupBanner',b=>b.classList.contains('hidden'));
  await p.reload();await p.waitForTimeout(500);const bannerStays=await p.$eval('#backupBanner',b=>b.classList.contains('hidden'));
  check(43,'Envoyer ce relevé et rappel',banner0&&cancelled43.startsWith('Envoi annulé')&&statusAfterCancel.includes('jamais')&&shared&&shared.type==='application/json'&&/^metria-chantier-essai-\d{4}-\d{2}-\d{2}\.json$/.test(shared.name)&&json43&&json43.app==='metria-web'&&json43.rooms.length>=1&&sentMsg.startsWith('Relevé envoyé')&&statusSent.includes('aujourd’hui')&&/^metria-chantier-essai-/.test(dl43.suggestedFilename())&&fallbackMsg.includes('partage n’est pas disponible')&&banner1&&bannerText.includes('jamais')&&bannerLater&&bannerStays,`rappel absent sur relevé neuf ${banner0} ; annulé « ${cancelled43.slice(0,20)} » ; partagé ${shared&&shared.name} ; sans partage ${dl43.suggestedFilename()} ; rappel après 3 jours ${banner1}, reporté ${bannerLater}, reste masqué ${bannerStays}`);
+ // 44 : liste des produits groupée par prix connu / non connu
+ step=44;
+ const g44=await p.$$eval('#tcProduct optgroup',gs=>gs.map(g=>({label:g.label,ids:[...g.querySelectorAll('option')].map(o=>o.value),texts:[...g.querySelectorAll('option')].map(o=>o.textContent)})));
+ const pc44=await p.evaluate(()=>Object.fromEntries(tcCatalog.map(x=>[x.id,Object.keys(tcPriceCatalog[x.id]?.prices||{}).length])));
+ const k44=g44.find(g=>g.label==='Prix connu'),u44=g44.find(g=>g.label==='Prix non connu');
+ const ok44=g44.length===2&&k44&&u44&&k44.ids.every(i=>pc44[i]>0)&&u44.ids.every(i=>!pc44[i])&&k44.ids.length+u44.ids.length===Object.keys(pc44).length&&k44.ids.includes('METRIA-EN-TOUPRET-GF2')&&k44.texts.some(t=>t.includes('Cachet Bleu')&&t.includes('prix partiels'))&&!k44.texts.find(t=>t.startsWith('GF2')).includes('partiels');
+ await p.selectOption('#tcProduct',u44.ids[0]);const v44=await p.inputValue('#tcProduct');await p.selectOption('#tcProduct','');
+ check(44,'Produits groupés par prix',ok44&&v44===u44.ids[0],`groupes ${g44.map(g=>g.label+' ('+g.ids.length+')').join(', ')} ; sélection d’un produit sans prix ${v44===u44.ids[0]}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
@@ -348,5 +356,5 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==43||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==44||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);console.error(`ARRÊT pendant le scénario ${step} [${ENGINE}] :`,e.message);process.exit(1)});

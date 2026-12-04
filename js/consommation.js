@@ -54,7 +54,10 @@ function tcApplyProduct(product){
  tcGet("tcVerified").checked=!!product.verified;
  tcRenderProductInfo(product);
 }
-(function tcInitProducts(){const select=tcGet("tcProduct");tcCatalog.forEach(product=>{const option=document.createElement("option");option.value=product.id;option.textContent=product.name+" — "+product.manufacturer+" ("+product.category+")";select.append(option)})})();
+// Liste des produits en deux groupes : prix relevé (au moins un format) / prix non connu ; « prix partiels » si des formats n'ont pas de prix.
+(function tcInitProducts(){const select=tcGet("tcProduct"),known=document.createElement("optgroup"),unknown=document.createElement("optgroup");known.label="Prix connu";unknown.label="Prix non connu";
+ tcCatalog.forEach(product=>{const prices=tcPriceCatalog[product.id]?.prices||{},n=(product.packages||[]).filter(p=>prices[p]).length,option=document.createElement("option");option.value=product.id;option.textContent=product.name+" — "+product.manufacturer+" ("+product.category+")"+(n&&n<(product.packages||[]).length?" · prix partiels":"");(n?known:unknown).append(option)});
+ [known,unknown].forEach(g=>{if(g.children.length)select.append(g)})})();
 function tcShow(kind,lines){const r=tcGet("tcResult");r.className="notice "+kind;r.replaceChildren(...lines.map(t=>{const d=document.createElement("div");d.textContent=t;return d}))}
 // ---- Plusieurs calculs de consommation (groupes) et liste d'achat ----
 const TC_FIELDS=tcIds.filter(id=>id!=="tcAreaMode");
