@@ -1,4 +1,4 @@
-// Exécution automatisée des 36 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 37 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const PW=require('playwright'),{devices}=PW;
@@ -79,7 +79,7 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  const scope11=await p.inputValue('#tcAreaScope'),part11=await p.inputValue('#tcAreaPart');
  const r11a=await t('tcResult');await p.fill('[data-i="0"][data-k="length"]','5');const r11b=await t('tcResult');await p.fill('[data-i="0"][data-k="length"]','4,2');
  const visibleTc=await p.$$eval('#productCalcPanel > .grid input, #productCalcPanel > .grid select',els=>els.filter(e=>e.offsetParent!==null).length);
- check(11,'Consommation catalogue',visibleTc===5&&!open11&&sum11.includes('✓ sourcé le')&&part11==='walls'&&scope11!=='manual'&&r11a.includes('Surface : 37,31 m²')&&r11b.includes('Surface : 39,31 m²'),`données techniques repliées ${!open11}, ${visibleTc} champs visibles, surface ${r11a.match(/Surface : [^)]*\)/)?.[0]} puis ${r11b.match(/Surface : [^)]*\)/)?.[0]}`);
+ check(11,'Consommation catalogue',visibleTc===6&&!open11&&sum11.includes('✓ sourcé le')&&part11==='walls'&&scope11!=='manual'&&r11a.includes('Surface : 37,31 m²')&&r11b.includes('Surface : 39,31 m²'),`données techniques repliées ${!open11}, ${visibleTc} champs visibles, surface ${r11a.match(/Surface : [^)]*\)/)?.[0]} puis ${r11b.match(/Surface : [^)]*\)/)?.[0]}`);
  // 12
  step=12;
  await p.click('#addRoom');await p.selectOption('#roomSelect','0');await p.selectOption('#tcAreaScope','home');
@@ -261,6 +261,13 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  fs.writeFileSync(DIR+'scen-scan-bad.json','{"app":"metria-scan","schema":1,"rooms":[{"name":"X","corners":[[0,0],[1,0]]}]}');await p.setInputFiles('#importFile',DIR+'scen-scan-bad.json');await p.waitForTimeout(300);
  const bad36=await t('saveMsg'),still36=await p.$$eval('#roomSelect option',o=>o.length);
  check(36,'Import scan',m36.includes('Exemple de relevé scanné')&&m36.includes('hauteur sous plafond absente')&&n36.length===2&&net36==='41,93 m²'&&fl36==='20,00 m²'&&bad36.startsWith('Import impossible')&&still36===2,`pièces ${n36.join(', ')} ; salon net ${net36}, sol ${fl36} ; refus : « ${bad36.slice(0,60)} »`);
+ // 37 : coefficient de perte optionnel
+ step=37;
+ await p.click('#reset');await p.fill('#rectLength','4');await p.fill('#rectWidth','3');await p.click('#applyRect');
+ await p.selectOption('#tcProduct','METRIA-PT-SIK-ALPHA-CLASSIC-MAT');await p.selectOption('#tcSupport',{index:1});
+ const q37=x=>{const m=x.match(/Consommation théorique : ([\d\s\u202f\u00a0,]+) /);return m?parseFloat(m[1].replace(/[\s\u202f\u00a0]/g,'').replace(',','.')):null};
+ const a37=await t('tcResult');await p.fill('#tcLoss','10');const b37=await t('tcResult');await p.fill('#tcLoss','abc');const c37=await t('tcResult');await p.fill('#tcLoss','');const d37=await t('tcResult');
+ check(37,'Coefficient de perte',a37.includes('Aucun coefficient de perte ajouté')&&q37(a37)>0&&Math.abs(q37(b37)-q37(a37)*1.1)<0.011&&b37.includes('+ 10 % de perte')&&b37.includes('Perte de 10,00 %')&&c37.includes('illisible')&&q37(d37)===q37(a37),`sans perte ${q37(a37)} → 10 % ${q37(b37)} ; « abc » : ${c37.slice(0,60)} ; retour ${q37(d37)}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
@@ -270,5 +277,5 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==36||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==37||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);console.error(`ARRÊT pendant le scénario ${step} [${ENGINE}] :`,e.message);process.exit(1)});

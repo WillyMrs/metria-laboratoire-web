@@ -296,6 +296,12 @@
       formula = `${f(area)} m² × ${sh(yieldValue)} ${unit}/m²/mm × ${sh(thickness)} mm`;
     }
     if (!Number.isFinite(required) || required <= 0) return bad("invalid", "résultat de consommation invalide.");
+    // Coefficient de perte : option explicite par calcul, jamais implicite (vide ou 0 = aucune perte).
+    const lossText = String(g.loss ?? "").trim(), lossRaw = readNumber(g.loss);
+    if (lossText !== "" && lossRaw === null) return bad("invalid", "le pourcentage de perte est illisible.");
+    if (lossRaw !== null && (lossRaw < 0 || lossRaw > 100)) return bad("invalid", "le pourcentage de perte doit être compris entre 0 et 100.");
+    const loss = lossRaw ? lossRaw : null, baseRequired = required;
+    if (loss) { required = baseRequired * (1 + loss / 100); formula += ` + ${sh(loss)} % de perte`; }
     const pricesOk = !!g.pricesVerified && !!String(g.priceSource || "").trim();
     const packages = parsePackages(g.packs, g.prices, pricesOk);
     if (packages.some(p => { const m = p.label.match(/(kg|l)\s*$/i); return !m || m[1].toLowerCase() !== unit.toLowerCase(); })) return bad("invalid", `l’unité des conditionnements ne correspond pas à l’unité technique (${unit}).`, true);
@@ -303,7 +309,7 @@
     if (!g.verified) reasons.push("données techniques non confirmées");
     if (!String(g.source || "").trim()) reasons.push("source technique absente");
     if (!g.sourceDate) reasons.push("date de vérification absente");
-    return { state: "ok", area, areaLabel: resolved.label, required, unit, formula, reasons, reliable: !reasons.length, packages, pricesOk, hasPrices: hasPriceEntries(g.prices) };
+    return { state: "ok", area, areaLabel: resolved.label, required, baseRequired, loss, unit, formula, reasons, reliable: !reasons.length, packages, pricesOk, hasPrices: hasPriceEntries(g.prices) };
   }
 
   /** Liste d'achat : regroupe les besoins d'un même produit (mêmes formats et tarifs) avant d'optimiser l'achat. */

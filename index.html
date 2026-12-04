@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#30204f">
-<title>MÉTRIA — Métrage V26</title>
+<title>MÉTRIA — Métrage V27</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MÉTRIA">
 <link rel="manifest" href="manifest.webmanifest">
@@ -65,7 +65,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </style>
 </head>
 <body>
-<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V26</div></div><span class="status">Outil Web</span></header>
+<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V27</div></div><span class="status">Outil Web</span></header>
 <main>
 <section class="intro"><h1>Mesurer un logement</h1><p>Ajoute les pièces, saisis les murs et les ouvertures : surfaces, quantités et liste d’achat se calculent automatiquement.</p></section>
 <section class="panel projectbar">
@@ -143,6 +143,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 <label id="tcAreaPartWrap">Partie<select id="tcAreaPart"><option value="walls">Murs (surface nette)</option><option value="ceiling">Plafond</option><option value="wallsCeiling">Murs + plafond</option><option value="floor">Sol</option><option value="reveals">Embrasures</option><option value="doors">Portes à peindre</option></select></label>
 <label id="tcAreaWrap" class="hidden">Surface (m²)<input id="tcArea" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 42"></label>
 <label id="tcCoatsWrap">Nombre de couches<input id="tcCoats" type="text" inputmode="numeric" autocomplete="off" value="2"></label>
+<label id="tcLossWrap">Perte / chutes (%) — facultatif<input id="tcLoss" type="text" inputmode="decimal" autocomplete="off" placeholder="Vide = aucune perte"><small class="muted">Jamais ajoutée sans ta saisie ; affichée dans le résultat et le PDF.</small></label>
 <label id="tcThicknessWrap" class="hidden">Épaisseur moyenne (mm)<input id="tcThickness" type="text" inputmode="decimal" autocomplete="off" placeholder="Pour les enduits"><small id="tcThicknessHint" class="muted"></small></label>
 </div>
 <details id="tcTech" class="tech"><summary><b>Données techniques</b> <span id="tcTechSummary" class="muted"></span></summary>
@@ -186,7 +187,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </section>
 </aside>
 </div>
-<div class="footer">MÉTRIA Web V26 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
+<div class="footer">MÉTRIA Web V27 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toastMsg"></span><button class="secondary" id="toastUndo">Annuler</button></div>
 </main>
 <section id="report" class="report" aria-hidden="true"></section>
@@ -334,7 +335,7 @@ function applyState(input){if(input&&typeof input==="object")$("reportTitle").va
 let persistTimer=null,persistReady=false;
 const storageGet=k=>{try{return localStorage.getItem(k)}catch{return null}};
 function schedulePersist(){if(!persistReady)return;clearTimeout(persistTimer);persistTimer=setTimeout(persist,300)}
-const tcIds=["tcProduct","tcAreaScope","tcAreaPart","tcArea","tcSupport","tcCompatible","tcBasis","tcApplication","tcYield","tcUnit","tcCoats","tcThickness","tcPacks","tcPrices","tcPriceSource","tcPricesVerified","tcSource","tcSourceDate","tcVerified"];
+const tcIds=["tcProduct","tcAreaScope","tcAreaPart","tcArea","tcSupport","tcCompatible","tcBasis","tcApplication","tcYield","tcUnit","tcCoats","tcThickness","tcLoss","tcPacks","tcPrices","tcPriceSource","tcPricesVerified","tcSource","tcSourceDate","tcVerified"];
 const tcGet=id=>document.getElementById(id);
 const tcNumber=id=>readNumber(tcGet(id).value);
 const tcFindProduct=()=>tcCatalog.find(item=>item.id===tcGet("tcProduct").value)||null;
@@ -368,7 +369,7 @@ function tcSetSupports(product,selected=""){
  supports.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;control.append(option)});
  control.disabled=!supports.length;control.value=supports.includes(selected)?selected:"";tcGet("tcCompatible").value=supports.join(" ; ");
 }
-function tcClear(){tcSetSupports(null);tcGet("tcProduct").value="";tcGet("tcBasis").value="coverage";tcGet("tcApplication").value="coat";tcGet("tcYield").value="";tcGet("tcUnit").value="L";tcGet("tcCoats").value="2";tcGet("tcThickness").value="";tcGet("tcPacks").value="";tcGet("tcPrices").value="";tcGet("tcPriceSource").value="";tcGet("tcPricesVerified").checked=false;tcGet("tcSource").value="";tcGet("tcSourceDate").value="";tcGet("tcVerified").checked=false;tcRenderProductInfo(null)}
+function tcClear(){tcSetSupports(null);tcGet("tcProduct").value="";tcGet("tcBasis").value="coverage";tcGet("tcApplication").value="coat";tcGet("tcYield").value="";tcGet("tcUnit").value="L";tcGet("tcCoats").value="2";tcGet("tcThickness").value="";tcGet("tcLoss").value="";tcGet("tcPacks").value="";tcGet("tcPrices").value="";tcGet("tcPriceSource").value="";tcGet("tcPricesVerified").checked=false;tcGet("tcSource").value="";tcGet("tcSourceDate").value="";tcGet("tcVerified").checked=false;tcRenderProductInfo(null)}
 function tcApplyProduct(product){
  tcSetSupports(product);
  tcGet("tcBasis").value=product.basis;tcGet("tcApplication").value=product.application;
@@ -400,7 +401,7 @@ function tcRefreshScopeOptions(){
  if([...sel.options].some(o=>o.value===cur))sel.value=cur;else if(cur){const o=document.createElement("option");o.value=cur;o.textContent="Pièce supprimée";sel.append(o);sel.value=cur}
 }
 function tcRefreshGroupSelect(){const sel=tcGet("tcGroupSelect");sel.replaceChildren(...tcGroups.map((g,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=tcGroupLabel(i===tcActive?tcState():g,i);return o}));sel.value=String(tcActive);tcGet("tcDeleteGroup").disabled=tcGroups.length<=1}
-function tcNewGroup(){const room=rooms[activeRoom];return {id:tcNextId++,tcProduct:"",tcAreaScope:room?String(room.id):"home",tcAreaPart:"walls",tcArea:"",tcSupport:"",tcCompatible:"",tcBasis:"coverage",tcApplication:"coat",tcYield:"",tcUnit:"L",tcCoats:"2",tcThickness:"",tcPacks:"",tcPrices:"",tcPriceSource:"",tcPricesVerified:false,tcSource:"",tcSourceDate:"",tcVerified:false}}
+function tcNewGroup(){const room=rooms[activeRoom];return {id:tcNextId++,tcProduct:"",tcAreaScope:room?String(room.id):"home",tcAreaPart:"walls",tcArea:"",tcSupport:"",tcCompatible:"",tcBasis:"coverage",tcApplication:"coat",tcYield:"",tcUnit:"L",tcCoats:"2",tcThickness:"",tcLoss:"",tcPacks:"",tcPrices:"",tcPriceSource:"",tcPricesVerified:false,tcSource:"",tcSourceDate:"",tcVerified:false}}
 function tcState(){const data={id:tcGroups[tcActive]?.id??tcNextId++};TC_FIELDS.forEach(id=>data[id]=tcGet(id).type==="checkbox"?tcGet(id).checked:tcGet(id).value);return data}
 function tcCapture(){if(tcGroups[tcActive])tcGroups[tcActive]=tcState()}
 function tcApplyState(obj){
@@ -421,7 +422,7 @@ function tcLoadGroups(tc){
  tcGroups=list.length?list:[tcNewGroup()];tcActive=Math.max(0,Math.min(tcGroups.length-1,Number(tc?.active)||0));
  tcApplyState(tcGroups[tcActive]);tcGet("tcTech").open=!tcFindProduct();tcRefreshGroupSelect();
 }
-const toCore=g=>({product:g.tcProduct,basis:g.tcBasis,application:g.tcApplication,yield:g.tcYield,unit:g.tcUnit,coats:g.tcCoats,thickness:g.tcThickness,packs:g.tcPacks,prices:g.tcPrices,priceSource:g.tcPriceSource,pricesVerified:g.tcPricesVerified,source:g.tcSource,sourceDate:g.tcSourceDate,verified:g.tcVerified,support:g.tcSupport,compatible:g.tcCompatible});
+const toCore=g=>({product:g.tcProduct,basis:g.tcBasis,application:g.tcApplication,yield:g.tcYield,unit:g.tcUnit,coats:g.tcCoats,thickness:g.tcThickness,loss:g.tcLoss,packs:g.tcPacks,prices:g.tcPrices,priceSource:g.tcPriceSource,pricesVerified:g.tcPricesVerified,source:g.tcSource,sourceDate:g.tcSourceDate,verified:g.tcVerified,support:g.tcSupport,compatible:g.tcCompatible});
 function tcComputeGroup(g){captureRoom();const product=tcCatalog.find(x=>x.id===g.tcProduct)||null;const resolved=MetriaCore.resolveArea(g.tcAreaScope,g.tcAreaPart,rooms,g.tcArea);return {product,result:MetriaCore.computeConsumption(toCore(g),resolved,product)}}
 function tcUpdateView(){
  const basis=tcGet("tcBasis").value,application=tcGet("tcApplication").value,product=tcFindProduct(),manual=tcGet("tcAreaScope").value==="manual";
@@ -458,7 +459,7 @@ function tcCalculate(){
  else{
   const lines=[r.reliable?"Données techniques confirmées, sourcées et datées (vérifié le "+g.tcSourceDate+").":"DONNÉE DE TEST — résultat non fiable ("+r.reasons.join(", ")+")."];
   lines.push(`Surface : ${fmt(r.area)} m² (${r.areaLabel}).`);
-  lines.push(`Consommation théorique : ${fmt(r.required)} ${r.unit} (${r.formula}). Aucun coefficient de perte ajouté.`);
+  lines.push(`Consommation théorique : ${fmt(r.required)} ${r.unit} (${r.formula}). ${r.loss?`Perte de ${fmt(r.loss)} % ajoutée à ta demande (hors perte : ${fmt(r.baseRequired)} ${r.unit}).`:"Aucun coefficient de perte ajouté."}`);
   lines.push(...tcPlanLines(MetriaCore.optimizePackages(r.required,r.packages),r.unit,r));
   tcShow(r.reliable?"success":"",lines);
  }
@@ -502,7 +503,7 @@ function reportModel(){
  const m2=v=>v===null||v===undefined?"—":fmt(v)+" m²",h=v=>v===null||v===undefined?"—":fmt(v)+" m",ml=v=>v===null||v===undefined?"—":fmt(v)+" m";
  const statusLabel={complete:"Complet",partial:"Provisoire (données manquantes)",invalid:"Invalide (données incohérentes)"};
  const blocks=[];const B=b=>blocks.push(b);
- B({type:"warn",text:"Surfaces et quantités indicatives, calculées à partir des mesures saisies, sans coefficient de perte. À vérifier sur place avant tout achat ou devis."});
+ B({type:"warn",text:"Surfaces et quantités indicatives, calculées à partir des mesures saisies, sans coefficient de perte"+(tcGroups.some(g=>tcComputeGroup(g).result.loss)?" sauf les pertes choisies et indiquées par calcul":"")+". À vérifier sur place avant tout achat ou devis."});
  const per=rooms.map(r=>({r,s:MetriaCore.roomSurfaces(r)}));
  const sumOf=get=>{const vals=per.map(get);return {v:vals.reduce((a,b)=>a+(b??0),0),partial:vals.some(v=>v===null)}};
  const tot=(x,u)=>x.partial?(x.v?fmt(x.v)+" "+u+" (partiel)":"—"):fmt(x.v)+" "+u;
@@ -542,7 +543,7 @@ function reportModel(){
  if(notes.length)B({type:"alerts",items:notes});
  const used=[...new Set(tcGroups.map(g=>g.tcProduct).filter(Boolean))].map(id=>tcCatalog.find(p=>p.id===id)).filter(Boolean);
  if(used.length){B({type:"h2",text:"Sources des données produits"});B({type:"sources",items:used.map(p=>{const pr=tcPriceCatalog[p.id];return {name:p.name,text:` (${p.manufacturer}) : fiche ${p.source}${p.checkedAt?", contrôlée le "+p.checkedAt:""}.${pr?" Prix relevés le "+pr.date+" : "+pr.sources.map(s=>s.label).join(" ; ")+".":""}`}})})}
- return {title,date,generated:`Document généré par MÉTRIA Web V26 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
+ return {title,date,generated:`Document généré par MÉTRIA Web V27 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
 }
 function renderReportHtml(m){
  const cell=t=>esc(t).replace(/\n/g,"<br><span class=r-small>").replace(/(<br><span class=r-small>[^<]*)/g,"$1</span>");

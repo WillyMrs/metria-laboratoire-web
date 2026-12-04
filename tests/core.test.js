@@ -260,3 +260,16 @@ test("scanToState : refus des fichiers inutilisables, avertissements pour le res
   const r = C.scanToState(ok({ height: 2.5, corners: [[0, 0], [4, 0], [4, 3], [0, 3]], openings: [{ wall: 9, type: "Truc", width: 1, height: 1, offset: 0 }] }));
   assert.equal(r.state.rooms[0].openings[0].wall, null); assert.equal(r.state.rooms[0].openings[0].type, "Autre"); assert.equal(r.warnings.length, 2);
 });
+
+test("coefficient de perte : option explicite, jamais implicite", () => {
+  const g = { product: "", basis: "coverage", application: "coat", yield: "10", unit: "L", coats: "2", thickness: "", packs: "", prices: "", priceSource: "", pricesVerified: false, source: "s", sourceDate: "2026-12-04", verified: true, support: "", compatible: "" };
+  const res = { area: 20, label: "test", missing: null };
+  const base = C.computeConsumption(g, res, null);
+  near(base.required, 4); assert.equal(base.loss, null);
+  assert.equal(C.computeConsumption({ ...g, loss: "" }, res, null).required, base.required);
+  assert.equal(C.computeConsumption({ ...g, loss: "0" }, res, null).loss, null);
+  const r = C.computeConsumption({ ...g, loss: "10" }, res, null);
+  near(r.required, 4.4); near(r.baseRequired, 4); assert.equal(r.loss, 10); assert.ok(r.formula.endsWith("+ 10 % de perte"));
+  near(C.computeConsumption({ ...g, loss: "7,5" }, res, null).required, 4.3);
+  ["abc", "-5", "101"].forEach(l => assert.equal(C.computeConsumption({ ...g, loss: l }, res, null).state, "invalid", l));
+});
