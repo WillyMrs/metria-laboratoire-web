@@ -53,7 +53,7 @@ Dans l'environnement cloud de Claude, seul Chromium est installé (ne pas lancer
 4. Nouvelle version : incrémenter le numéro (« V26 ») dans `<title>`, `.sub` de l'en-tête, pied de page, texte « Document généré par MÉTRIA Web Vxx » du PDF, et `CACHE` dans `sw.js`.
 5. Mettre à jour `README.md` et produire un nouveau cahier des charges `docs/cahier-des-charges-metria-web-Vnn.html` + PDF (copier le précédent, modifier les sections, ajouter l'historique §14 ; PDF généré avec Playwright `page.pdf`, A4, en-tête et pied de page).
 6. Lancer `node --test` et les scénarios Chromium avant de pousser ; ouvrir une PR vers `main` ; attendre que les 3 vérifications GitHub soient vertes (moteur, Chromium, WebKit).
-7. **Ne fusionner que si l'utilisateur l'a demandé explicitement** (« fusionne »). Après fusion, vérifier le titre de la page en ligne.
+7. **Fusion autorisée en continu** (accord de l'utilisateur du 4 décembre 2026) : fusionner soi-même la PR dès que les 3 vérifications sont vertes, sans attendre de « fusionne ». Après fusion, vérifier le titre de la page en ligne et le dire à l'utilisateur.
 
 ## Préférences de l'utilisateur
 - Réponses en français, claires et concises. **Pas de message à chaque étape** : une phrase au début, une conclusion récapitulative avec suggestion à la fin.
