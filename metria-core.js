@@ -196,7 +196,7 @@
     const h = readNumber(room.defaultHeight);
     const walls = analyseRoom(room.walls || [], room.openings || [], h);
     const fc = floorAndCeiling(room.walls || [], room.ceilingOpenings, { manual: room.ceilingManual, slopes: room.ceilingSlopes });
-    return { walls, floor: fc.floor, ceiling: fc.ceiling, floorReason: fc.reason || null, ceilingReason: fc.reason || fc.ceilingReason || null, annexes: linearsAndAnnexes(room.walls || [], room.openings || []) };
+    return { walls, floor: fc.floor, ceiling: fc.ceiling, ceilingDetail: { manual: !!fc.ceilingManual, slopeCount: fc.slopeCount || 0, slopeExtra: fc.slopeExtra ?? null, deduct: fc.ceilingDeduct || 0 }, floorReason: fc.reason || null, ceilingReason: fc.reason || fc.ceilingReason || null, annexes: linearsAndAnnexes(room.walls || [], room.openings || []) };
   }
 
   const PARTS = { walls: "murs", ceiling: "plafond", wallsCeiling: "murs + plafond", floor: "sol", reveals: "embrasures", doors: "portes à peindre" };

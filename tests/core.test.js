@@ -292,3 +292,13 @@ test("plafond : pans inclinés et surface saisie", () => {
   const rs = C.roomSurfaces({ walls: w, openings: [], defaultHeight: "2.5", ceilingSlopes: [{ width: "5", run: "2", low: "1", high: "3" }] });
   near(rs.ceiling, 10 + 5 * Math.sqrt(8));
 });
+
+test("roomSurfaces : détail du plafond pour le PDF", () => {
+  const w = rect(5, 4);
+  const a = C.roomSurfaces({ walls: w, openings: [], defaultHeight: "2.5", ceilingSlopes: [{ width: "5", run: "2", low: "1", high: "3" }], ceilingOpenings: "1" });
+  assert.equal(a.ceilingDetail.slopeCount, 1); near(a.ceilingDetail.slopeExtra, 5 * Math.sqrt(8) - 10); assert.equal(a.ceilingDetail.deduct, 1);
+  const b = C.roomSurfaces({ walls: w, openings: [], defaultHeight: "2.5", ceilingManual: "18" });
+  assert.equal(b.ceilingDetail.manual, true); near(b.ceiling, 18);
+  const c = C.roomSurfaces({ walls: w, openings: [], defaultHeight: "2.5" });
+  assert.equal(c.ceilingDetail.slopeCount, 0); assert.equal(c.ceilingDetail.manual, false);
+});

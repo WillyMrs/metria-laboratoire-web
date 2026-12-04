@@ -1,4 +1,4 @@
-// Exécution automatisée des 40 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 41 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const PW=require('playwright'),{devices}=PW;
@@ -299,6 +299,16 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  const near40=(a,b)=>Math.abs(parseFloat(a.replace(',','.'))-b)<0.011;
  const k=out40.map(o=>o.ok?`${o.qty} ${o.unit}`:'ÉCHEC').join(' ; ');
  check(40,'Nouveaux produits',out40.every(o=>o.ok)&&out40[3].unit==='kg'&&out40[4].unit==='kg'&&near40(out40[3].qty,parseFloat(out40[3].area.replace(',','.'))*0.25)&&out40[0].unit==='L'&&near40(out40[0].qty,parseFloat(out40[0].area.replace(',','.'))*2/8),k+' (surface '+out40[0].area+' m²)');
+ // 41 : détail des pans dans le PDF
+ step=41;
+ await p.click('#reset');await p.fill('#rectLength','5');await p.fill('#rectWidth','4');await p.click('#applyRect');await p.fill('#defaultHeight','2,5');
+ await p.click('#ceilingExtra summary');await p.click('#addSlope');
+ const sl41=await p.$$('#ceilingSlopes .ceilrow input');for(const [i,v] of ['5','2','1','3'].entries())await sl41[i].fill(v);
+ await p.fill('#ceilingOpenings','1');
+ const [dl41]=await Promise.all([p.waitForEvent('download',{timeout:60000}),p.click('#exportPdf')]);
+ const f41=DIR+'export41.pdf';await dl41.saveAs(f41);const raw41=fs.readFileSync(f41).toString('latin1');
+ const zl=require('zlib');let pdf41=raw41;for(const m of raw41.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)){try{pdf41+='\n'+zl.inflateSync(Buffer.from(m[1],'latin1')).toString('latin1')}catch{}}
+ check(41,'Détail des pans dans le PDF',raw41.startsWith('%PDF-')&&pdf41.includes('Surface inclin')&&pdf41.includes('de pente \\(1 pan')&&pdf41.includes('4,14 m')&&pdf41.includes('1,00 m'),`PDF ${pdf41.length} octets ; tableau des pans ${pdf41.includes('Surface inclin')} ; ligne de détail ${pdf41.includes('de pente \\(1 pan')}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
@@ -308,5 +318,5 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==40||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==41||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);console.error(`ARRÊT pendant le scénario ${step} [${ENGINE}] :`,e.message);process.exit(1)});

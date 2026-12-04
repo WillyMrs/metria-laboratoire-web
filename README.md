@@ -1,4 +1,4 @@
-# MÉTRIA Web (V30)
+# MÉTRIA Web (V31)
 
 Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes des murs, du sol et du plafond, consommations de produits et liste d'achat. Les résultats sont indicatifs : ils ne remplacent ni un relevé sur place ni un devis. Le cahier des charges de référence est le **V39** (§12 : ce qui reste à faire) (`docs/`). L'application iOS avec relevé LiDAR est prévue plus tard ; elle reprendra les règles de calcul validées ici.
 
@@ -24,7 +24,7 @@ Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes d
 | `catalogue.js` | Bibliothèque produits et tarifs relevés |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installation et fonctionnement hors ligne |
 | `vendor/` | Bibliothèque de génération du PDF (jsPDF 2.5.1, licence MIT) |
-| `tests/` | Tests du moteur de calcul (`npm test`) et 40 scénarios dans le navigateur (`tests/e2e/`, `npm run e2e`), lancés par GitHub Actions sous Chromium et WebKit |
+| `tests/` | Tests du moteur de calcul (`npm test`) et 41 scénarios dans le navigateur (`tests/e2e/`, `npm run e2e`), lancés par GitHub Actions sous Chromium et WebKit |
 | `SCENARIOS_DE_TEST.md` | Essais manuels sur PC et iPhone |
 | `docs/` | Cahiers des charges (PDF et HTML) |
 
@@ -32,4 +32,4 @@ Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes d
 28 références (primaires, enduits, peintures, colles à toile de verre), contrôlées les 2 et 4 décembre 2026 sur les fiches fabricants. Quand une fiche donne une plage, la borne prudente est retenue ; le détail figure dans `technicalNote`. Restent non fiables : EVALUX Mat et Velours 12 L (rendement non publié) et le primaire Mapei (fiche technique introuvable). Les tarifs sont des relevés datés, non maintenus en continu ; un prix relevé il y a plus de 6 mois est signalé « à vérifier » ; plusieurs formats n'ont pas encore de prix.
 
 ## Reprendre le travail avec Claude
-Le fichier `CLAUDE.md` (lu automatiquement par Claude Code) et le §15 du cahier des charges V43 rassemblent tout ce qu’il faut pour reprendre le projet dans une nouvelle session : architecture, règles métier, procédure de livraison, préférences et pièges connus.
+Le fichier `CLAUDE.md` (lu automatiquement par Claude Code) et le §15 du cahier des charges V44 rassemblent tout ce qu’il faut pour reprendre le projet dans une nouvelle session : architecture, règles métier, procédure de livraison, préférences et pièges connus.
