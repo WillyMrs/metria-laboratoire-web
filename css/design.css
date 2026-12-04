@@ -126,6 +126,8 @@ aside button{padding:8px 12px}
 .badge.err{background:var(--danger-bg);color:var(--danger)}
 .status{background:var(--accent-soft);color:var(--accent);border-radius:4px;font-weight:600}
 
+#backupBanner{margin:0 0 22px}#backupBanner .actions{margin-top:10px}
+
 /* Bandeau d'annulation */
 .toast{background:var(--ink);border-radius:6px;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 6px 24px rgba(35,27,48,.3)}
 .toast button{background:rgba(255,255,255,.14);color:#fff}

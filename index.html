@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<title>MÉTRIA — Métrage V37</title>
+<title>MÉTRIA — Métrage V38</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MÉTRIA">
 <link rel="manifest" href="manifest.webmanifest">
@@ -68,9 +68,10 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 <link rel="stylesheet" href="css/design.css">
 </head>
 <body>
-<header><div><div class="brand">MÉTRIA</div><div class="sub">Métrage &amp; quantitatif · V37</div></div><span class="status">Outil Web</span></header>
+<header><div><div class="brand">MÉTRIA</div><div class="sub">Métrage &amp; quantitatif · V38</div></div><span class="status">Outil Web</span></header>
 <main>
 <section class="intro"><h1>Mesurer un logement</h1><p>Ajoute les pièces, saisis les murs et les ouvertures : surfaces, quantités et liste d’achat se calculent automatiquement.</p></section>
+<div id="backupBanner" class="notice hidden" role="status"><div id="backupBannerText"></div><div class="actions"><button class="primary" id="bannerSend" type="button">Envoyer ce relevé</button><button class="secondary" id="bannerLater" type="button">Plus tard</button></div></div>
 <section class="panel projectbar">
 <div class="roombar"><label>Relevé<select id="projectSelect" aria-label="Relevé ouvert"></select></label><button class="secondary" id="newProject">+ Nouveau relevé</button><button class="secondary" id="duplicateProject">Dupliquer</button><button class="danger" id="deleteProject">Supprimer</button></div>
 <div class="field" style="margin:10px 0 0"><label for="reportTitle">Nom du relevé</label><input id="reportTitle" maxlength="120" placeholder="Ex. Appartement Dupont — rénovation"></div>
@@ -188,17 +189,17 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </section>
 <section class="panel">
 <h2>Données et sauvegarde</h2>
-<p class="muted">Enregistrement automatique sur cet appareil uniquement (aucun compte, aucun serveur, aucune synchronisation entre PC et iPhone). Exporte une sauvegarde de chaque relevé pour le conserver ou le passer d’un appareil à l’autre ; un fichier importé devient un nouveau relevé.</p>
+<p class="muted">Enregistrement automatique sur cet appareil uniquement (aucun compte, aucun serveur, aucune synchronisation automatique). Pour changer de téléphone ou ouvrir un relevé sur un autre appareil : « Envoyer ce relevé » (AirDrop, Fichiers, iCloud, e-mail…), puis sur l’autre appareil « Importer une sauvegarde » ; le fichier importé devient un nouveau relevé.</p>
 <div id="installHint" class="notice hidden">Sur iPhone, ajoute MÉTRIA à l’écran d’accueil (bouton Partager, puis « Sur l’écran d’accueil ») : l’outil fonctionnera hors ligne et Safari n’effacera pas tes données après 7 jours sans utilisation.</div>
 <div id="backupStatus" class="muted"></div>
 <div id="autosave" class="muted" style="margin-top:6px"></div>
 <div id="saveMsg" class="muted" style="margin:9px 0" aria-live="polite"></div>
 <div class="actions"><button class="secondary hidden" id="undoLast" type="button"></button></div>
-<div class="actions"><button class="secondary" id="exportData">Exporter une sauvegarde</button><button class="secondary" id="importData">Importer une sauvegarde</button><input id="importFile" type="file" accept="application/json,.json" class="hidden"><button class="danger" id="reset">Tout effacer</button></div>
+<div class="actions"><button class="primary" id="sendData" type="button">Envoyer ce relevé</button><button class="secondary" id="exportData">Enregistrer un fichier</button><button class="secondary" id="importData">Importer une sauvegarde</button><input id="importFile" type="file" accept="application/json,.json" class="hidden"><button class="danger" id="reset">Tout effacer</button></div>
 </section>
 </aside>
 </div>
-<div class="footer">MÉTRIA Web V37 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
+<div class="footer">MÉTRIA Web V38 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toastMsg"></span><button class="secondary" id="toastUndo">Annuler</button></div>
 </main>
 <section id="report" class="report" aria-hidden="true"></section>

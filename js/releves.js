@@ -28,7 +28,7 @@ function loadProject(id){
  catch(e){applyProjectState(emptyState("Relevé récupéré"));msg="Relevé illisible ("+(e?.message||"format inconnu")+") : il a été réinitialisé."}
  projects.current=id;persistReady=true;persist();if(msg)$("saveMsg").textContent=msg;
 }
-function addProject(state,name){const id=newProjectId();state.reportTitle=name;projects.list.push({id,name,updatedAt:new Date().toISOString()});localStorage.setItem(projectKey(id),JSON.stringify(state));saveIndex();return id}
+function addProject(state,name){const id=newProjectId();state.reportTitle=name;projects.list.push({id,name,updatedAt:new Date().toISOString(),createdAt:new Date().toISOString()});localStorage.setItem(projectKey(id),JSON.stringify(state));saveIndex();return id}
 function nextProjectName(base="Relevé"){let n=projects.list.length+1;while(projects.list.some(p=>p.name===`${base} ${n}`))n++;return `${base} ${n}`}
 $("projectSelect").addEventListener("change",e=>{const id=e.target.value;flushPersist();loadProject(id);$("saveMsg").textContent=`Relevé « ${currentName()} » ouvert.`});
 const currentName=()=>$("reportTitle").value.trim()||"Relevé sans nom";
@@ -37,14 +37,43 @@ $("duplicateProject").onclick=()=>{flushPersist();try{const st=fullState();st.la
 $("deleteProject").onclick=()=>{if(!confirm(`Supprimer le relevé « ${currentName()} » de cet appareil ?`))return;const id=projects.current;flushPersist();undoSnap={project:{...projects.list.find(p=>p.id===id)},state:JSON.parse(JSON.stringify(fullState()))};try{localStorage.removeItem(projectKey(id))}catch{}projects.list=projects.list.filter(p=>p.id!==id);if(!projects.list.length)addProject(emptyState(""),"Relevé 1");loadProject(projects.list[0].id);$("saveMsg").textContent="Relevé supprimé.";showUndo(`Relevé « ${undoSnap.project?.name||""} » supprimé.`,true)};
 $("reportTitle").addEventListener("input",schedulePersist);
 // Rappel d'export : la sauvegarde exportée est la seule protection si l'appareil est perdu ou réinitialisé.
+const REMIND_KEY="metria-rappel-v1",REMIND_DAYS=3,BACKUP_DAYS=14,FIRST_REMINDER_DAYS=2;
 function updateBackupStatus(){
  const el=$("backupStatus"),hasData=rooms.some(r=>r.walls.some(w=>readNumber(w.length)!==null));
  const days=lastExportAt?Math.floor((Date.now()-new Date(lastExportAt).getTime())/864e5):null;
  el.textContent=lastExportAt?`Dernière sauvegarde exportée de ce relevé : le ${new Date(lastExportAt).toLocaleDateString("fr-FR")} (${days===0?"aujourd’hui":days===1?"hier":"il y a "+days+" jours"}).`:"Ce relevé n’a encore jamais été exporté.";
- el.className=hasData&&(days===null||days>=14)?"notice":"muted";
- if(hasData&&(days===null||days>=14))el.textContent+=" Pense à exporter une sauvegarde : si l’appareil est perdu ou réinitialisé, les données le sont aussi.";
+ el.className=hasData&&(days===null||days>=BACKUP_DAYS)?"notice":"muted";
+ if(hasData&&(days===null||days>=BACKUP_DAYS))el.textContent+=" Pense à exporter une sauvegarde : si l’appareil est perdu ou réinitialisé, les données le sont aussi.";
+ // Rappel visible en haut de page : relevé jamais sauvegardé depuis 2 jours, ou dernière sauvegarde de plus de 14 jours ; reporté 3 jours par « Plus tard ».
+ const created=projects.list.find(p=>p.id===projects.current)?.createdAt,ageDays=created?(Date.now()-new Date(created).getTime())/864e5:Infinity;
+ let postponed=false;try{const t=Number(storageGet(REMIND_KEY));postponed=t>0&&(Date.now()-t)/864e5<REMIND_DAYS}catch{}
+ const due=hasData&&!postponed&&(days===null?ageDays>=FIRST_REMINDER_DAYS:days>=BACKUP_DAYS);
+ $("backupBanner").classList.toggle("hidden",!due);
+ if(due)$("backupBannerText").textContent=(days===null?"Ce relevé n’a jamais été sauvegardé hors de cet appareil.":`Dernière sauvegarde de ce relevé : il y a ${days} jours.`)+" Envoie-le vers Fichiers, iCloud ou par e-mail : si le téléphone est perdu, réinitialisé ou changé, les données le seraient aussi.";
 }
-$("exportData").onclick=()=>{try{lastExportAt=new Date().toISOString();const state=fullState(),data=JSON.stringify(state,null,1),blob=new Blob([data],{type:"application/json"}),a=document.createElement("a"),slug=currentName().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w-]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||"releve";a.href=URL.createObjectURL(blob);a.download=`metria-${slug}-${lastExportAt.slice(0,10)}.json`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);persist();$("saveMsg").textContent="Sauvegarde exportée. Conserve le fichier hors du navigateur (Fichiers, iCloud, e-mail…)."}catch(e){$("saveMsg").textContent="Export impossible : "+(e?.message||"erreur inconnue")}};
+// Fichier de sauvegarde du relevé ouvert (même contenu que l'export) ; lastExportAt est mis à jour ici.
+function backupFile(){
+ lastExportAt=new Date().toISOString();
+ const slug=currentName().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w-]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||"releve";
+ return new File([JSON.stringify(fullState(),null,1)],`metria-${slug}-${lastExportAt.slice(0,10)}.json`,{type:"application/json"});
+}
+function downloadFile(file){const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+$("exportData").onclick=()=>{try{const file=backupFile();downloadFile(file);persist();$("saveMsg").textContent="Fichier enregistré. Conserve-le hors du navigateur (Fichiers, iCloud, e-mail…)."}catch(e){$("saveMsg").textContent="Export impossible : "+(e?.message||"erreur inconnue")}};
+// Envoyer ce relevé : feuille de partage du téléphone (AirDrop, Fichiers, iCloud, e-mail) ; sinon, simple téléchargement du fichier.
+async function sendBackup(){
+ const previous=lastExportAt,msg=$("saveMsg");let file;
+ try{file=backupFile()}catch(e){lastExportAt=previous;msg.textContent="Envoi impossible : "+(e?.message||"erreur inconnue");return}
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:file.name});persist();msg.textContent="Relevé envoyé. Sur l’autre appareil : ouvre MÉTRIA, puis « Importer une sauvegarde » et choisis le fichier reçu."}
+  catch(e){
+   if(e&&e.name==="AbortError"){lastExportAt=previous;msg.textContent="Envoi annulé : le relevé n’a pas été sauvegardé."}
+   else{try{downloadFile(file);persist();msg.textContent="Le partage n’est pas disponible : le fichier a été enregistré à la place."}catch{lastExportAt=previous;msg.textContent="Envoi impossible."}}
+  }
+ }else{try{downloadFile(file);persist();msg.textContent="Fichier enregistré (le partage n’est pas disponible ici). Passe-le à l’autre appareil, puis « Importer une sauvegarde »."}catch(e){lastExportAt=previous;msg.textContent="Envoi impossible : "+(e?.message||"erreur inconnue")}}
+ updateBackupStatus();
+}
+$("sendData").onclick=sendBackup;$("bannerSend").onclick=sendBackup;
+$("bannerLater").onclick=()=>{try{localStorage.setItem(REMIND_KEY,String(Date.now()))}catch{}updateBackupStatus()};
 $("importData").onclick=()=>$("importFile").click();
 $("importFile").addEventListener("change",async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;
  flushPersist();const before=projects.current;let created=null;
@@ -64,7 +93,7 @@ $("importFile").addEventListener("change",async e=>{const file=e.target.files?.[
   $("saveMsg").textContent="Import impossible : "+(err?.message||"fichier illisible")+". Les relevés existants sont conservés.";
  }});
 $("reset").onclick=()=>{if(!confirm("Effacer définitivement tous les relevés de cet appareil (pièces, ouvertures, calculs) ? Pense à exporter une sauvegarde avant si besoin."))return;
- try{projects.list.forEach(p=>localStorage.removeItem(projectKey(p.id)));[PROJECTS_KEY,STORAGE_KEY,UNDO_KEY,...LEGACY_ROOM_KEYS,LEGACY_TC_KEY].forEach(k=>localStorage.removeItem(k))}catch{}undoStack=[];renderUndoPanel();
+ try{projects.list.forEach(p=>localStorage.removeItem(projectKey(p.id)));[PROJECTS_KEY,STORAGE_KEY,UNDO_KEY,REMIND_KEY,...LEGACY_ROOM_KEYS,LEGACY_TC_KEY].forEach(k=>localStorage.removeItem(k))}catch{}undoStack=[];renderUndoPanel();
  projects={current:null,list:[]};try{loadProject(addProject(emptyState(""),"Relevé 1"))}catch{applyProjectState(emptyState("Relevé 1"))}
  $("saveMsg").textContent="Toutes les données ont été effacées de cet appareil."};
 // ---- Annulation de la dernière suppression (pièce, mur, ouverture, calcul, relevé) ----
