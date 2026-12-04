@@ -220,3 +220,43 @@ test("bibliothèque : cohérence des données", () => {
     assert.ok(data.sources.length && data.sources.every(s => /^https:\/\//.test(s.url)), id + " sources des tarifs");
   }
 });
+
+test("scanToState : pièce rectangulaire, murs, rotations et ouvertures", () => {
+  const r = C.scanToState({ app: "metria-scan", schema: 1, title: "T", rooms: [{ name: "A", height: 2.5, corners: [[0, 0], [5, 0], [5, 4], [0, 4]], openings: [{ wall: 1, type: "Porte", width: 0.83, height: 2.04, offset: 1 }] }] });
+  const rm = r.state.rooms[0];
+  assert.deepEqual(rm.walls.map(w => [w.length, w.turn]), [[5, 90], [4, 90], [5, 90], [4, 90]]);
+  assert.equal(rm.freeShape, false); assert.equal(r.state.reportTitle, "T");
+  const a = C.analyseRoom(rm.walls, rm.openings, 2.5);
+  near(a.net, 45 - 0.83 * 2.04, "surface nette"); assert.equal(r.warnings.length, 0);
+});
+
+test("scanToState : sens horaire inversé, ouvertures remappées, hauteur absente = non renseignée", () => {
+  const r = C.scanToState({ app: "metria-scan", schema: 1, rooms: [{ name: "B", corners: [[0, 0], [0, 3], [4, 3], [4, 0]], openings: [{ wall: 1, type: "Porte", width: 0.8, height: 2, offset: 1 }] }] });
+  const rm = r.state.rooms[0];
+  assert.deepEqual(rm.walls.map(w => w.length), [3, 4, 3, 4]);
+  assert.equal(rm.openings[0].wall, 3); near(rm.openings[0].offset, 1.2);
+  assert.equal(rm.defaultHeight, ""); assert.ok(r.warnings.some(w => w.includes("hauteur")));
+  assert.equal(rm.openings[0].sill, null);
+});
+
+test("scanToState : pièce en L, rotations de -90", () => {
+  const r = C.scanToState({ app: "metria-scan", schema: 1, rooms: [{ name: "L", height: 2.5, corners: [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 2 }, { x: 2, y: 2 }, { x: 2, y: 4 }, { x: 0, y: 4 }, { x: 0, y: 0 }] }] });
+  const rm = r.state.rooms[0];
+  assert.equal(rm.walls.length, 6); assert.equal(rm.freeShape, true);
+  assert.deepEqual(rm.walls.map(w => w.turn), [90, 90, -90, 90, 90, 90]);
+  const ct = C.contour(rm.walls);
+  assert.equal(ct.complete, true); near(ct.perimeter, 16); assert.ok(ct.gap < 1e-6, "contour fermé");
+});
+
+test("scanToState : refus des fichiers inutilisables, avertissements pour le reste", () => {
+  const ok = c => ({ app: "metria-scan", schema: 1, rooms: [c] });
+  assert.throws(() => C.scanToState({ hello: 1 }), /pas un relevé scanné/);
+  assert.throws(() => C.scanToState({ app: "metria-scan", schema: 2, rooms: [] }), /version/);
+  assert.throws(() => C.scanToState({ app: "metria-scan", schema: 1, units: "cm", rooms: [{}] }), /unité/);
+  assert.throws(() => C.scanToState(ok({ corners: [[0, 0], [1, 0]] })), /3 coins/);
+  assert.throws(() => C.scanToState(ok({ corners: [[0, 0], [1, 0], [2, 0]] })), /aucune surface/);
+  assert.throws(() => C.scanToState(ok({ corners: [[0, 0], [0, 0], [4, 0], [4, 3]] })), /longueur nulle/);
+  assert.throws(() => C.scanToState(ok({ corners: [[0, 0], ["a", 0], [4, 3]] })), /invalide/);
+  const r = C.scanToState(ok({ height: 2.5, corners: [[0, 0], [4, 0], [4, 3], [0, 3]], openings: [{ wall: 9, type: "Truc", width: 1, height: 1, offset: 0 }] }));
+  assert.equal(r.state.rooms[0].openings[0].wall, null); assert.equal(r.state.rooms[0].openings[0].type, "Autre"); assert.equal(r.warnings.length, 2);
+});

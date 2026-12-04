@@ -1,4 +1,4 @@
-// Exécution automatisée des 35 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 36 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const PW=require('playwright'),{devices}=PW;
@@ -253,6 +253,14 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  await p.fill('#ceilingOpenings','1,5');const c35=await t('ceilingArea'),f35=await t('floorArea'),i35=await t('floorInfo');
  await p.fill('#ceilingOpenings','20');const c35b=await t('ceilingArea');await p.fill('#ceilingOpenings','abc');const c35c=await t('ceilingArea'),i35c=await t('floorInfo');await p.fill('#ceilingOpenings','');
  check(35,'Ouvertures de plafond',f35==='9,00 m²'&&c35==='7,50 m²'&&i35.includes('1,50 m² d’ouvertures de plafond déduits')&&c35b==='Non calculable'&&c35c==='Non calculable'&&i35c.includes('illisible'),`sol ${f35}, plafond ${c35} avec 1,5 m² de trémie ; 20 m² → ${c35b} ; « abc » → ${c35c}`);
+ // 36 : import d'un relevé scanné
+ step=36;
+ await p.click('#reset');await p.setInputFiles('#importFile','docs/exemple-releve-scan.json');await p.waitForTimeout(400);
+ const m36=await t('saveMsg'),n36=await p.$$eval('#roomSelect option',o=>o.map(x=>x.textContent));
+ const net36=await t('netArea'),fl36=await t('floorArea');
+ fs.writeFileSync(DIR+'scen-scan-bad.json','{"app":"metria-scan","schema":1,"rooms":[{"name":"X","corners":[[0,0],[1,0]]}]}');await p.setInputFiles('#importFile',DIR+'scen-scan-bad.json');await p.waitForTimeout(300);
+ const bad36=await t('saveMsg'),still36=await p.$$eval('#roomSelect option',o=>o.length);
+ check(36,'Import scan',m36.includes('Exemple de relevé scanné')&&m36.includes('hauteur sous plafond absente')&&n36.length===2&&net36==='41,93 m²'&&fl36==='20,00 m²'&&bad36.startsWith('Import impossible')&&still36===2,`pièces ${n36.join(', ')} ; salon net ${net36}, sol ${fl36} ; refus : « ${bad36.slice(0,60)} »`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
@@ -262,5 +270,5 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==35||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==36||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);console.error(`ARRÊT pendant le scénario ${step} [${ENGINE}] :`,e.message);process.exit(1)});

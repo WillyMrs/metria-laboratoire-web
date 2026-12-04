@@ -2,7 +2,7 @@
 
 Référence : cahier des charges de MÉTRIA Web V37 (§10 critères d'acceptation, §11 inventaire).
 
-Ces 35 scénarios sont joués automatiquement dans deux navigateurs, Chromium et WebKit (le moteur de Safari), sur PC et en émulation iPhone, par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
+Ces 36 scénarios sont joués automatiquement dans deux navigateurs, Chromium et WebKit (le moteur de Safari), sur PC et en émulation iPhone, par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
 
 Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'accueil (25) et le mode avion (26). Ces deux scénarios ont été validés sur iPhone le 2 décembre 2026. L'inventaire des fonctions figure au §11 du cahier des charges V37.
 
@@ -43,3 +43,4 @@ Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'acc
 33. **Portes à peindre** : Détails de la porte, « Oui, 2 faces ». Attendu : vantaux 3,39 m² (0,83 × 2,04 × 2), huisseries 4,91 m (2 × 2,04 + 0,83). Un calcul avec la partie « Portes à peindre » reprend 3,39 m².
 34. **Annuler une suppression** : supprimer une pièce, un mur, une ouverture, un calcul ou un relevé. Attendu : un bandeau « … supprimé(e). Annuler » s’affiche pendant 10 secondes (15 pour un relevé) ; « Annuler » rétablit l’élément tel qu’il était.
 35. **Ouvertures de plafond** : pièce 3 × 3, ouvertures de plafond 1,5 m². Attendu : sol 9,00 m², plafond 7,50 m², message « 1,50 m² d’ouvertures de plafond déduits » ; 20 m² : plafond « Non calculable » ; « abc » : plafond « Non calculable », saisie signalée illisible.
+36. **Import d’un relevé scanné** : importer `docs/exemple-releve-scan.json` (format `metria-scan`, voir `docs/format-echange-scan.md`). Attendu : nouveau relevé « Exemple de relevé scanné » à 2 pièces (Salon, Chambre), Salon net 41,93 m² (45 − porte 1,69 − fenêtre 1,38), sol 20,00 m² ; avertissement « hauteur sous plafond absente » pour la Chambre ; un fichier scanné invalide (2 coins) est refusé et les relevés existants sont conservés.

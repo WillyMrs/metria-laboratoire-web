@@ -322,6 +322,66 @@
     return { lines: out, skipped, total };
   }
 
+
+  /**
+   * Format d'échange « scan » (app « metria-scan », schéma 1) : pièces décrites par leurs coins (m) et leurs ouvertures.
+   * Convertit en état importable (pièces, murs longueur + rotation, ouvertures). Lève une Error si le fichier est inutilisable ;
+   * les anomalies mineures sont renvoyées dans warnings (jamais de valeur inventée : donnée absente => null).
+   */
+  function scanToState(data) {
+    const fail = m => { throw new Error(m); };
+    if (!data || typeof data !== "object" || data.app !== "metria-scan") fail("ce fichier n’est pas un relevé scanné MÉTRIA");
+    if (data.schema !== 1) fail("version de format non prise en charge (schéma " + data.schema + ")");
+    if (data.units !== undefined && data.units !== "m") fail("seule l’unité « m » est prise en charge");
+    if (!Array.isArray(data.rooms) || !data.rooms.length) fail("le fichier ne contient aucune pièce");
+    if (data.rooms.length > 50) fail("trop de pièces (50 maximum)");
+    const warnings = [], r3 = v => Math.round(v * 1000) / 1000;
+    const num = v => (v === null || v === undefined || v === "") ? null : (typeof v === "number" && Number.isFinite(v) ? v : fail("une valeur numérique est invalide"));
+    const rooms = data.rooms.map((raw, ri) => {
+      if (!raw || typeof raw !== "object") fail("pièce " + (ri + 1) + " invalide");
+      const name = String(raw.name ?? "Pièce " + (ri + 1)).slice(0, 120) || "Pièce " + (ri + 1), label = "« " + name + " »";
+      if (!Array.isArray(raw.corners) || raw.corners.length < 3) fail(label + " : au moins 3 coins sont nécessaires");
+      if (raw.corners.length > 100) fail(label + " : trop de coins (100 maximum)");
+      let pts = raw.corners.map(c => { const x = Array.isArray(c) ? c[0] : c && c.x, y = Array.isArray(c) ? c[1] : c && c.y; if (typeof x !== "number" || typeof y !== "number" || !Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 1e5 || Math.abs(y) > 1e5) fail(label + " : coordonnée de coin invalide"); return { x, y }; });
+      if (pts.length > 3 && Math.hypot(pts[0].x - pts[pts.length - 1].x, pts[0].y - pts[pts.length - 1].y) < 0.001) pts = pts.slice(0, -1);
+      const n = pts.length;
+      let a2 = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % n]; a2 += p.x * q.y - q.x * p.y; });
+      if (Math.abs(a2) < 1e-6) fail(label + " : les coins ne délimitent aucune surface");
+      const cw = a2 < 0; if (cw) pts = pts.slice().reverse();
+      const edge = i => { const p = pts[i], q = pts[(i + 1) % n]; return { dx: q.x - p.x, dy: q.y - p.y, L: Math.hypot(q.x - p.x, q.y - p.y) }; };
+      const edges = pts.map((_, i) => edge(i));
+      edges.forEach((e, i) => { if (e.L < 0.001) fail(label + " : le mur " + (i + 1) + " est de longueur nulle"); });
+      const walls = edges.map((e, i) => {
+        const f = edges[(i + 1) % n];
+        let t = (Math.atan2(f.dy, f.dx) - Math.atan2(e.dy, e.dx)) * 180 / Math.PI;
+        t = ((t + 540) % 360) - 180;
+        return { length: r3(e.L), startHeight: null, endHeight: null, rampant: false, turn: Math.round(t * 100) / 100 };
+      });
+      const height = num(raw.height);
+      if (height === null) warnings.push(label + " : hauteur sous plafond absente, à saisir.");
+      else if (!(height > 0)) fail(label + " : hauteur invalide");
+      const ops = Array.isArray(raw.openings) ? raw.openings : [];
+      if (ops.length > 300) fail(label + " : trop d’ouvertures");
+      const openings = ops.map((o, oi) => {
+        if (!o || typeof o !== "object") fail(label + " : ouverture " + (oi + 1) + " invalide");
+        let wall = num(o.wall), type = OPENING_TYPES.includes(o.type) ? o.type : "Autre", offset = num(o.offset);
+        const width = num(o.width);
+        if (!OPENING_TYPES.includes(o.type)) warnings.push(label + " : ouverture " + (oi + 1) + " de type inconnu, classée « Autre ».");
+        if (wall !== null && !(Number.isInteger(wall) && wall >= 1 && wall <= n)) { warnings.push(label + " : ouverture " + (oi + 1) + " sur un mur inexistant, à rattacher."); wall = null; }
+        else if (wall !== null && cw) {
+          const j = wall - 1, k = (n - 2 - j + 2 * n) % n;
+          wall = k + 1;
+          if (offset !== null && width !== null) offset = r3(edges[k].L - offset - width);
+        }
+        return { wall, type, width, height: num(o.height), offset, sill: num(o.sill), preset: false, reveal: null, paintFaces: 0 };
+      });
+      if (cw && ops.length) warnings.push(label + " : coins en sens horaire, ordre des murs inversé (les ouvertures suivent).");
+      return { id: ri + 1, name, defaultHeight: height === null ? "" : String(height), ceilingOpenings: "", freeShape: walls.some(w => Math.abs(w.turn - 90) > 0.5), walls, openings };
+    });
+    const title = typeof data.title === "string" && data.title.trim() ? data.title.trim().slice(0, 120) : "Relevé scanné";
+    return { state: { app: "metria-web", format: 3, version: 22, reportTitle: title, rooms, activeRoom: 0, tc: null, lastExportAt: null }, warnings };
+  }
+
   /** Âge d'un relevé de prix en jours (première date AAAA-MM-JJ trouvée), null si aucune date. */
   function priceAgeDays(dateText, now = new Date()) {
     const m = String(dateText || "").match(/(\d{4})-(\d{2})-(\d{2})/);
@@ -331,5 +391,5 @@
   }
   const PRICE_MAX_AGE_DAYS = 180;
 
-  return { EPS, OPENING_TYPES, PLAUSIBLE, PARTS, linearsAndAnnexes, priceAgeDays, PRICE_MAX_AGE_DAYS, readNumber, rectangleUnionArea, analyseRoom, contour, floorAndCeiling, roomSurfaces, partArea, resolveArea, priceNumber, parsePackages, optimizePackages, computeConsumption, shoppingList };
+  return { EPS, OPENING_TYPES, PLAUSIBLE, PARTS, linearsAndAnnexes, priceAgeDays, PRICE_MAX_AGE_DAYS, readNumber, rectangleUnionArea, analyseRoom, contour, floorAndCeiling, roomSurfaces, partArea, resolveArea, priceNumber, parsePackages, optimizePackages, computeConsumption, shoppingList, scanToState };
 });
