@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#30204f">
-<title>MÉTRIA — Métrage V30</title>
+<title>MÉTRIA — Métrage V31</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MÉTRIA">
 <link rel="manifest" href="manifest.webmanifest">
@@ -66,7 +66,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </style>
 </head>
 <body>
-<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V30</div></div><span class="status">Outil Web</span></header>
+<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V31</div></div><span class="status">Outil Web</span></header>
 <main>
 <section class="intro"><h1>Mesurer un logement</h1><p>Ajoute les pièces, saisis les murs et les ouvertures : surfaces, quantités et liste d’achat se calculent automatiquement.</p></section>
 <section class="panel projectbar">
@@ -196,7 +196,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </section>
 </aside>
 </div>
-<div class="footer">MÉTRIA Web V30 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
+<div class="footer">MÉTRIA Web V31 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toastMsg"></span><button class="secondary" id="toastUndo">Annuler</button></div>
 </main>
 <section id="report" class="report" aria-hidden="true"></section>
@@ -543,6 +543,14 @@ function reportModel(){
    rows:r.openings.map((o,i)=>{const issue=s.walls.issues.find(t=>t.startsWith(`Ouverture ${i+1} :`));const extra=[readNumber(o.reveal)!==null?"embrasure "+fmt(readNumber(o.reveal))+" m":"",o.type==="Porte"&&Number(o.paintFaces)>0?`à peindre (${o.paintFaces} face${Number(o.paintFaces)>1?"s":""})`:""].filter(Boolean).join(", ");return [String(i+1),o.type,String(o.wall),o.width===null||o.height===null?"—":fmt(o.width)+" × "+fmt(o.height)+" m",`${o.offset===null||o.offset===undefined?"—":h(o.offset)} / ${o.sill===null||o.sill===undefined?"—":h(o.sill)}`,[issue?issue.replace(/^Ouverture \d+ : /,""):o.preset?"Dimensions types, à vérifier":"",extra].filter(Boolean).join(" ; ")]})});
   const ax=s.annexes;
   B({type:"sub",text:`Sol : ${s.floor!==null?m2(s.floor):"non calculable"} · Plafond : ${s.ceiling!==null?m2(s.ceiling):"non calculable"}${s.ceilingReason||s.floorReason?" — "+(s.ceilingReason||s.floorReason):""}`});
+  const cd=s.ceilingDetail,pans=(r.ceilingSlopes||[]).filter(q=>Object.values(q).some(v=>String(v??"").trim()!==""));
+  if(cd.manual)B({type:"sub",text:"Plafond : surface saisie, elle remplace le calcul (ouvertures et pans ignorés)."});
+  else{
+   if(pans.length)B({type:"table",head:["Pan","Largeur","Projection","Hauteurs basse / haute","Surface inclinée"],align:["l","r","r","r","r"],widths:[1,1.8,1.8,3.4,2.4],
+    rows:pans.map((q,i)=>{const w=readNumber(q.width),ru=readNumber(q.run),lo=readNumber(q.low),hi=readNumber(q.high),ok=[w,ru,lo,hi].every(v=>v!==null)&&w>0&&ru>0&&lo>=0&&hi>=0;return [String(i+1),h(w),h(ru),`${h(lo)} / ${h(hi)}`,ok?m2(w*Math.hypot(ru,hi-lo)):"incomplet"]})});
+   if(cd.slopeCount&&cd.slopeExtra!==null)B({type:"sub",text:`Plafond = sol ${cd.slopeExtra>=0?"+":"−"} ${m2(Math.abs(cd.slopeExtra))} de pente (${cd.slopeCount} pan${cd.slopeCount>1?"s":""} : surface inclinée à la place de la projection au sol)${cd.deduct>0?" − "+m2(cd.deduct)+" d’ouvertures de plafond":""}.`});
+   else if(cd.deduct>0&&s.ceiling!==null)B({type:"sub",text:`Plafond = sol − ${m2(cd.deduct)} d’ouvertures de plafond.`});
+  }
   B({type:"sub",text:`Périmètre : ${ax.perimeter===null?"incomplet":ml(ax.perimeter)} · Plinthes : ${ml(ax.skirting)}${ax.revealCount?" · Embrasures : "+m2(ax.reveals):""}${ax.doorCount?" · Portes à peindre : "+m2(ax.doorLeaves)+" · Huisseries : "+ml(ax.doorFrames):""}${ax.partial?" (provisoire)":""}`});
   const alerts=[...s.walls.issues,...s.walls.notes,...ax.notes];
   if(alerts.length)B({type:"alerts",items:alerts});
@@ -563,7 +571,7 @@ function reportModel(){
  if(notes.length)B({type:"alerts",items:notes});
  const used=[...new Set(tcGroups.map(g=>g.tcProduct).filter(Boolean))].map(id=>tcCatalog.find(p=>p.id===id)).filter(Boolean);
  if(used.length){B({type:"h2",text:"Sources des données produits"});B({type:"sources",items:used.map(p=>{const pr=tcPriceCatalog[p.id];return {name:p.name,text:` (${p.manufacturer}) : fiche ${p.source}${p.checkedAt?", contrôlée le "+p.checkedAt:""}.${pr?" Prix relevés le "+pr.date+" : "+pr.sources.map(s=>s.label).join(" ; ")+".":""}`}})})}
- return {title,date,generated:`Document généré par MÉTRIA Web V30 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
+ return {title,date,generated:`Document généré par MÉTRIA Web V31 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
 }
 function renderReportHtml(m){
  const cell=t=>esc(t).replace(/\n/g,"<br><span class=r-small>").replace(/(<br><span class=r-small>[^<]*)/g,"$1</span>");
