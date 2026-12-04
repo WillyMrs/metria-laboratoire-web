@@ -309,14 +309,11 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  const f41=DIR+'export41.pdf';await dl41.saveAs(f41);const raw41=fs.readFileSync(f41).toString('latin1');
  const zl=require('zlib');let pdf41=raw41;for(const m of raw41.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)){try{pdf41+='\n'+zl.inflateSync(Buffer.from(m[1],'latin1')).toString('latin1')}catch{}}
  check(41,'Détail des pans dans le PDF',raw41.startsWith('%PDF-')&&pdf41.includes('Surface inclin')&&pdf41.includes('de pente \\(1 pan')&&pdf41.includes('4,14 m')&&pdf41.includes('1,00 m'),`PDF ${pdf41.length} octets ; tableau des pans ${pdf41.includes('Surface inclin')} ; ligne de détail ${pdf41.includes('de pente \\(1 pan')}`);
- // 42 : habillage Apple, bandeau du nom toujours visible
+ // 42 : design Laboratoire V16, bandeau visible
  step=42;
  await p.evaluate(()=>window.scrollTo(0,0));
- const top42=await p.evaluate(()=>{const h=document.querySelector('header'),b=document.querySelector('.brand').getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return {headerTop:h.getBoundingClientRect().top,brandVisible:b.top>=0&&b.height>0&&!!hit&&h.contains(hit),bg:getComputedStyle(document.body).backgroundColor,pos:getComputedStyle(h).position}});
- await p.evaluate(()=>window.scrollTo(0,900));await p.waitForTimeout(150);
- const scrolled42=await p.evaluate(()=>{const b=document.querySelector('.brand').getBoundingClientRect();return {top:document.querySelector('header').getBoundingClientRect().top,brandInView:b.top>=0&&b.bottom<=innerHeight}});
- await p.evaluate(()=>window.scrollTo(0,0));
- check(42,'Bandeau et habillage',top42.headerTop===0&&top42.brandVisible&&top42.bg==='rgb(242, 242, 247)'&&top42.pos==='sticky'&&scrolled42.top===0&&scrolled42.brandInView,`bandeau en haut ${top42.headerTop}, nom visible ${top42.brandVisible}, fond ${top42.bg}, bandeau fixe ${top42.pos}, après défilement : haut ${scrolled42.top}, nom dans l’écran ${scrolled42.brandInView}`);
+ const d42=await p.evaluate(async()=>{await document.fonts.ready;const h=document.querySelector('header'),b=document.querySelector('.brand').getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2),tab=getComputedStyle(document.querySelector('.tab.active'));return {headerTop:h.getBoundingClientRect().top,brandVisible:b.top>=0&&b.height>0&&!!hit&&h.contains(hit),bg:getComputedStyle(document.body).backgroundColor,font:document.fonts.check('16px Archivo'),underline:tab.borderBottomWidth+' '+tab.borderBottomColor,aside:getComputedStyle(document.querySelector('aside')).backgroundColor}});
+ check(42,'Design Laboratoire V16',d42.headerTop===0&&d42.brandVisible&&d42.bg==='rgb(255, 255, 255)'&&d42.font&&d42.underline==='2px rgb(94, 68, 160)'&&d42.aside==='rgb(238, 240, 243)',`bandeau en haut ${d42.headerTop}, nom visible ${d42.brandVisible}, fond ${d42.bg}, police Archivo chargée ${d42.font}, onglet actif ${d42.underline}, feuille de résultats ${d42.aside}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);

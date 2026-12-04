@@ -43,3 +43,12 @@ test("la page ne passe pas sous la barre d'état de l'iPhone (pas de viewport-fi
   const viewport = html.match(/<meta name="viewport" content="([^"]*)"/)[1];
   assert.ok(!/viewport-fit\s*=\s*cover/.test(viewport), "viewport-fit=cover fait passer le bandeau sous la barre d'état, où iOS le floute");
 });
+
+test("les ressources de css/design.css existent et sont mises en cache hors ligne", () => {
+  const css = fs.readFileSync(path.join(root, "css/design.css"), "utf8");
+  const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  const cached = JSON.parse(sw.match(/const FILES = (\[[^\]]*\])/)[1]);
+  const urls = [...css.matchAll(/url\("(\.\.\/[^"]+)"\)/g)].map(m => m[1].replace("../", ""));
+  assert.ok(urls.length >= 1);
+  for (const u of urls) { assert.ok(fs.existsSync(path.join(root, u)), "fichier manquant : " + u); assert.ok(cached.includes(u), "absent du service worker : " + u); }
+});
