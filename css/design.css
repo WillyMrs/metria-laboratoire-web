@@ -22,6 +22,8 @@ header>div:first-child{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12
 .sub{font-size:16px;font-weight:450;color:#CFC6E6;letter-spacing:0;opacity:1;margin:0;font-variation-settings:"wdth" 100}
 header .status{background:none;color:#CFC6E6;font-weight:400;font-size:13px;padding:0;border-radius:0}
 @media(max-width:760px){header{padding:14px 16px 12px;flex-wrap:wrap;gap:2px}.sub{font-size:14px}}
+/* App installée (iOS 26) : le système voile les ~25 pt du haut de la page sous la barre d'état ; le nom reste en dessous */
+@media(display-mode:standalone){header{padding-top:36px}}
 
 main{max-width:1180px;padding:28px 20px 56px}
 @media(max-width:760px){main{padding:20px 16px 40px}}
@@ -71,6 +73,9 @@ input,select{background:#fff;border:1px solid var(--field);border-radius:6px;pad
 input::placeholder{color:#8A8E9A}
 input:focus,select:focus{outline:none;background:#fff;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 select{-webkit-appearance:none;appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235F6473' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+/* La flèche ne doit jamais recouvrir le texte, même dans les petites listes (numéro de mur, type d'ouverture) */
+select,.presets select,.openingrow select,.wallfields select,.details select{padding-right:30px!important;background-position:right 9px center}
+.presets select{min-width:64px}
 input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .quickrect,.details{background:var(--plaster);border-radius:6px}
 .quickrect input,.details input,.details select{background:#fff}
