@@ -1,6 +1,6 @@
 # MÉTRIA Web — guide de reprise pour une session Claude
 
-Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savoir pour reprendre le projet sans l'historique des sessions précédentes. Référence fonctionnelle complète : `docs/cahier-des-charges-metria-web-V38.html` (et le PDF associé), en particulier §12 (reste à faire) et §15 (reprise).
+Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savoir pour reprendre le projet sans l'historique des sessions précédentes. Référence fonctionnelle complète : `docs/cahier-des-charges-metria-web-V39.html` (et le PDF associé), en particulier §12 (reste à faire) et §15 (reprise).
 
 ## Le projet en bref
 - Outil Web de métrage et de quantitatif (peinture, enduits, primaires) : pièces, murs, ouvertures, surfaces nettes, sol, plafond, linéaires, consommations, liste d'achat, export PDF.
@@ -20,6 +20,7 @@ Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savo
 | `tests/core.test.js`, `tests/page.test.js` | Tests du moteur et de cohérence de la page (`node --test`) |
 | `tests/e2e/scenarios.js` | Scénarios joués dans un navigateur (Playwright, Chromium ou WebKit) |
 | `SCENARIOS_DE_TEST.md` | Description des scénarios (un par numéro) |
+| `docs/format-echange-scan.md` | Format JSON d'échange `metria-scan` (futur scan iOS), importé par `MetriaCore.scanToState` |
 | `docs/` | Cahiers des charges successifs (HTML + PDF) ; le plus récent fait foi |
 | `.github/workflows/tests.yml` | Intégration continue : moteur + scénarios sous Chromium et WebKit |
 
@@ -49,7 +50,7 @@ Dans l'environnement cloud de Claude, seul Chromium est installé (ne pas lancer
 1. Partir de `main` à jour, travailler sur une branche dédiée.
 2. Logique de calcul → `metria-core.js` + tests dans `tests/core.test.js`. Interface → `index.html`.
 3. Nouvelle fonction visible → ajouter un scénario dans `tests/e2e/scenarios.js` (incrémenter le nombre attendu `results.length!==N` et l'en-tête) et dans `SCENARIOS_DE_TEST.md`.
-4. Nouvelle version : incrémenter le numéro (« V25 ») dans `<title>`, `.sub` de l'en-tête, pied de page, texte « Document généré par MÉTRIA Web Vxx » du PDF, et `CACHE` dans `sw.js`.
+4. Nouvelle version : incrémenter le numéro (« V26 ») dans `<title>`, `.sub` de l'en-tête, pied de page, texte « Document généré par MÉTRIA Web Vxx » du PDF, et `CACHE` dans `sw.js`.
 5. Mettre à jour `README.md` et produire un nouveau cahier des charges `docs/cahier-des-charges-metria-web-Vnn.html` + PDF (copier le précédent, modifier les sections, ajouter l'historique §14 ; PDF généré avec Playwright `page.pdf`, A4, en-tête et pied de page).
 6. Lancer `node --test` et les scénarios Chromium avant de pousser ; ouvrir une PR vers `main` ; attendre que les 3 vérifications GitHub soient vertes (moteur, Chromium, WebKit).
 7. **Ne fusionner que si l'utilisateur l'a demandé explicitement** (« fusionne »). Après fusion, vérifier le titre de la page en ligne.

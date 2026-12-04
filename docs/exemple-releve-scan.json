@@ -1,0 +1,23 @@
+{
+  "app": "metria-scan",
+  "schema": 1,
+  "units": "m",
+  "title": "Exemple de relevé scanné",
+  "source": { "tool": "exemple", "scannedAt": "2026-12-04T09:00:00Z" },
+  "rooms": [
+    {
+      "name": "Salon",
+      "height": 2.5,
+      "corners": [[0, 0], [5, 0], [5, 4], [0, 4]],
+      "openings": [
+        { "wall": 1, "type": "Porte", "width": 0.83, "height": 2.04, "offset": 1.0, "sill": 0 },
+        { "wall": 2, "type": "Fenêtre", "width": 1.2, "height": 1.15, "offset": 1.4, "sill": 0.9 }
+      ]
+    },
+    {
+      "name": "Chambre",
+      "corners": [[0, 0], [0, 3], [3, 3], [3, 0]],
+      "openings": [{ "wall": 1, "type": "Fenêtre", "width": 1.0, "height": 1.2, "offset": 0.5, "sill": 0.9 }]
+    }
+  ]
+}
