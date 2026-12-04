@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MÉTRIA — Cahier des charges de MÉTRIA Web — V41</title>
+<style>
+@page{size:A4;margin:22mm 18mm 20mm}
+body{font:10.5pt/1.45 Arial,Helvetica,sans-serif;color:#222;margin:0}
+h1,h2,h3{color:#30204f}
+.cover{height:240mm;display:flex;flex-direction:column;justify-content:center;page-break-after:always}
+.cover .t1{font-size:30pt;font-weight:800;text-align:center;margin:0}
+.cover .t2{font-size:19pt;font-weight:800;text-align:center;margin:14px 0 70px;line-height:1.25}
+h2{font-size:15pt;margin:20px 0 8px;page-break-after:avoid}
+h3{font-size:11pt;color:#7655b8;margin:12px 0 4px;page-break-after:avoid}
+ul,ol{margin:4px 0 8px;padding-left:20px}li{margin:2px 0}
+p{margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:6px 0 10px;page-break-inside:auto}
+th,td{border:1px solid #d9d5e2;padding:4px 6px;text-align:left;vertical-align:top}
+th{background:#f1eef7;color:#30204f}
+tr{page-break-inside:avoid}
+.new{background:#f4effd;border-left:3px solid #7655b8;padding:6px 9px;margin:8px 0}
+.todo{background:#fff7e8;border-left:3px solid #c08a1e;padding:6px 9px;margin:8px 0}
+code{font-size:9pt;background:#f3f1f6;padding:0 3px}
+</style>
+</head>
+<body>
+<section class="cover">
+<p class="t1">MÉTRIA</p>
+<p class="t2">CAHIER DES CHARGES<br>MÉTRIA WEB</p>
+<p><b>Version documentaire V41 — 4 décembre 2026</b><br>Base : cahier des charges natif V27 • Version Web de référence : V28</p>
+<p>Document dédié au périmètre, aux règles de calcul et aux critères d’acceptation de MÉTRIA Web, outil de métrage et de quantitatif.</p>
+<p>Remplace la version V40. Ce document décrit l’application telle qu’elle est en ligne, liste tout ce qui reste à faire (§12) et rassemble ce qu’il faut pour reprendre le travail dans une autre session Claude (§15 et fichier <code>CLAUDE.md</code> du dépôt). Les modifications sont résumées au §14.</p>
+</section>
+
+<h2>1. Objet</h2>
+<p>MÉTRIA Web est un outil de métrage et de quantitatif utilisable depuis un navigateur sur PC Windows et sur iPhone. Il permet de relever les pièces d’un logement, de calculer les surfaces nettes des murs, du plafond et du sol, puis les consommations de produits et la liste d’achat correspondante.</p>
+<p>Les résultats sont <b>indicatifs</b> : ils aident à préparer un achat ou un chiffrage, mais ne remplacent ni un relevé contradictoire sur place, ni un devis.</p>
+<p>MÉTRIA iOS reste prévu comme une application plus poussée (relevé par LiDAR, fonctions natives Apple). Sa conception reprendra lorsqu’un Mac sera disponible pour la compilation. Les règles de calcul validées dans MÉTRIA Web serviront de référence pour l’application iOS.</p>
+
+<h2>2. Principes directeurs</h2>
+<ul>
+<li>Fiabilité : une donnée absente n’est jamais interprétée comme zéro ; un résultat incomplet ou non sourcé est toujours signalé comme tel.</li>
+<li>Transparence : distinguer les valeurs saisies, calculées, estimées (dimensions types) et manquantes ; afficher la formule et la règle appliquées.</li>
+<li>Simplicité : n’afficher par défaut que les champs nécessaires au cas courant ; les réglages avancés s’ouvrent à la demande, avec un résumé, et s’ouvrent d’eux-mêmes en cas d’erreur.</li>
+<li>Calcul automatique : recalculer dès qu’une donnée utile est modifiée.</li>
+<li>Données facultatives : permettre de commencer un relevé même si toutes les mesures ne sont pas connues.</li>
+<li>Vérifiabilité : les règles de calcul sont isolées dans un moteur testé automatiquement (§10).</li>
+<li>Proportionnalité : ajouter une fonction seulement si son coût reste raisonnable pour un outil Web sans serveur.</li>
+</ul>
+
+<h2>3. Accès, compatibilité et identité visuelle</h2>
+<ul>
+<li>Page Web responsive, utilisable sur PC Windows (navigateur récent) et sur iPhone (Safari).</li>
+<li>Installable sur l’écran d’accueil de l’iPhone (application Web) ; fonctionnement hors ligne après une première ouverture.</li>
+<li>Saisie tactile confortable : champs d’au moins 16 px, virgule décimale acceptée.</li>
+<li>Identité visuelle MÉTRIA : en-tête violet foncé, contenu clair, cartes gris clair, présentation sobre.</li>
+<li>Déploiement : GitHub Pages, publié automatiquement depuis la branche <code>main</code>. Adresse : <b>https://willymrs.github.io/metria-laboratoire-web/</b></li>
+</ul>
+<div class="todo"><b>Point à arbitrer.</b> La page et le dépôt sont publics. Les données saisies ne quittent pas l’appareil (aucun serveur), mais le code et la bibliothèque sont visibles de tous. Rendre le dépôt privé suppose un abonnement GitHub permettant Pages sur dépôt privé, ou un autre hébergement.</div>
+
+<h2>4. Relevé et surfaces</h2>
+<h3>4.1 Pièces</h3>
+<ul>
+<li>Plusieurs relevés par appareil (un logement ou un chantier chacun) : créer, nommer, ouvrir, dupliquer, supprimer. Le nom du relevé sert de titre au PDF.</li>
+<li>Créer, renommer, dupliquer, réinitialiser et supprimer des pièces ; plusieurs pièces par relevé.</li>
+<li>Hauteur sous plafond saisie une fois par pièce.</li>
+<li>Pièce rectangulaire créée par sa longueur et sa largeur, sans outil graphique.</li>
+</ul>
+<h3>4.2 Murs</h3>
+<ul>
+<li>Une longueur par mur ; le mur prend la hauteur sous plafond de la pièce.</li>
+<li>À la demande : hauteur propre du mur, ou mur rampant (hauteur de début et de fin, rampant linéaire : surface = longueur × moyenne des hauteurs).</li>
+<li>Contour non rectangulaire : angles saisis mur par mur (rotations relatives) ; un plan 2D coté est généré automatiquement et l’écart de fermeture est affiché.</li>
+<li>Les murs à rupture de pente, pignons et formes courbes ne sont pas pris en charge et ne doivent pas être approchés sans signalement.</li>
+</ul>
+<h3>4.3 Ouvertures</h3>
+<ul>
+<li>Types : porte, fenêtre, baie, autre. Largeur, hauteur et mur suffisent pour la déduction ; position et appui facultatifs (contrôle des chevauchements, du rampant, affichage sur le plan).</li>
+<li>Boutons de dimensions types (portes 73, 83 et 93 × 204 cm, fenêtres 100 × 115 et 120 × 135 cm, porte-fenêtre 120 × 215 cm) : l’ouverture est déduite mais signalée « à vérifier » tant que ses dimensions n’ont pas été remplacées par une mesure.</li>
+<li>Une ouverture incomplète ou invalide (plus large ou plus haute que le mur, position hors du mur) n’est jamais déduite et est signalée.</li>
+<li>Les ouvertures qui se chevauchent ne sont déduites qu’une fois.</li>
+<li>Embrasures, linteaux, appuis et retours ne sont jamais déduits. Une profondeur d’embrasure peut être saisie par ouverture : la surface d’embrasure (tableaux et linteau, sans l’appui) vaut profondeur × (2 × hauteur + largeur) et constitue une surface annexe distincte.</li>
+<li>Une porte peut être déclarée à peindre (1 ou 2 faces) : surface des vantaux = largeur × hauteur × faces ; huisserie = 2 × hauteur + largeur, en mètres linéaires.</li>
+</ul>
+<h3>4.4 Surfaces calculées</h3>
+<ul>
+<li>Murs : surfaces brutes, déductions et surfaces nettes, par mur, par catégorie d’ouverture et au total, avec un statut Complet / Provisoire / Invalide.</li>
+<li>Valeurs peu plausibles signalées sans bloquer le calcul ni corriger d’office : longueur de mur hors de 0,10 à 25 m (saisie en cm probable), hauteur hors de 1,80 à 6 m, ouverture de plus de 6 m de large ou 4 m de haut. Le statut devient « Complet, à contrôler ».</li>
+<li>Sol : surface du contour, calculée lorsque le contour est fermé (écart toléré : le plus grand de 2 cm et 0,5 % du périmètre). Un contour ouvert rend la surface non calculable, avec la raison.</li>
+<li>Linéaires : périmètre (somme des longueurs de murs) et plinthes (périmètre moins la largeur des ouvertures au sol : portes, baies, appui à 0). Annexes : embrasures, portes à peindre, huisseries. Ces valeurs sont signalées provisoires si une porte, une baie ou une embrasure n’a pas ses dimensions.</li>
+<li>Plafond : égal au sol pour un plafond plat. Si un mur est rampant, le plafond est en pente et sa surface n’est pas calculée. Les ouvertures de plafond (trémie, puits de lumière) peuvent être saisies en m² par pièce et sont déduites du plafond, jamais du sol ; une valeur supérieure ou égale à la surface du plafond rend celui-ci non calculable. Poutres et retombées ne sont pas comptées ; cette limite est rappelée à l’écran.</li>
+</ul>
+
+<h2>5. Consommations</h2>
+<ul>
+<li>Un calcul porte sur une surface homogène (même support, même finition). Plusieurs calculs peuvent coexister (ex. : primaire murs + plafond, peinture murs, peinture plafond).</li>
+<li>Surface d’un calcul : une pièce ou tout le logement, pour une partie donnée (murs, plafond, murs + plafond, sol, embrasures, portes à peindre), reprise automatiquement et recalculée à chaque modification ; ou saisie libre. Si une pièce concernée est incomplète, le calcul est incomplet et la pièce est nommée.</li>
+<li>Bases de calcul : rendement en m² par unité, consommation par m², ou consommation par m² et par mm d’épaisseur ; application par couche, par système complet ou selon épaisseur.</li>
+<li>Calcul théorique : surface × couches ÷ rendement (ou variantes ci-dessus). Aucun coefficient de perte implicite ; une perte n’est ajoutée que si elle est saisie pour le calcul (champ facultatif), puis affichée.</li>
+<li>Avec un produit de la bibliothèque, le support doit figurer parmi les supports déclarés compatibles.</li>
+<li>Un résultat n’est présenté comme fiable que si la donnée technique est confirmée, sourcée et datée ; sinon il est calculé et affiché comme « donnée de test — non fiable », avec le motif.</li>
+<li>Données manquantes : calcul incomplet ; données incohérentes (unités, base / application) : non calculable.</li>
+</ul>
+
+<h2>6. Conditionnements, liste d’achat et coût indicatif</h2>
+<ul>
+<li>Choix des formats : si tous les formats ont un prix sur une même base (HT ou TTC), combinaison au coût minimal puis au reliquat minimal ; sinon, combinaison au reliquat minimal puis au plus petit nombre d’emballages. Lorsque la combinaison la moins chère n’est pas celle au reliquat minimal, cette dernière est affichée avec son surcoût.</li>
+<li>Liste d’achat : réunit tous les calculs. Les besoins d’un même produit (mêmes formats et tarifs) sont additionnés avant le choix des formats, pour limiter le reliquat.</li>
+<li>Coût matière indicatif : affiché seulement à partir de prix sourcés et confirmés. Le total TTC est signalé « partiel » si un produit n’a pas de prix complet ou si un calcul n’a pas abouti.</li>
+<li>Aucun résultat n’est présenté comme un prix ferme ; main-d’œuvre, frais, marge et TVA détaillée ne sont pas gérés (§9).</li>
+<li>Export PDF : document imprimable comprenant un titre libre, la date, la synthèse du logement (murs nets, sol, plafond, statut par pièce et totaux), puis pour chaque pièce son plan coté, ses murs, ses ouvertures (dimensions types à vérifier, ouvertures non déduites), le sol, le plafond et les alertes ; enfin les calculs de consommation avec leur fiabilité, la liste d’achat avec le total indicatif et les sources des données produits. Le fichier PDF est vectoriel (texte sélectionnable et recherchable, plans tracés en traits, quelques kilo-octets par page) et généré sur l’appareil, sans service extérieur, y compris hors ligne : téléchargé sur PC ; sur iPhone, proposé dans le menu de partage (« Enregistrer dans Fichiers », Mail…), y compris dans l’application installée, où la fonction d’impression n’est pas disponible.</li>
+</ul>
+
+<h2>7. Bibliothèque produits</h2>
+<ul>
+<li>Catalogue restreint de produits (primaires, enduits, peintures) ; chaque donnée technique est sourcée (fiche technique ou page fabricant), datée (<code>checkedAt</code>) et commentée (<code>technicalNote</code>). Quand une fiche donne une plage, la borne prudente est retenue.</li>
+<li>Les tarifs sont des relevés datés et sourcés, non maintenus en continu ; seuls les montants sourcés sont préremplis. Un prix relevé il y a plus de 6 mois est signalé « à vérifier » dans la fiche produit et la liste d’achat.</li>
+<li>Une référence dont les données ne sont pas confirmées reste utilisable, mais ses résultats sont signalés comme données de test.</li>
+<li>La cohérence de la bibliothèque (unités, formats, sources, dates) est vérifiée par les tests automatiques.</li>
+</ul>
+
+<h2>8. Données, sauvegarde et confidentialité</h2>
+<ul>
+<li>Enregistrement automatique dans le navigateur de l’appareil (localStorage) et restauration à l’ouverture.</li>
+<li>Aucun compte, aucun serveur, aucune synchronisation entre appareils : les données ne quittent pas l’appareil.</li>
+<li>Export d’une sauvegarde par relevé dans un fichier (JSON) ; l’import crée un nouveau relevé, sans écraser les relevés existants ; un fichier invalide est refusé. L’export sert aussi à transférer un relevé d’un appareil à l’autre.</li>
+<li>Rappel d’export : la date du dernier export de chaque relevé est affichée ; un relevé jamais exporté, ou exporté depuis plus de 14 jours, est signalé.</li>
+<li>Sur iPhone, Safari peut effacer les données d’un site non ouvert depuis 7 jours ; l’outil recommande l’installation sur l’écran d’accueil et demande un stockage persistant lorsque le navigateur le permet.</li>
+<li>Remise à zéro de toutes les données, confirmée avant exécution.</li>
+<li>Toute suppression (pièce, mur, ouverture, calcul, relevé) peut être annulée pendant quelques secondes grâce au bandeau « Annuler ».</li>
+<li>Les sauvegardes des versions précédentes (V15 à V21) sont reprises automatiquement dans un relevé.</li>
+</ul>
+
+<h2>9. Hors périmètre de MÉTRIA Web</h2>
+<ul>
+<li>Relevé LiDAR, RoomPlan, ARKit et toute fonction dépendant des API natives Apple : réservés à MÉTRIA iOS.</li>
+<li>Comptes utilisateurs, serveur, synchronisation entre appareils.</li>
+<li>Gestion des clients et des chantiers, photographies, suivi d’avancement.</li>
+<li>Devis, main-d’œuvre, frais, marges, TVA détaillée, facturation.</li>
+<li>Catalogue exhaustif de produits et prix fournisseurs maintenus en continu.</li>
+</ul>
+<p>Ces fonctions pourront être réexaminées dans une version ultérieure ; toute évolution du périmètre passe par une mise à jour de ce document.</p>
+
+<h2>10. Qualité, tests et critères d’acceptation</h2>
+<h3>10.1 Tests automatiques</h3>
+<ul>
+<li>Le moteur de calcul (<code>metria-core.js</code>) est indépendant de l’affichage et couvert par des tests automatiques (<code>node --test</code>) : lecture des nombres, surfaces de murs, hauteurs héritées, rampants, ouvertures (déduction, incomplètes, invalides, chevauchements, dimensions types), sol et plafond (rectangle, forme en L, contour ouvert, plafond en pente), surfaces des calculs, consommations, données fiables ou de test, choix des formats, liste d’achat, cohérence de la bibliothèque, cohérence de la page.</li>
+<li>Les scénarios de <code>SCENARIOS_DE_TEST.md</code> sont aussi joués automatiquement dans un navigateur (<code>tests/e2e/scenarios.js</code>) sous Chromium et sous WebKit, le moteur de Safari, sur PC et en émulation iPhone.</li>
+<li>Les tests sont lancés automatiquement par GitHub Actions à chaque modification et à chaque demande de fusion. Une modification qui fait échouer un test n’est pas publiée.</li>
+<li>Toute nouvelle règle de calcul est accompagnée de tests.</li>
+</ul>
+<h3>10.2 Critères d’acceptation</h3>
+<ul>
+<li>Une pièce rectangulaire peut être créée et calculée par saisie numérique uniquement.</li>
+<li>Les modifications de dimensions déclenchent un recalcul cohérent des surfaces, consommations et de la liste d’achat.</li>
+<li>Les surfaces brutes, déductions et nettes sont affichées séparément, par mur et au total ; sol et plafond sont calculés ou signalés non calculables avec la raison.</li>
+<li>Une ouverture incomplète ou invalide ne provoque pas de déduction erronée ; une dimension type est signalée.</li>
+<li>Les données manquantes ne sont jamais transformées en zéro.</li>
+<li>Les consommations respectent rendement, couches, épaisseur et unités ; les emballages couvrent le besoin et le reliquat est affiché.</li>
+<li>Les résultats incomplets ou issus de données de test sont explicitement signalés.</li>
+<li>L’outil reste utilisable sur PC et sur iPhone, y compris hors ligne une fois installé.</li>
+<li>Les données sont restaurées après actualisation, exportables et importables.</li>
+<li>Le relevé et la liste d’achat s’exportent en PDF.</li>
+<li>Tous les tests automatiques passent.</li>
+</ul>
+
+<h2>11. État de référence</h2>
+<p>Version en ligne : <b>MÉTRIA Web V28</b>, branche <code>main</code> du dépôt <code>WillyMrs/metria-laboratoire-web</code>, publiée par GitHub Pages à l’adresse du §3. Dernière modification : une saisie illisible dans « Ouvertures de plafond » est signalée (PR #15, 2 décembre 2026).</p>
+<table>
+<tr><th>§</th><th>Fonction</th><th>État</th></tr>
+<tr><td>4.1</td><td>Plusieurs relevés (créer, ouvrir, dupliquer, supprimer) ; pièces (créer, dupliquer, renommer, réinitialiser, supprimer) ; saisie rapide d’une pièce rectangulaire</td><td>Présent</td></tr>
+<tr><td>4.2</td><td>Murs : longueur, hauteur héritée de la pièce, hauteur propre, rampant linéaire, contour non rectangulaire (angles), plan 2D coté, alertes de plausibilité</td><td>Présent</td></tr>
+<tr><td>4.3</td><td>Ouvertures (porte, fenêtre, baie, autre), dimensions types « à vérifier », position et appui facultatifs, contrôles de dépassement et de chevauchement, embrasures, portes et huisseries à peindre</td><td>Présent</td></tr>
+<tr><td>4.4</td><td>Surfaces : murs (brute, déductions, nette, par mur et par catégorie), sol, plafond plat avec ouvertures de plafond ; périmètre, plinthes</td><td>Présent ; plafond en pente et poutres non calculés</td></tr>
+<tr><td>5–6</td><td>Calculs de consommation multiples (pièce ou logement ; murs, plafond, murs + plafond, sol, embrasures, portes), choix des formats, liste d’achat regroupée, coût indicatif, export PDF vectoriel</td><td>Présent ; pas de produit au mètre linéaire</td></tr>
+<tr><td>7</td><td>Bibliothèque de 23 produits sourcés et datés ; alerte sur les prix de plus de 6 mois</td><td>Présent ; 12 produits sur 23 ont un prix pour tous leurs formats</td></tr>
+<tr><td>8</td><td>Enregistrement automatique, export / import JSON, rappel d’export, annulation de la dernière suppression, installation sur l’écran d’accueil, hors ligne</td><td>Présent</td></tr>
+<tr><td>10</td><td>Tests : 32 tests du moteur, 38 scénarios dans le navigateur (Chromium et WebKit), intégration continue GitHub Actions</td><td>Présent</td></tr>
+</table>
+<p>Validé sur iPhone réel par l’utilisateur : installation sur l’écran d’accueil, mode avion, export PDF. Non encore essayé sur un PC Windows réel.</p>
+
+<h2>12. Reste à faire</h2>
+<h3>12.1 Décisions de l’utilisateur</h3>
+<table>
+<tr><th>#</th><th>Question</th><th>Options et recommandation</th></tr>
+<tr><td>D1</td><td>Page publique ou privée</td><td><b>Décidé le 4 décembre 2026 : publique.</b> Aujourd’hui publique (dépôt public). Les relevés restent sur l’appareil ; seuls le code et la bibliothèque sont visibles. Rendre privé suppose un abonnement GitHub permettant Pages sur dépôt privé ou un autre hébergement.</td></tr>
+<tr><td>D2</td><td>Coefficient de perte</td><td><b>Décidé : option par calcul, désactivée par défaut, toujours affichée (F4).</b> Interdit par principe (§5). Utile pour un futur revêtement de sol (chutes de 5 à 10 %). Recommandation : option par calcul, désactivée par défaut, toujours affichée dans le résultat et le PDF.</td></tr>
+<tr><td>D3</td><td>Plafonds en pente et poutres</td><td><b>Décidé : proposition retenue (F3).</b> Définir la saisie : par exemple pente par hauteur basse / haute et sens, ou surface saisie ; poutres en longueur × développé.</td></tr>
+</table>
+<h3>12.2 Fonctions</h3>
+<table>
+<tr><th>#</th><th>Évolution</th><th>Priorité</th><th>Détail</th></tr>
+<tr><td>F1</td><td>Format d’échange de relevé et import « scan »</td><td>Fait (V26)</td><td>Format <code>metria-scan</code> schéma 1 (coins en mètres, ouvertures par mur) décrit dans <code>docs/format-echange-scan.md</code>, importé par « Importer une sauvegarde » (nouveau relevé) ; <code>MetriaCore.scanToState</code>. Initialement : Spécifier un format JSON stable (pièces, murs, ouvertures, positions) et l’import correspondant. Prépare l’application iOS (RoomPlan / LiDAR), qui exportera ce format. Le LiDAR n’est pas accessible depuis une page Web sur iPhone.</td></tr>
+<tr><td>F2</td><td>Produits au mètre linéaire</td><td>Moyenne</td><td>Plinthes, bandes, huisseries : ajouter des produits « m » ou « m par unité » et une partie « linéaires » dans les calculs.</td></tr>
+<tr><td>F3</td><td>Plafond en pente, poutres</td><td>Fait (V28)</td><td>Section « Plafond en pente, poutres, surface saisie » par pièce : pans inclinés (largeur, projection horizontale, hauteurs basse et haute ; surface = largeur × √(projection² + dénivelé²), remplaçant la projection au sol), poutres (longueur × développé des côtés × nombre ; le dessous reste dans le plafond), ou surface de plafond saisie qui remplace tout calcul. Un mur rampant sans pan ni surface saisie laisse le plafond « Non calculable ». Moteur : <code>floorAndCeiling(…, extras)</code>. Initialement : </td></tr>
+<tr><td>F4</td><td>Coefficient de perte optionnel</td><td>Fait (V27)</td><td>Champ « Perte / chutes (%) » par calcul, vide par défaut (= aucune perte), de 0 à 100 ; la perte est ajoutée à la consommation, visible dans la formule, le résultat et l’avertissement du PDF. Initialement : </td></tr>
+<tr><td>F5</td><td>Annulation multi-niveaux</td><td>Basse</td><td>Aujourd’hui seule la dernière suppression peut être annulée, et l’annulation est perdue si la page est rechargée.</td></tr>
+<tr><td>F6</td><td>Extension de la bibliothèque</td><td>Basse</td><td>Peinture plafond, pièces humides, laque boiseries, toile de verre ; chaque valeur sourcée et datée.</td></tr>
+</table>
+<h3>12.3 Données de la bibliothèque</h3>
+<p>Prix manquants (formats sans prix sourcé au 4 décembre 2026) :</p>
+<ul>
+<li>Alpha Prim Isol : 1 L, 2,5 L, 10 L — Rollimprim : 5 L, 15 L — Alpha Rezisto Anti-Marks Velours : 1 L, 5 L, 10 L — Alpha Classic Mat : 1 L, 5 L (Sikkens : vendeurs principaux bloqués à la lecture automatique).</li>
+<li>Aquastria Primer : 5 L — Aquastria Mat : 5 L (formats non vendus par les sites accessibles).</li>
+<li>Cachet Bleu : 1, 5, 15, 25 kg — WW203 : 112 L — Alpha F : 15 L — Alpha Jet : 25 kg — Polyfilla Pro F210 : 1 L, 5 L.</li>
+</ul>
+<p>Données techniques : rendement des EVALUX Mat et Velours 12 L non publié ; fiche technique du primaire Mapei introuvable (données contradictoires). Ces références restent signalées « donnée de test ». Les prix relevés par l’utilisateur (magasin, devis) peuvent être ajoutés avec leur source et leur date.</p>
+<h3>12.4 Qualité et maintenance</h3>
+<table>
+<tr><th>#</th><th>Tâche</th><th>Détail</th></tr>
+<tr><td>Q1</td><td>Essais sur PC Windows réel</td><td>Suivre <code>SCENARIOS_DE_TEST.md</code> dans Edge et Chrome ; consigner les écarts.</td></tr>
+<tr><td>Q2</td><td>Découper le script de <code>index.html</code></td><td>Environ 100 Ko en lignes très denses : séparer en fichiers lisibles (relevés, murs, ouvertures, consommations, PDF, stockage) sans changer le comportement ; les 35 scénarios servent de filet de sécurité.</td></tr>
+<tr><td>Q3</td><td>Accessibilité</td><td>Contrôle des libellés, contrastes et navigation au clavier ; taille des zones tactiles.</td></tr>
+<tr><td>Q4</td><td>PDF et caractères</td><td>Polices standard du PDF (Latin-1) : les caractères hors de ce jeu sont remplacés. Embarquer une police si des noms de produits ou de pièces l’exigent.</td></tr>
+<tr><td>Q5</td><td>Nettoyage du dépôt</td><td>Fait en V41 : captures d’écran parasites <code>desk.png</code> et <code>iphone.png</code> retirées.</td></tr>
+</table>
+<h3>12.5 Hors application Web</h3>
+<ul><li>Application iOS (Swift, RoomPlan / LiDAR) : à la disponibilité d’un Mac ; reprendra les règles de calcul de <code>metria-core.js</code> et exportera le format F1.</li></ul>
+
+<h2>13. Références documentaires</h2>
+<ul>
+<li>Cahier des charges MÉTRIA V27 : base native.</li>
+<li>V9 : priorité à la saisie numérique, dessin facultatif, LiDAR reporté.</li>
+<li>V10 : calcul autonome des consommations et des conditionnements.</li>
+<li>V25 – V26 : laboratoire Web V15, stockage local ; exigences de sécurité et de restauration du socle natif.</li>
+<li>Cahiers des charges du laboratoire Web V28 à V31 et de MÉTRIA Web V32 – V37 : versions remplacées par le présent document.</li>
+<li>Dépôt <code>metria-laboratoire-web</code> : README, <code>SCENARIOS_DE_TEST.md</code>, tests automatiques.</li>
+</ul>
+
+<h2>14. Historique des modifications</h2>
+<h3>V40 → V41</h3>
+<ul>
+<li>V28 : plafonds en pente, poutres et surface de plafond saisie (F3, décision D3).</li>
+<li>§10 : 38 scénarios (38 : plafond en pente et poutres) et 32 tests du moteur.</li>
+</ul>
+<h3>V39 → V41</h3>
+<ul>
+<li>V27 : coefficient de perte optionnel par calcul (F4, décision D2) ; moteur <code>computeConsumption</code> (champs <code>loss</code>, <code>baseRequired</code>).</li>
+<li>§10 : 37 scénarios (37 : coefficient de perte) et 31 tests du moteur ; fusion automatique des PR autorisée (CLAUDE.md).</li>
+</ul>
+<h3>V38 → V41</h3>
+<ul>
+<li>V26 : import d’un relevé scanné (F1), format <code>metria-scan</code> schéma 1, fichier <code>docs/format-echange-scan.md</code> et exemple <code>docs/exemple-releve-scan.json</code>.</li>
+<li>§10 : 36 scénarios (36 : import scan) et 30 tests du moteur.</li>
+<li>§12.1 : décisions D1 (publique), D2 (option par calcul, désactivée par défaut) et D3 (saisie proposée retenue).</li>
+</ul>
+<h3>V37 → V41</h3>
+<ul>
+<li>§11 : état complet de la version en ligne (V25 et correction PR #15).</li>
+<li>§12 : liste détaillée de ce qui reste à faire (décisions, fonctions, données, qualité).</li>
+<li>§15 : reprise du travail par une autre session Claude ; ajout du fichier <code>CLAUDE.md</code> au dépôt.</li>
+</ul>
+<h3>V36 → V37</h3>
+<ul>
+<li>§4.4 : ouvertures de plafond déduites du plafond.</li>
+<li>§7 : alerte sur les prix relevés depuis plus de 6 mois.</li>
+<li>§8 : annulation de la dernière suppression.</li>
+<li>§10 : 35 scénarios.</li>
+</ul>
+<h3>V35 → V36</h3>
+<ul>
+<li>§6 : export PDF vectoriel (texte sélectionnable, plans en traits, fichiers environ 50 fois plus légers) ; un seul modèle de document pour le PDF et l’impression.</li>
+</ul>
+<h3>V34 → V35</h3>
+<ul>
+<li>§4.3–4.4 : linéaires (périmètre, plinthes), embrasures, portes et huisseries à peindre.</li>
+<li>§5 : calculs de consommation possibles sur les embrasures et les portes à peindre.</li>
+<li>§10 : 33 scénarios.</li>
+</ul>
+<h3>V33 → V34</h3>
+<ul>
+<li>§4.1 : plusieurs relevés par appareil ; duplication de pièce.</li>
+<li>§4.4 : alertes sur les valeurs peu plausibles.</li>
+<li>§8 : import en nouveau relevé ; rappel d’export de sauvegarde.</li>
+<li>§10 : scénarios joués aussi sous WebKit (moteur de Safari) ; 31 scénarios.</li>
+</ul>
+<h3>V32 → V33</h3>
+<ul>
+<li>§6 : export PDF du relevé et de la liste d’achat. Révision du 2 décembre 2026 (V21.1) : fichier PDF généré sur l’appareil, car l’impression est indisponible dans l’application installée sur iPhone.</li>
+<li>§10 : scénarios joués automatiquement dans un navigateur (27).</li>
+<li>§11–§12 : état V21 ; installation et mode avion validés sur iPhone réel ; export PDF retiré des évolutions envisagées.</li>
+</ul>
+<h3>V31 → V32</h3>
+<ul>
+<li>§1 : changement de statut — le laboratoire de test devient MÉTRIA Web, outil de métrage et de quantitatif réellement utilisable ; MÉTRIA iOS (LiDAR) est reporté à la disponibilité d’un Mac.</li>
+<li>§3, §8 : installation sur l’écran d’accueil, fonctionnement hors ligne, export / import de sauvegarde, stockage persistant ; la règle « données fictives uniquement » est levée, les données restant sur l’appareil.</li>
+<li>§4.4 : surfaces de sol et de plafond plat.</li>
+<li>§5–§6 : calculs multiples sur une pièce ou le logement et une partie (murs, plafond, murs + plafond, sol) ; liste d’achat regroupant les besoins par produit ; total indicatif.</li>
+<li>§10 : moteur de calcul isolé, tests automatiques et intégration continue.</li>
+<li>§9, §12 : périmètre et évolutions envisagées mis à jour.</li>
+</ul>
+<h3>V28 → V31 (résumé)</h3>
+<ul>
+<li>V29 : état réel du laboratoire V18, déploiement GitHub Pages. V30 : bibliothèque recontrôlée, règle du coût minimal pour les formats. V31 : saisie simplifiée, dimensions types, surface reprise automatiquement.</li>
+</ul>
+
+<h2>15. Reprise du travail par une autre session Claude</h2>
+<p>Le fichier <code>CLAUDE.md</code>, à la racine du dépôt, est lu automatiquement par Claude Code au démarrage d’une session. Il contient l’essentiel ci-dessous, sous une forme directement exploitable.</p>
+<h3>15.1 Démarrer</h3>
+<ul>
+<li>Ouvrir une session Claude Code sur le dépôt <code>WillyMrs/metria-laboratoire-web</code> (GitHub connecté avec accès en écriture).</li>
+<li>Décrire la tâche en citant le numéro du §12 (par exemple « fais F2 ») ; préciser si la fusion est autorisée.</li>
+<li>Ce document et <code>CLAUDE.md</code> suffisent : l’historique des sessions précédentes n’est pas nécessaire.</li>
+</ul>
+<h3>15.2 Architecture</h3>
+<table>
+<tr><th>Élément</th><th>Rôle</th></tr>
+<tr><td><code>metria-core.js</code></td><td>Moteur de calcul sans affichage : lecture des nombres, surfaces de murs, sol et plafond, linéaires et annexes, surfaces des calculs, consommations, choix des formats, liste d’achat, âge des prix. Testé par <code>tests/core.test.js</code>.</td></tr>
+<tr><td><code>index.html</code></td><td>Interface et logique d’écran : relevés, pièces, murs, ouvertures, calculs, liste d’achat, PDF (modèle de document unique → impression ou jsPDF), sauvegarde, annulation, installation.</td></tr>
+<tr><td><code>catalogue.js</code></td><td>Produits (<code>tcCatalog</code> : base de rendement, application, valeur, unité, couches, formats, supports, source, <code>checkedAt</code>, <code>technicalNote</code>) et tarifs (<code>tcPriceCatalog</code> : prix HT/TTC par format, date, sources).</td></tr>
+<tr><td><code>sw.js</code></td><td>Service worker « réseau d’abord, cache en secours » ; changer <code>CACHE</code> à chaque version.</td></tr>
+<tr><td><code>tests/e2e/scenarios.js</code></td><td>38 scénarios Playwright, un par point de <code>SCENARIOS_DE_TEST.md</code> ; variable <code>BROWSER=webkit</code> pour WebKit.</td></tr>
+</table>
+<h3>15.3 Données enregistrées</h3>
+<ul>
+<li>Index : <code>metria-releves-v1</code> ; chaque relevé : <code>metria-releve-&lt;id&gt;</code> (état complet : pièces, calculs, nom, date du dernier export).</li>
+<li>Clés des versions antérieures lues une fois : <code>metria-lab-v18</code>, <code>metria-lab-v04</code>, <code>metria-lab-v03</code>, <code>metria-v14-treatment</code>. Toute évolution du format doit rester compatible.</li>
+</ul>
+<h3>15.4 Procédure de livraison</h3>
+<ol>
+<li>Branche dédiée depuis <code>main</code> ; calcul dans <code>metria-core.js</code> avec tests, interface dans <code>index.html</code>.</li>
+<li>Nouveau scénario de test pour toute fonction visible (fichier de scénarios et <code>SCENARIOS_DE_TEST.md</code>).</li>
+<li>Numéro de version incrémenté (titre, en-tête, pied de page, PDF, cache du service worker) ; README et nouveau cahier des charges (HTML et PDF) mis à jour.</li>
+<li><code>node --test</code> puis scénarios Chromium en local ; PR vers <code>main</code> ; attendre les trois vérifications GitHub (moteur, Chromium, WebKit).</li>
+<li>Fusion uniquement sur demande explicite de l’utilisateur ; vérifier ensuite la page en ligne.</li>
+</ol>
+<h3>15.5 Préférences de l’utilisateur</h3>
+<ul>
+<li>Français, réponses claires et concises ; pas de compte rendu à chaque étape : une phrase de lancement et une conclusion avec suggestion.</li>
+<li>Être objectif, signaler une idée peu fiable et proposer mieux ; faire directement ce qui est demandé quand c’est faisable.</li>
+</ul>
+<h3>15.6 Points d’attention connus</h3>
+<ul>
+<li>Safari iPhone (WebKit) : les listes déroulantes aux options longues élargissent les grilles ; appliquer <code>minmax(0,1fr)</code>, <code>min-width:0</code>, labels en bloc et <code>overflow:hidden</code>.</li>
+<li>Impression indisponible dans l’application installée sur iPhone : le PDF passe par jsPDF et le menu de partage.</li>
+<li>Noms de fichiers sans accents ; textes du PDF limités au jeu Latin-1.</li>
+<li>Safari efface les données d’un site non ouvert depuis 7 jours (sauf application installée) : conserver le rappel d’export.</li>
+<li>Prix : ne saisir que des montants lus sur la page du vendeur, avec date et source ; plusieurs sites bloquent la lecture automatique (liste dans <code>CLAUDE.md</code>).</li>
+</ul>
+</body>
+</html>
