@@ -52,3 +52,9 @@ test("les ressources de css/design.css existent et sont mises en cache hors lign
   assert.ok(urls.length >= 1);
   for (const u of urls) { assert.ok(fs.existsSync(path.join(root, u)), "fichier manquant : " + u); assert.ok(cached.includes(u), "absent du service worker : " + u); }
 });
+
+test("le service worker contourne le cache du navigateur (nouvelle version visible tout de suite)", () => {
+  const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  assert.match(sw, /fetch\(req, \{ cache: "no-cache" \}\)/);
+  assert.match(sw, /cache: "reload"/);
+});
