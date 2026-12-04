@@ -12,7 +12,7 @@ Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savo
 ## Fichiers
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Interface : HTML et CSS de base ; charge `css/apple.css` puis les scripts ci-dessous |
+| `index.html` | Interface : HTML et CSS de base ; charge `css/design.css` puis les scripts ci-dessous |
 | `css/design.css` | Design « Laboratoire V16 » (référence : `METRIA_Laboratoire_Web_V16.html` de l'utilisateur) : fond blanc, police Archivo, filets fins, onglets soulignés, feuille de résultats grise, boutons à angles de 6 px ; chargé après le CSS de `index.html` ; ne redéfinit pas les règles de grille (piège WebKit). À lister dans `FILES` de `sw.js` |
 | `fonts/` | `archivo-latin.woff2` (Archivo variable, sous-ensemble latin) et sa licence SIL OFL ; hébergée et mise en cache par `sw.js` pour l'usage hors ligne |
 | `js/pieces.js`, `js/consommation.js`, `js/rapport-pdf.js`, `js/releves.js`, `js/demarrage.js` | Script de l'application, découpé en fichiers classiques qui partagent la portée globale ; **l'ordre de chargement (celui de `index.html`) compte** et `demarrage.js` vient en dernier. Tout nouveau fichier de `js/` est à ajouter dans `index.html` **et** dans `FILES` de `sw.js` (un test vérifie les deux) |
