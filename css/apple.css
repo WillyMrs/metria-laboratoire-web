@@ -1,0 +1,86 @@
+/* MÉTRIA Web — habillage « Apple » : fond gris groupé, cartes blanches, contrôles arrondis, segments, police système.
+ * Chargé après la feuille de style de index.html : il n'en change que les couleurs, formes et typographies.
+ * Les règles de grille (minmax(0,1fr), min-width:0, overflow) restent celles de index.html : ne pas les redéfinir ici (piège WebKit, scénario 19). */
+:root{
+ --purple:#2b2250;--accent:#6e4fc9;--accent-soft:rgba(110,79,201,.12);--accent-ink:#5b3fb3;
+ --ink:#1c1c1e;--muted:#8a8a8f;--line:#e5e5ea;--card:#f2f2f7;--bg:#f2f2f7;
+ --ok:#1f7a3a;--warn:#8a5a00;--red:#d70015;--red-soft:rgba(255,59,48,.11);
+ --radius:14px;--radius-s:10px;color-scheme:light}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Text","SF Pro Display",BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+
+/* Barre de titre : translucide, sous la barre d'état (encoche et Dynamic Island) */
+header{position:sticky;top:0;z-index:30;background:rgba(249,249,251,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:var(--ink);border-bottom:.5px solid rgba(60,60,67,.22);
+ padding:max(10px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right),calc((100vw - 1064px)/2)) 10px max(18px,env(safe-area-inset-left),calc((100vw - 1064px)/2));min-height:52px}
+.brand{font-size:17px;font-weight:700;letter-spacing:.14em;color:var(--purple);line-height:1.15}
+.sub{font-size:11px;font-weight:500;letter-spacing:.04em;color:var(--muted);opacity:1;margin-top:1px}
+header .status{background:var(--accent-soft);color:var(--accent-ink);font-weight:600;font-size:12px;padding:4px 10px;border-radius:999px}
+@media(max-width:760px){header{padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));flex-wrap:nowrap}}
+
+/* Titre large */
+main{padding:20px 18px calc(48px + env(safe-area-inset-bottom))}
+.intro h1{font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.022em;margin:2px 0 6px}
+.intro p{color:var(--muted);font-size:15px;max-width:60ch}
+@media(max-width:760px){.intro h1{font-size:28px}}
+
+/* Cartes groupées */
+.panel{background:#fff;border:0;border-radius:var(--radius);box-shadow:0 .5px 0 rgba(60,60,67,.06),0 1px 3px rgba(0,0,0,.04);padding:18px}
+.panel h2{font-size:20px;font-weight:700;letter-spacing:-.015em;margin:0 0 14px}
+h3{font-size:13px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;margin:16px 0 6px}
+.projectbar{background:#fff;border:0}
+.muted{color:var(--muted)}
+
+/* Segments (onglets) */
+.tabs{background:rgba(118,118,128,.12);border-radius:10px;padding:2px;gap:2px;display:inline-flex;max-width:100%;margin:16px 0}
+.tab,button.tab{background:transparent;color:var(--ink);border-radius:8px;padding:8px 16px;font-weight:600;font-size:14px;transition:background .15s,box-shadow .15s}
+.tab.active,button.tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14),0 .5px 1px rgba(0,0,0,.08)}
+@media(max-width:760px){.tabs{display:flex;width:100%}.tabs .tab{padding:9px 6px}}
+
+/* Boutons */
+button{font-family:inherit;font-size:15px;font-weight:600;border-radius:var(--radius-s);padding:10px 16px;transition:background .15s,transform .08s,opacity .15s}
+button:active{transform:scale(.97)}
+button.primary{background:var(--accent);color:#fff}
+button.secondary{background:var(--accent-soft);color:var(--accent-ink)}
+button.danger{background:var(--red-soft);color:var(--red)}
+button.linkbtn,.linkbtn{background:none;color:var(--accent-ink);font-weight:600}
+button:focus-visible,.tab:focus-visible{outline:3px solid rgba(110,79,201,.35);outline-offset:1px}
+button:disabled{opacity:.4}
+.chip{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+
+/* Champs de saisie */
+.field label,.grid>label,.roombar>label{font-size:12.5px;font-weight:500;color:var(--muted);letter-spacing:0}
+input,select{background:var(--card);border:0;border-radius:var(--radius-s);padding:11px 12px;color:var(--ink);transition:box-shadow .15s,background .15s}
+input::placeholder{color:#b0b0b6}
+input:focus,select:focus{outline:0;background:#fff;box-shadow:0 0 0 3px rgba(110,79,201,.3),inset 0 0 0 1px var(--accent)}
+select{-webkit-appearance:none;appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a8a8f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+.quickrect,.details{background:var(--card);border-radius:12px}
+.quickrect input,.details input,.details select{background:#fff}
+.wallnum{color:var(--accent-ink);font-weight:700}
+.wallrow,.openingrow,.ceilrow{border-bottom:.5px solid var(--line)}
+details.tech{border:0;background:var(--card);border-radius:12px;padding:10px 12px}
+details.tech summary,details>summary{font-weight:600;color:var(--accent-ink)}
+
+/* Résultats et tableaux */
+.result{background:var(--card);border-radius:12px}
+.result strong{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.resultline{border-bottom:.5px solid var(--line)}
+.restable th,.restable td{border-bottom:.5px solid var(--line)}
+.restable th{font-weight:600;color:var(--muted)}
+.planbox{background:#fff;border:.5px solid var(--line);border-radius:12px}
+.planwall{stroke:var(--accent)}
+
+/* Messages, pastilles */
+.notice{background:#fff4de;color:#7a5200;border-radius:12px;padding:11px 14px}
+.notice.success{background:rgba(52,199,89,.12);color:var(--ok)}
+.notice.error{background:var(--red-soft);color:#b0000f}
+.status{background:var(--accent-soft);color:var(--accent-ink);border-radius:999px;font-weight:600}
+.badge{border-radius:999px;padding:2px 9px;font-weight:600}
+.badge.ok{background:rgba(52,199,89,.14);color:var(--ok)}
+.badge.warn{background:#fff1d6;color:#7a5200}
+.badge.err{background:var(--red-soft);color:#b0000f}
+
+/* Bandeau d'annulation */
+.toast{background:rgba(28,28,30,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.toast button{background:rgba(255,255,255,.16);color:#fff}
+.footer{color:var(--muted)}

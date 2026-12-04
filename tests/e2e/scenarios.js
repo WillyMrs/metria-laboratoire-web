@@ -1,4 +1,4 @@
-// Exécution automatisée des 41 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 42 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const PW=require('playwright'),{devices}=PW;
@@ -309,6 +309,14 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  const f41=DIR+'export41.pdf';await dl41.saveAs(f41);const raw41=fs.readFileSync(f41).toString('latin1');
  const zl=require('zlib');let pdf41=raw41;for(const m of raw41.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)){try{pdf41+='\n'+zl.inflateSync(Buffer.from(m[1],'latin1')).toString('latin1')}catch{}}
  check(41,'Détail des pans dans le PDF',raw41.startsWith('%PDF-')&&pdf41.includes('Surface inclin')&&pdf41.includes('de pente \\(1 pan')&&pdf41.includes('4,14 m')&&pdf41.includes('1,00 m'),`PDF ${pdf41.length} octets ; tableau des pans ${pdf41.includes('Surface inclin')} ; ligne de détail ${pdf41.includes('de pente \\(1 pan')}`);
+ // 42 : habillage Apple, bandeau du nom toujours visible
+ step=42;
+ await p.evaluate(()=>window.scrollTo(0,0));
+ const top42=await p.evaluate(()=>{const h=document.querySelector('header'),b=document.querySelector('.brand').getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return {headerTop:h.getBoundingClientRect().top,brandVisible:b.top>=0&&b.height>0&&!!hit&&h.contains(hit),bg:getComputedStyle(document.body).backgroundColor,pos:getComputedStyle(h).position}});
+ await p.evaluate(()=>window.scrollTo(0,900));await p.waitForTimeout(150);
+ const scrolled42=await p.evaluate(()=>{const b=document.querySelector('.brand').getBoundingClientRect();return {top:document.querySelector('header').getBoundingClientRect().top,brandInView:b.top>=0&&b.bottom<=innerHeight}});
+ await p.evaluate(()=>window.scrollTo(0,0));
+ check(42,'Bandeau et habillage',top42.headerTop===0&&top42.brandVisible&&top42.bg==='rgb(242, 242, 247)'&&top42.pos==='sticky'&&scrolled42.top===0&&scrolled42.brandInView,`bandeau en haut ${top42.headerTop}, nom visible ${top42.brandVisible}, fond ${top42.bg}, bandeau fixe ${top42.pos}, après défilement : haut ${scrolled42.top}, nom dans l’écran ${scrolled42.brandInView}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
@@ -318,5 +326,5 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==41||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==42||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);console.error(`ARRÊT pendant le scénario ${step} [${ENGINE}] :`,e.message);process.exit(1)});

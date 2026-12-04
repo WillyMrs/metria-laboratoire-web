@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#30204f">
-<title>MÉTRIA — Métrage V32</title>
+<meta name="theme-color" content="#f9f9fb">
+<title>MÉTRIA — Métrage V33</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MÉTRIA">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{--purple:#30204f;--accent:#7655b8;--ink:#252332;--muted:#777486;--line:#e6e4eb;--card:#f5f4f7;--white:#fff;--ok:#237a55;--warn:#9b6814}
 *{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -64,9 +64,10 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 .resultline b{white-space:nowrap}
 .toast{width:min(520px,calc(100vw - 32px));justify-content:space-between;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;gap:12px;align-items:center;background:#30204f;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px);font-size:14px}.toast button{padding:8px 12px;white-space:nowrap}
 </style>
+<link rel="stylesheet" href="css/apple.css">
 </head>
 <body>
-<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V32</div></div><span class="status">Outil Web</span></header>
+<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V33</div></div><span class="status">Outil Web</span></header>
 <main>
 <section class="intro"><h1>Mesurer un logement</h1><p>Ajoute les pièces, saisis les murs et les ouvertures : surfaces, quantités et liste d’achat se calculent automatiquement.</p></section>
 <section class="panel projectbar">
@@ -196,7 +197,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </section>
 </aside>
 </div>
-<div class="footer">MÉTRIA Web V32 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
+<div class="footer">MÉTRIA Web V33 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toastMsg"></span><button class="secondary" id="toastUndo">Annuler</button></div>
 </main>
 <section id="report" class="report" aria-hidden="true"></section>

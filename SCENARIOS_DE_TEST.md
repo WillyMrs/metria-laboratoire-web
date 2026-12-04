@@ -2,7 +2,7 @@
 
 Référence : cahier des charges de MÉTRIA Web V37 (§10 critères d'acceptation, §11 inventaire).
 
-Ces 41 scénarios sont joués automatiquement dans deux navigateurs, Chromium et WebKit (le moteur de Safari), sur PC et en émulation iPhone, par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
+Ces 42 scénarios sont joués automatiquement dans deux navigateurs, Chromium et WebKit (le moteur de Safari), sur PC et en émulation iPhone, par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
 
 Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'accueil (25) et le mode avion (26). Ces deux scénarios ont été validés sur iPhone le 2 décembre 2026. L'inventaire des fonctions figure au §11 du cahier des charges V37.
 
@@ -49,3 +49,4 @@ Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'acc
 39. **Annulation multi-niveaux** : trois pièces, supprimer deux pièces de suite, recharger la page. Attendu : le bouton « Annuler : … (2 annulations possibles) » du panneau de sauvegarde est toujours là ; chaque clic rétablit la dernière suppression (Chambre puis Cuisine) ; après la dernière annulation, le bouton disparaît. Jusqu’à 8 actions sont conservées ; « Effacer » les supprime.
 40. **Nouveaux produits de la bibliothèque** : pièce 4 × 3 (hauteur 2,50 m), choisir successivement Alphacryl Pure Plafond, Blanc Cuisine & Bains satin, Laque Satin, colle PRB Fixomur TDV et colle Bostik Fibre de verre Premium avec leur premier support. Attendu : chaque calcul est complet et « confirmé, sourcé et daté » ; la peinture plafond donne surface × 2 couches ÷ 8 m²/L ; les deux colles donnent surface × 0,25 kg/m² (en kg).
 41. **Détail des pans dans le PDF** : pièce 5 × 4, un pan (largeur 5, projection 2, hauteurs 1 et 3), ouvertures de plafond 1 m², export PDF. Attendu : le PDF contient le tableau des pans (surface inclinée) et la ligne « Plafond = sol + … de pente (1 pan …) − 1,00 m² d’ouvertures de plafond », plafond 23,14 m².
+42. **Bandeau et habillage** : ouvrir la page puis la faire défiler. Attendu : le bandeau « MÉTRIA » est entièrement visible en haut (sous la barre d’état de l’iPhone) et reste fixé pendant le défilement ; fond gris clair, cartes blanches, onglets en segments. Sur iPhone installé : le nom n’est plus masqué par l’encoche.
