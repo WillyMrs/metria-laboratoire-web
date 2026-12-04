@@ -1,4 +1,4 @@
-// Exécution automatisée des 42 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 43 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const PW=require('playwright'),{devices}=PW;
@@ -314,6 +314,31 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  await p.evaluate(()=>window.scrollTo(0,0));
  const d42=await p.evaluate(async()=>{await document.fonts.ready;const h=document.querySelector('header'),b=document.querySelector('.brand').getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2),tab=getComputedStyle(document.querySelector('.tab.active'));return {headerTop:h.getBoundingClientRect().top,brandVisible:b.top>=0&&b.height>0&&!!hit&&h.contains(hit),bg:getComputedStyle(document.body).backgroundColor,font:document.fonts.check('16px Archivo'),underline:tab.borderBottomWidth+' '+tab.borderBottomColor,aside:getComputedStyle(document.querySelector('aside')).backgroundColor,selPad:[...document.querySelectorAll('.presets select,.openingrow select,#roomSelect')].map(x=>parseFloat(getComputedStyle(x).paddingRight)),headerBg:getComputedStyle(h).backgroundColor,brandColor:getComputedStyle(document.querySelector('.brand')).color}});
  check(42,'Design Laboratoire V16',d42.headerTop===0&&d42.brandVisible&&d42.bg==='rgb(255, 255, 255)'&&d42.font&&d42.underline==='2px rgb(94, 68, 160)'&&d42.aside==='rgb(238, 240, 243)'&&d42.selPad.length>0&&d42.selPad.every(v=>v>=28)&&d42.headerBg==='rgb(48, 34, 63)'&&d42.brandColor==='rgb(255, 255, 255)',`bandeau en haut ${d42.headerTop}, nom visible ${d42.brandVisible}, fond ${d42.bg}, police Archivo chargée ${d42.font}, onglet actif ${d42.underline}, feuille de résultats ${d42.aside}, marge droite des listes ${d42.selPad.join('/')} px, bandeau ${d42.headerBg}, nom ${d42.brandColor}`);
+ // 43 : envoyer ce relevé (partage) et rappel de sauvegarde
+ step=43;
+ await p.click('#reset');await p.fill('#rectLength','4');await p.fill('#rectWidth','3');await p.click('#applyRect');await p.fill('#reportTitle','Chantier Essai');await p.waitForTimeout(600);
+ const banner0=await p.$eval('#backupBanner',b=>b.classList.contains('hidden'));
+ // partage annulé : rien n'est marqué comme sauvegardé
+ await p.evaluate(()=>{navigator.canShare=()=>true;navigator.share=async()=>{throw new DOMException('annulé','AbortError')}});
+ await p.click('#sendData');await p.waitForTimeout(150);
+ const cancelled43=await t('saveMsg'),statusAfterCancel=await t('backupStatus');
+ // partage réussi : le fichier reçu est un relevé complet
+ await p.evaluate(()=>{navigator.share=async d=>{const f=d.files[0];window.__shared={name:f.name,type:f.type,text:await f.text()}}});
+ await p.click('#sendData');await p.waitForTimeout(250);
+ const shared=await p.evaluate(()=>window.__shared),sentMsg=await t('saveMsg'),statusSent=await t('backupStatus');
+ let json43=null;try{json43=JSON.parse(shared.text)}catch{}
+ // sans partage disponible : téléchargement du fichier
+ await p.evaluate(()=>{delete navigator.canShare;navigator.share=undefined});
+ const [dl43]=await Promise.all([p.waitForEvent('download'),p.click('#sendData')]);
+ const fallbackMsg=await t('saveMsg');
+ // rappel : relevé créé il y a 3 jours et jamais sauvegardé
+ await p.click('#reset');await p.fill('#rectLength','4');await p.fill('#rectWidth','3');await p.click('#applyRect');await p.waitForTimeout(600);
+ await p.evaluate(()=>{const k='metria-releves-v1',x=JSON.parse(localStorage.getItem(k)),e=x.list.find(i=>i.id===x.current);e.createdAt=new Date(Date.now()-3*864e5).toISOString();localStorage.setItem(k,JSON.stringify(x))});
+ await p.reload();await p.waitForTimeout(500);
+ const banner1=await p.$eval('#backupBanner',b=>!b.classList.contains('hidden')),bannerText=await t('backupBannerText');
+ await p.click('#bannerLater');const bannerLater=await p.$eval('#backupBanner',b=>b.classList.contains('hidden'));
+ await p.reload();await p.waitForTimeout(500);const bannerStays=await p.$eval('#backupBanner',b=>b.classList.contains('hidden'));
+ check(43,'Envoyer ce relevé et rappel',banner0&&cancelled43.startsWith('Envoi annulé')&&statusAfterCancel.includes('jamais')&&shared&&shared.type==='application/json'&&/^metria-chantier-essai-\d{4}-\d{2}-\d{2}\.json$/.test(shared.name)&&json43&&json43.app==='metria-web'&&json43.rooms.length>=1&&sentMsg.startsWith('Relevé envoyé')&&statusSent.includes('aujourd’hui')&&/^metria-chantier-essai-/.test(dl43.suggestedFilename())&&fallbackMsg.includes('partage n’est pas disponible')&&banner1&&bannerText.includes('jamais')&&bannerLater&&bannerStays,`rappel absent sur relevé neuf ${banner0} ; annulé « ${cancelled43.slice(0,20)} » ; partagé ${shared&&shared.name} ; sans partage ${dl43.suggestedFilename()} ; rappel après 3 jours ${banner1}, reporté ${bannerLater}, reste masqué ${bannerStays}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
@@ -323,5 +348,5 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==42||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==43||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);console.error(`ARRÊT pendant le scénario ${step} [${ENGINE}] :`,e.message);process.exit(1)});
