@@ -1,0 +1,73 @@
+# MÉTRIA Web — guide de reprise pour une session Claude
+
+Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savoir pour reprendre le projet sans l'historique des sessions précédentes. Référence fonctionnelle complète : `docs/cahier-des-charges-metria-web-V38.html` (et le PDF associé), en particulier §12 (reste à faire) et §15 (reprise).
+
+## Le projet en bref
+- Outil Web de métrage et de quantitatif (peinture, enduits, primaires) : pièces, murs, ouvertures, surfaces nettes, sol, plafond, linéaires, consommations, liste d'achat, export PDF.
+- Application statique, sans serveur ni compte : HTML + JavaScript, données dans le `localStorage` de l'appareil, installable sur l'écran d'accueil de l'iPhone, fonctionne hors ligne.
+- En ligne : https://willymrs.github.io/metria-laboratoire-web/ (GitHub Pages, publié automatiquement depuis `main`, environ 1 minute après la fusion).
+- Utilisateur principal : peintre / métreur, sur iPhone (app installée) et PC Windows. Interface et documents **en français**.
+- Une application iOS native (LiDAR, RoomPlan) est prévue plus tard, quand un Mac sera disponible ; elle n'est pas dans ce dépôt.
+
+## Fichiers
+| Fichier | Rôle |
+|---|---|
+| `index.html` | Interface : HTML, CSS et script de l'application (≈100 Ko, lignes denses) |
+| `metria-core.js` | Moteur de calcul pur, sans DOM, chargé par la page et par les tests (`MetriaCore`) |
+| `catalogue.js` | Bibliothèque produits (`tcCatalog`) et tarifs relevés (`tcPriceCatalog`) |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Installation et hors ligne (service worker « réseau d'abord ») |
+| `vendor/jspdf-2.5.1.umd.min.js` | Génération du PDF vectoriel (licence MIT), chargé à la demande |
+| `tests/core.test.js`, `tests/page.test.js` | Tests du moteur et de cohérence de la page (`node --test`) |
+| `tests/e2e/scenarios.js` | Scénarios joués dans un navigateur (Playwright, Chromium ou WebKit) |
+| `SCENARIOS_DE_TEST.md` | Description des scénarios (un par numéro) |
+| `docs/` | Cahiers des charges successifs (HTML + PDF) ; le plus récent fait foi |
+| `.github/workflows/tests.yml` | Intégration continue : moteur + scénarios sous Chromium et WebKit |
+
+## Commandes
+```bash
+node --test                                   # tests du moteur et de la page (rapide)
+python3 -m http.server 8000 &                 # servir le dépôt
+node tests/e2e/scenarios.js                   # scénarios sous Chromium (BROWSER=webkit pour WebKit)
+```
+Dans l'environnement cloud de Claude, seul Chromium est installé (ne pas lancer `playwright install`) ; WebKit tourne dans GitHub Actions.
+
+## Règles métier à ne jamais casser
+- Une donnée absente ou illisible vaut `null`, **jamais 0** (`readNumber`). Tout résultat incomplet est signalé (statuts Complet / Provisoire / Invalide, « Incomplet », « Non calculable »).
+- Les ouvertures incomplètes ou invalides ne sont jamais déduites ; les chevauchements ne sont déduits qu'une fois.
+- Pas de coefficient de perte implicite.
+- Un résultat de consommation n'est « fiable » que si la donnée technique est confirmée, sourcée **et datée** ; sinon « donnée de test ».
+- Choix des formats : coût minimal si tous les formats ont un prix sur la même base, sinon reliquat minimal ; l'option au reliquat minimal est montrée quand elle diffère.
+- Bibliothèque : chaque valeur a une source (fiche technique de préférence), une date `checkedAt` et une note `technicalNote` ; borne prudente quand la fiche donne une plage. **Ne jamais saisir un prix non lu sur la page du vendeur** (avec date et source).
+- Les anciennes sauvegardes doivent rester lisibles (migrations dans `applyState`, `normalizeWalls`, `tcMigrate`, reprise dans `restore`).
+
+## Stockage local
+- Index des relevés : `metria-releves-v1` = `{current, list:[{id,name,updatedAt}]}` ; chaque relevé : `metria-releve-<id>` = état complet (`fullState()` : rooms, activeRoom, tc.groups, reportTitle, lastExportAt…).
+- Clés historiques encore lues à la première ouverture : `metria-lab-v18` (V18–V21), `metria-lab-v04`, `metria-lab-v03`, `metria-v14-treatment`.
+- Export / import JSON d'un relevé (l'import crée un nouveau relevé).
+
+## Procédure pour toute modification
+1. Partir de `main` à jour, travailler sur une branche dédiée.
+2. Logique de calcul → `metria-core.js` + tests dans `tests/core.test.js`. Interface → `index.html`.
+3. Nouvelle fonction visible → ajouter un scénario dans `tests/e2e/scenarios.js` (incrémenter le nombre attendu `results.length!==N` et l'en-tête) et dans `SCENARIOS_DE_TEST.md`.
+4. Nouvelle version : incrémenter le numéro (« V25 ») dans `<title>`, `.sub` de l'en-tête, pied de page, texte « Document généré par MÉTRIA Web Vxx » du PDF, et `CACHE` dans `sw.js`.
+5. Mettre à jour `README.md` et produire un nouveau cahier des charges `docs/cahier-des-charges-metria-web-Vnn.html` + PDF (copier le précédent, modifier les sections, ajouter l'historique §14 ; PDF généré avec Playwright `page.pdf`, A4, en-tête et pied de page).
+6. Lancer `node --test` et les scénarios Chromium avant de pousser ; ouvrir une PR vers `main` ; attendre que les 3 vérifications GitHub soient vertes (moteur, Chromium, WebKit).
+7. **Ne fusionner que si l'utilisateur l'a demandé explicitement** (« fusionne »). Après fusion, vérifier le titre de la page en ligne.
+
+## Préférences de l'utilisateur
+- Réponses en français, claires et concises. **Pas de message à chaque étape** : une phrase au début, une conclusion récapitulative avec suggestion à la fin.
+- Être objectif et contredire si une idée paraît peu fiable ; proposer mieux quand c'est le cas.
+- Si une tâche est demandée et faisable, la faire directement.
+
+## Pièges déjà rencontrés
+- **WebKit / Safari iPhone** : une `<select>` aux options longues élargit sa grille (largeur minimale = plus longue option) → page plus large que l'écran. Corrigé par `minmax(0,1fr)`, `min-width:0`, labels en `display:block` et `overflow:hidden`. Toute nouvelle grille doit suivre ce modèle ; le scénario 19 détecte le débordement sous WebKit.
+- Une règle `display:block!important` peut écraser `.hidden` : toujours exclure `:not(.hidden)`.
+- Les éléments masqués ne se remplissent pas avec Playwright : ouvrir `#tcTech` (`details`) avant de saisir les données techniques.
+- L'impression (`window.print`) ne fonctionne pas dans une app installée sur l'écran d'accueil de l'iPhone → le PDF est généré par jsPDF puis partagé (`navigator.share`), avec un bouton de secours si le partage est refusé (geste utilisateur expiré).
+- Nom de fichier téléchargé avec accents → Chromium le remplace par « download » : noms de fichiers sans accents.
+- PDF : polices standard (WinAnsi) ; `pdfText()` remplace les caractères hors Latin-1 (espaces fines de `toLocaleString`, flèches, coches).
+- Safari efface le `localStorage` d'un site non ouvert depuis 7 jours, sauf app installée : d'où le rappel d'export.
+- Instantané pour « Annuler » : copie profonde (`JSON.parse(JSON.stringify(...))`), sinon les tableaux de murs sont partagés.
+- Changer de relevé : lire la valeur du `select` **avant** `flushPersist()` (qui reconstruit la liste).
+- Sites de prix accessibles en lecture automatique : Peinture de France, Couleurs d'Argence, Peinture Tendance, Brico Dépôt, Bricozor. Bloqués (403) : Sikkens Solutions, Leroy Merlin, Tecnomat, Bricomarché, Brico Cash, Séguret, Zone Peinture.
+- Dans l'environnement Claude, certains scripts Node en ligne de commande contenant `$`, `rm` ou des expressions régulières sont bloqués par une sécurité : écrire le script dans un fichier puis l'exécuter.

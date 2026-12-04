@@ -1,6 +1,6 @@
 # MÉTRIA Web (V25)
 
-Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes des murs, du sol et du plafond, consommations de produits et liste d'achat. Les résultats sont indicatifs : ils ne remplacent ni un relevé sur place ni un devis. Le cahier des charges de référence est le **V37** (`docs/`). L'application iOS avec relevé LiDAR est prévue plus tard ; elle reprendra les règles de calcul validées ici.
+Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes des murs, du sol et du plafond, consommations de produits et liste d'achat. Les résultats sont indicatifs : ils ne remplacent ni un relevé sur place ni un devis. Le cahier des charges de référence est le **V38** (§12 : ce qui reste à faire) (`docs/`). L'application iOS avec relevé LiDAR est prévue plus tard ; elle reprendra les règles de calcul validées ici.
 
 **Adresse :** https://willymrs.github.io/metria-laboratoire-web/ — sur iPhone, ouvre-la dans Safari puis Partager → « Sur l'écran d'accueil » pour l'utiliser hors ligne et éviter l'effacement automatique des données.
 
@@ -30,3 +30,6 @@ Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes d
 
 ## Bibliothèque produits
 23 références (primaires, enduits, peintures), contrôlées le 2 décembre 2026 sur les fiches fabricants. Quand une fiche donne une plage, la borne prudente est retenue ; le détail figure dans `technicalNote`. Restent non fiables : EVALUX Mat et Velours 12 L (rendement non publié) et le primaire Mapei (fiche technique introuvable). Les tarifs sont des relevés datés, non maintenus en continu ; un prix relevé il y a plus de 6 mois est signalé « à vérifier » ; plusieurs formats n'ont pas encore de prix.
+
+## Reprendre le travail avec Claude
+Le fichier `CLAUDE.md` (lu automatiquement par Claude Code) et le §15 du cahier des charges V38 rassemblent tout ce qu’il faut pour reprendre le projet dans une nouvelle session : architecture, règles métier, procédure de livraison, préférences et pièges connus.
