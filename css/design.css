@@ -14,13 +14,13 @@ body{background:#fff;color:var(--ink);font-family:Archivo,-apple-system,BlinkMac
 h1,h2,h3{font-variation-settings:var(--cond);line-height:1.15}
 .resultline b,.restable td,.restable th,input,.result strong{font-variant-numeric:tabular-nums}
 
-/* Bandeau */
-header{position:static;background:#fff;color:var(--ink);border-bottom:1px solid var(--rule);-webkit-backdrop-filter:none;backdrop-filter:none;
+/* Bandeau violet de marque */
+header{position:static;background:var(--purple);color:#fff;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none;
  padding:18px max(20px,calc((100vw - 1180px)/2 + 20px)) 14px;min-height:0;align-items:baseline}
 header>div:first-child{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px}
-.brand{font-size:26px;font-weight:800;color:var(--purple);font-variation-settings:"wdth" 62;letter-spacing:.01em;line-height:1.2}
-.sub{font-size:16px;font-weight:450;color:var(--muted);letter-spacing:0;opacity:1;margin:0;font-variation-settings:"wdth" 100}
-header .status{background:none;color:var(--muted);font-weight:400;font-size:13px;padding:0;border-radius:0}
+.brand{font-size:26px;font-weight:800;color:#fff;font-variation-settings:"wdth" 62;letter-spacing:.01em;line-height:1.2}
+.sub{font-size:16px;font-weight:450;color:#CFC6E6;letter-spacing:0;opacity:1;margin:0;font-variation-settings:"wdth" 100}
+header .status{background:none;color:#CFC6E6;font-weight:400;font-size:13px;padding:0;border-radius:0}
 @media(max-width:760px){header{padding:14px 16px 12px;flex-wrap:wrap;gap:2px}.sub{font-size:14px}}
 
 main{max-width:1180px;padding:28px 20px 56px}
