@@ -6,15 +6,26 @@ const path = require("node:path");
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
+// Scripts de l'application : fichiers js/*.js, chargés dans l'ordre de index.html (portée globale commune).
+const appFiles = [...html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map(m => m[1]);
+const appScript = () => appFiles.map(f => fs.readFileSync(path.join(root, f), "utf8")).join("\n");
+
 test("le script de la page se compile", () => {
-  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-  assert.ok(scripts.length >= 1);
-  for (const s of scripts) new Function(s[1]);
+  assert.ok(appFiles.length >= 1, "aucun fichier js/ chargé par la page");
+  assert.ok(!/<script>/.test(html), "script en ligne inattendu dans index.html");
+  new Function(appScript());
+  for (const f of appFiles) assert.ok(fs.existsSync(path.join(root, f)), "fichier manquant : " + f);
+});
+
+test("les fichiers js/ sont listés dans le service worker, dans le même ordre", () => {
+  const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  const cached = JSON.parse(sw.match(/const FILES = (\[[^\]]*\])/)[1]).filter(f => f.startsWith("js/"));
+  assert.deepEqual(cached, appFiles);
 });
 
 test("les fichiers référencés existent (page, manifeste, service worker)", () => {
   const refs = [...html.matchAll(/(?:src|href)="([^"#:$]+)"/g)].map(m => m[1]);
-  refs.push(...[...html.matchAll(/loadScript\("([^"]+)"\)/g)].map(m => m[1]));
+  refs.push(...[...appScript().matchAll(/loadScript\("([^"]+)"\)/g)].map(m => m[1]));
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8"));
   refs.push(...manifest.icons.map(i => i.src));
   const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
@@ -23,7 +34,7 @@ test("les fichiers référencés existent (page, manifeste, service worker)", ()
 });
 
 test("chaque identifiant utilisé par le script existe dans la page", () => {
-  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join("\n");
+  const script = appScript();
   const ids = new Set([...script.matchAll(/(?:\$|tcGet)\("([A-Za-z][\w-]*)"\)/g)].map(m => m[1]));
   for (const id of ids) assert.ok(html.includes(`id="${id}"`), "identifiant absent de la page : " + id);
 });

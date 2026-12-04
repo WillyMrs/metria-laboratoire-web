@@ -1,6 +1,6 @@
 # MÉTRIA Web — guide de reprise pour une session Claude
 
-Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savoir pour reprendre le projet sans l'historique des sessions précédentes. Référence fonctionnelle complète : `docs/cahier-des-charges-metria-web-V44.html` (et le PDF associé), en particulier §12 (reste à faire) et §15 (reprise).
+Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savoir pour reprendre le projet sans l'historique des sessions précédentes. Référence fonctionnelle complète : `docs/cahier-des-charges-metria-web-V45.html` (et le PDF associé), en particulier §12 (reste à faire) et §15 (reprise).
 
 ## Le projet en bref
 - Outil Web de métrage et de quantitatif (peinture, enduits, primaires) : pièces, murs, ouvertures, surfaces nettes, sol, plafond, linéaires, consommations, liste d'achat, export PDF.
@@ -12,7 +12,8 @@ Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savo
 ## Fichiers
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Interface : HTML, CSS et script de l'application (≈100 Ko, lignes denses) |
+| `index.html` | Interface : HTML et CSS ; charge les scripts ci-dessous |
+| `js/pieces.js`, `js/consommation.js`, `js/rapport-pdf.js`, `js/releves.js`, `js/demarrage.js` | Script de l'application, découpé en fichiers classiques qui partagent la portée globale ; **l'ordre de chargement (celui de `index.html`) compte** et `demarrage.js` vient en dernier. Tout nouveau fichier de `js/` est à ajouter dans `index.html` **et** dans `FILES` de `sw.js` (un test vérifie les deux) |
 | `metria-core.js` | Moteur de calcul pur, sans DOM, chargé par la page et par les tests (`MetriaCore`) |
 | `catalogue.js` | Bibliothèque produits (`tcCatalog`) et tarifs relevés (`tcPriceCatalog`) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installation et hors ligne (service worker « réseau d'abord ») |
@@ -48,9 +49,9 @@ Dans l'environnement cloud de Claude, seul Chromium est installé (ne pas lancer
 
 ## Procédure pour toute modification
 1. Partir de `main` à jour, travailler sur une branche dédiée.
-2. Logique de calcul → `metria-core.js` + tests dans `tests/core.test.js`. Interface → `index.html`.
+2. Logique de calcul → `metria-core.js` + tests dans `tests/core.test.js`. Interface → `index.html` (structure, CSS) et `js/*.js` (comportement).
 3. Nouvelle fonction visible → ajouter un scénario dans `tests/e2e/scenarios.js` (incrémenter le nombre attendu `results.length!==N` et l'en-tête) et dans `SCENARIOS_DE_TEST.md`.
-4. Nouvelle version : incrémenter le numéro (« V31 ») dans `<title>`, `.sub` de l'en-tête, pied de page, texte « Document généré par MÉTRIA Web Vxx » du PDF, et `CACHE` dans `sw.js`.
+4. Nouvelle version : incrémenter le numéro (« V32 ») dans `<title>`, `.sub` de l'en-tête, pied de page, texte « Document généré par MÉTRIA Web Vxx » du PDF, et `CACHE` dans `sw.js`.
 5. Mettre à jour `README.md` et produire un nouveau cahier des charges `docs/cahier-des-charges-metria-web-Vnn.html` + PDF (copier le précédent, modifier les sections, ajouter l'historique §14 ; PDF généré avec Playwright `page.pdf`, A4, en-tête et pied de page).
 6. Lancer `node --test` et les scénarios Chromium avant de pousser ; ouvrir une PR vers `main` ; attendre que les 3 vérifications GitHub soient vertes (moteur, Chromium, WebKit).
 7. **Fusion autorisée en continu** (accord de l'utilisateur du 4 décembre 2026) : fusionner soi-même la PR dès que les 3 vérifications sont vertes, sans attendre de « fusionne ». Après fusion, vérifier le titre de la page en ligne et le dire à l'utilisateur.
