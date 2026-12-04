@@ -125,10 +125,9 @@
 
   /** Surface au sol et au plafond (plafond plat uniquement). Contour non fermé => non calculable. */
   /**
-   * Sol et plafond. extras (facultatif) : { manual, slopes:[{width,run,low,high}], beams:[{length,developed,count}] }.
+   * Sol et plafond. extras (facultatif) : { manual, slopes:[{width,run,low,high}] }.
    * - manual : surface de plafond saisie (m²), remplace tout calcul ;
    * - slopes : pans inclinés ; chaque pan (largeur × projection horizontale) est remplacé par largeur × √(projection² + dénivelé²) ;
-   * - beams : poutres, longueur × développé supplémentaire (côtés) × nombre ; le dessous est déjà dans le plafond.
    */
   function floorAndCeiling(roomWalls, ceilingOpenings, extras = {}) {
     if (roomWalls.length < 3) return { floor: null, ceiling: null, reason: "au moins 3 murs sont nécessaires." };
@@ -142,7 +141,7 @@
     const floor = Math.abs(a2) / 2;
     if (!(floor > 0)) return { floor: null, ceiling: null, reason: "contour sans surface." };
     const filled = row => row && Object.values(row).some(v => String(v ?? "").trim() !== "");
-    const slopes = (extras.slopes || []).filter(filled), beams = (extras.beams || []).filter(filled);
+    const slopes = (extras.slopes || []).filter(filled);
     const noCeiling = reason => ({ floor, ceiling: null, gap: c.gap, ceilingReason: reason });
     const manualText = String(extras.manual ?? "").trim();
     if (manualText !== "") {
@@ -155,7 +154,7 @@
     const t = readNumber(ceilingOpenings);
     if (t === null && String(ceilingOpenings ?? "").trim() !== "") return noCeiling("surface d’ouvertures de plafond illisible : saisis un nombre en m².");
     if (t !== null && t < 0) return noCeiling("surface d’ouvertures de plafond invalide.");
-    let footprint = 0, panArea = 0, beamArea = 0;
+    let footprint = 0, panArea = 0;
     for (let i = 0; i < slopes.length; i++) {
       const w = readNumber(slopes[i].width), r = readNumber(slopes[i].run), lo = readNumber(slopes[i].low), hi = readNumber(slopes[i].high);
       if (w === null || r === null || lo === null || hi === null) return noCeiling(`pan incliné ${i + 1} incomplet : largeur, projection, hauteurs basse et haute sont nécessaires.`);
@@ -163,15 +162,9 @@
       footprint += w * r; panArea += w * Math.hypot(r, hi - lo);
     }
     if (footprint > floor + 1e-9) return noCeiling("les pans inclinés dépassent la surface au sol de la pièce.");
-    for (let i = 0; i < beams.length; i++) {
-      const l = readNumber(beams[i].length), d = readNumber(beams[i].developed), n = String(beams[i].count ?? "").trim() === "" ? 1 : readNumber(beams[i].count);
-      if (l === null || d === null || n === null) return noCeiling(`poutre ${i + 1} incomplète : longueur et développé sont nécessaires.`);
-      if (!(l > 0) || !(d > 0) || !(n >= 1) || !Number.isInteger(n)) return noCeiling(`poutre ${i + 1} invalide : longueur et développé positifs, nombre entier.`);
-      beamArea += l * d * n;
-    }
-    const total = floor - footprint + panArea + beamArea;
+    const total = floor - footprint + panArea;
     if (t !== null && t >= total) return noCeiling("les ouvertures de plafond dépassent la surface du plafond.");
-    return { floor, ceiling: total - (t || 0), ceilingDeduct: t || 0, slopeExtra: panArea - footprint, slopeCount: slopes.length, beamArea, beamCount: beams.length, gap: c.gap, ceilingReason: null };
+    return { floor, ceiling: total - (t || 0), ceilingDeduct: t || 0, slopeExtra: panArea - footprint, slopeCount: slopes.length, gap: c.gap, ceilingReason: null };
   }
 
   /** Linéaires et surfaces annexes d'une pièce : périmètre, plinthes, embrasures, portes et huisseries à peindre.
@@ -202,7 +195,7 @@
   function roomSurfaces(room) {
     const h = readNumber(room.defaultHeight);
     const walls = analyseRoom(room.walls || [], room.openings || [], h);
-    const fc = floorAndCeiling(room.walls || [], room.ceilingOpenings, { manual: room.ceilingManual, slopes: room.ceilingSlopes, beams: room.ceilingBeams });
+    const fc = floorAndCeiling(room.walls || [], room.ceilingOpenings, { manual: room.ceilingManual, slopes: room.ceilingSlopes });
     return { walls, floor: fc.floor, ceiling: fc.ceiling, floorReason: fc.reason || null, ceilingReason: fc.reason || fc.ceilingReason || null, annexes: linearsAndAnnexes(room.walls || [], room.openings || []) };
   }
 

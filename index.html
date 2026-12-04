@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#30204f">
-<title>MÉTRIA — Métrage V28</title>
+<title>MÉTRIA — Métrage V29</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MÉTRIA">
 <link rel="manifest" href="manifest.webmanifest">
@@ -66,7 +66,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </style>
 </head>
 <body>
-<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V28</div></div><span class="status">Outil Web</span></header>
+<header><div><div class="brand">MÉTRIA</div><div class="sub">MÉTRAGE &amp; QUANTITATIF · V29</div></div><span class="status">Outil Web</span></header>
 <main>
 <section class="intro"><h1>Mesurer un logement</h1><p>Ajoute les pièces, saisis les murs et les ouvertures : surfaces, quantités et liste d’achat se calculent automatiquement.</p></section>
 <section class="panel projectbar">
@@ -88,15 +88,12 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 <div class="field"><label for="defaultHeight">Hauteur sous plafond (m)</label><input id="defaultHeight" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 2,50"></div>
 </div>
 <div class="field"><label for="ceilingOpenings">Ouvertures de plafond : trémie, puits de lumière (m², facultatif)</label><input id="ceilingOpenings" type="text" inputmode="decimal" autocomplete="off" placeholder="Aucune"></div>
-<details id="ceilingExtra"><summary>Plafond en pente, poutres, surface saisie</summary>
+<details id="ceilingExtra"><summary>Plafond en pente, surface saisie</summary>
 <p class="muted">Facultatif. Sans saisie, le plafond est supposé plat et égal au sol.</p>
 <div class="field"><label for="ceilingManual">Surface de plafond saisie (m², remplace tout calcul)</label><input id="ceilingManual" type="text" inputmode="decimal" autocomplete="off" placeholder="Aucune"></div>
 <h3>Pans inclinés</h3>
 <p class="muted">Par pan : largeur le long du faîtage, projection horizontale (profondeur au sol), hauteurs basse et haute. Le pan remplace sa projection au sol dans le plafond.</p>
 <div id="ceilingSlopes"></div><button class="secondary" id="addSlope" type="button">+ Pan incliné</button>
-<h3>Poutres</h3>
-<p class="muted">Développé supplémentaire = les deux côtés ; le dessous est déjà compté dans le plafond.</p>
-<div id="ceilingBeams"></div><button class="secondary" id="addBeam" type="button">+ Poutre</button>
 </details>
 <div class="quickrect"><div class="field"><label for="rectLength">Pièce rectangulaire : longueur (m)</label><input id="rectLength" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 4,20"></div><div class="field"><label for="rectWidth">largeur (m)</label><input id="rectWidth" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 3,60"></div><button class="secondary" id="applyRect">Créer les 4 murs</button></div>
 <h3>Murs</h3>
@@ -194,11 +191,12 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 <div id="backupStatus" class="muted"></div>
 <div id="autosave" class="muted" style="margin-top:6px"></div>
 <div id="saveMsg" class="muted" style="margin:9px 0" aria-live="polite"></div>
+<div class="actions"><button class="secondary hidden" id="undoLast" type="button"></button></div>
 <div class="actions"><button class="secondary" id="exportData">Exporter une sauvegarde</button><button class="secondary" id="importData">Importer une sauvegarde</button><input id="importFile" type="file" accept="application/json,.json" class="hidden"><button class="danger" id="reset">Tout effacer</button></div>
 </section>
 </aside>
 </div>
-<div class="footer">MÉTRIA Web V28 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
+<div class="footer">MÉTRIA Web V29 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toastMsg"></span><button class="secondary" id="toastUndo">Annuler</button></div>
 </main>
 <section id="report" class="report" aria-hidden="true"></section>
@@ -275,8 +273,8 @@ function renderResults(a){
  w.replaceChildren(...lines.map(t=>{const d=document.createElement("div");d.textContent=t;return d}));
 }
 let lastAnalysis=null,tcReady=false;
-function ceilingExtras(){const r=rooms[activeRoom]||{};return {manual:$("ceilingManual").value,slopes:r.ceilingSlopes||[],beams:r.ceilingBeams||[]}}
-function renderFloorCeiling(){const fc=MetriaCore.floorAndCeiling(walls,$("ceilingOpenings").value,ceilingExtras());$("floorArea").textContent=fc.floor!==null?fmt(fc.floor)+" m²":"Non calculable";$("ceilingArea").textContent=fc.ceiling!==null?fmt(fc.ceiling)+" m²":"Non calculable";const why=fc.reason||fc.ceilingReason;$("floorInfo").textContent=why?"Sol / plafond : "+why:fc.ceilingManual?"Surface de plafond saisie : elle remplace le calcul (ouvertures, pans et poutres ignorés).":fc.slopeCount||fc.beamCount?`Plafond = sol${fc.slopeCount?` ${fc.slopeExtra>=0?"+":"−"} ${fmt(Math.abs(fc.slopeExtra))} m² de pente (${fc.slopeCount} pan(s))`:""}${fc.beamCount?` + ${fmt(fc.beamArea)} m² de poutres (${fc.beamCount})`:""}${fc.ceilingDeduct>0?` − ${fmt(fc.ceilingDeduct)} m² d’ouvertures de plafond`:""}.`:fc.ceilingDeduct>0?`Plafond supposé plat ; ${fmt(fc.ceilingDeduct)} m² d’ouvertures de plafond déduits. Poutres et retombées non comptées.`:"Plafond supposé plat. Trémie ou puits de lumière : à saisir dans les informations de la pièce. Poutres et retombées non comptées.";$("floorInfo").className="muted"}
+function ceilingExtras(){const r=rooms[activeRoom]||{};return {manual:$("ceilingManual").value,slopes:r.ceilingSlopes||[]}}
+function renderFloorCeiling(){const fc=MetriaCore.floorAndCeiling(walls,$("ceilingOpenings").value,ceilingExtras());$("floorArea").textContent=fc.floor!==null?fmt(fc.floor)+" m²":"Non calculable";$("ceilingArea").textContent=fc.ceiling!==null?fmt(fc.ceiling)+" m²":"Non calculable";const why=fc.reason||fc.ceilingReason;$("floorInfo").textContent=why?"Sol / plafond : "+why:fc.ceilingManual?"Surface de plafond saisie : elle remplace le calcul (ouvertures et pans ignorés).":fc.slopeCount?`Plafond = sol ${fc.slopeExtra>=0?"+":"−"} ${fmt(Math.abs(fc.slopeExtra))} m² de pente (${fc.slopeCount} pan(s))${fc.ceilingDeduct>0?` − ${fmt(fc.ceilingDeduct)} m² d’ouvertures de plafond`:""}.`:fc.ceilingDeduct>0?`Plafond supposé plat ; ${fmt(fc.ceilingDeduct)} m² d’ouvertures de plafond déduits. Retombées non comptées.`:"Plafond supposé plat. Trémie ou puits de lumière : à saisir dans les informations de la pièce. Retombées non comptées.";$("floorInfo").className="muted"}
 function renderAnnexes(){const a=MetriaCore.linearsAndAnnexes(walls,openings),m=v=>fmt(v)+" m",p=a.partial?" (provisoire)":"";$("perimeter").textContent=a.perimeter===null?"Incomplet":m(a.perimeter);$("skirting").textContent=a.skirting===null?"Incomplet":m(a.skirting)+p;$("reveals").textContent=a.revealCount?fmt(a.reveals)+" m²"+p:"—";$("doorLeaves").textContent=a.doorCount?fmt(a.doorLeaves)+" m²"+p:"—";$("doorFrames").textContent=a.doorCount?m(a.doorFrames)+p:"—";$("annexInfo").textContent=a.notes.length?a.notes.join(" "):"Embrasures (tableaux et linteau, sans appui) et portes à peindre : à renseigner dans « Détails » de chaque ouverture. Huisseries en mètres linéaires."}
 function calculate(){
  const a=analyseRoom(walls,openings,roomHeight());lastAnalysis=a;renderResults(a);renderFloorCeiling();renderAnnexes();
@@ -330,15 +328,14 @@ $("walls").addEventListener("click",e=>{
 $("addWall").onclick=()=>{walls.push(newWall());captureRoom();renderWalls();renderOpenings();calculate();const inputs=$("walls").querySelectorAll('[data-k="length"]');inputs[inputs.length-1]?.focus()};
 $("ceilingOpenings").addEventListener("input",()=>{captureRoom();calculate()});
 $("ceilingManual").addEventListener("input",()=>{captureRoom();calculate();schedulePersist()});
-const CEIL_ROWS={slopes:{key:"ceilingSlopes",box:"ceilingSlopes",fields:[["width","Largeur (m)"],["run","Projection (m)"],["low","Hauteur basse (m)"],["high","Hauteur haute (m)"]]},beams:{key:"ceilingBeams",box:"ceilingBeams",fields:[["length","Longueur (m)"],["developed","Développé (m)"],["count","Nombre"]]}};
+const CEIL_ROWS={slopes:{key:"ceilingSlopes",box:"ceilingSlopes",fields:[["width","Largeur (m)"],["run","Projection (m)"],["low","Hauteur basse (m)"],["high","Hauteur haute (m)"]]}};
 function renderCeilingExtra(autoOpen){const room=rooms[activeRoom];if(!room)return;
  for(const kind of Object.keys(CEIL_ROWS)){const cfg=CEIL_ROWS[kind],list=room[cfg.key]||(room[cfg.key]=[]),box=$(cfg.box);box.replaceChildren();
   list.forEach((row,i)=>{const el=document.createElement("div");el.className="ceilrow";
-   cfg.fields.forEach(([k,label])=>{const f=document.createElement("div");f.className="field";const l=document.createElement("label");l.textContent=label;const inp=document.createElement("input");inp.type="text";inp.inputMode=k==="count"?"numeric":"decimal";inp.autocomplete="off";inp.value=row[k]??"";inp.setAttribute("aria-label",`${label} — ${kind==="slopes"?"pan":"poutre"} ${i+1}`);inp.addEventListener("input",()=>{row[k]=inp.value;calculate();schedulePersist()});l.append(inp);f.append(l);el.append(f)});
-   const rm=document.createElement("button");rm.type="button";rm.className="smallbtn danger";rm.textContent="Retirer";rm.setAttribute("aria-label",`Retirer ${kind==="slopes"?"le pan":"la poutre"} ${i+1}`);rm.onclick=()=>{list.splice(i,1);renderCeilingExtra();calculate();schedulePersist()};el.append(rm);box.append(el)})}
- if(autoOpen)$("ceilingExtra").open=!!(room.ceilingManual||(room.ceilingSlopes||[]).length||(room.ceilingBeams||[]).length)}
+   cfg.fields.forEach(([k,label])=>{const f=document.createElement("div");f.className="field";const l=document.createElement("label");l.textContent=label;const inp=document.createElement("input");inp.type="text";inp.inputMode="decimal";inp.autocomplete="off";inp.value=row[k]??"";inp.setAttribute("aria-label",`${label} — ${"pan"} ${i+1}`);inp.addEventListener("input",()=>{row[k]=inp.value;calculate();schedulePersist()});l.append(inp);f.append(l);el.append(f)});
+   const rm=document.createElement("button");rm.type="button";rm.className="smallbtn danger";rm.textContent="Retirer";rm.setAttribute("aria-label",`Retirer ${"le pan"} ${i+1}`);rm.onclick=()=>{list.splice(i,1);renderCeilingExtra();calculate();schedulePersist()};el.append(rm);box.append(el)})}
+ if(autoOpen)$("ceilingExtra").open=!!(room.ceilingManual||(room.ceilingSlopes||[]).length)}
 $("addSlope").onclick=()=>{const r=rooms[activeRoom];(r.ceilingSlopes||(r.ceilingSlopes=[])).push({width:"",run:"",low:"",high:""});renderCeilingExtra();calculate();schedulePersist()};
-$("addBeam").onclick=()=>{const r=rooms[activeRoom];(r.ceilingBeams||(r.ceilingBeams=[])).push({length:"",developed:"",count:"1"});renderCeilingExtra();calculate();schedulePersist()};
 $("freeShape").addEventListener("change",()=>{captureRoom();renderWalls();calculate()});
 function onOpeningEdit(e){const i=Number(e.target.dataset.o),key=e.target.dataset.k;if(!openings[i]||!key)return;openings[i][key]=key==="type"?e.target.value:key==="wall"?Number(e.target.value):readNumber(e.target.value);
  if((key==="width"||key==="height")&&openings[i].preset&&e.type==="input"){openings[i].preset=false;captureRoom();calculate();const row=e.target.closest(".openingrow");row?.querySelector(".badge")?.closest(".details")?.remove();return}
@@ -349,8 +346,8 @@ $("presetChips").addEventListener("click",e=>{const b=e.target.closest("[data-pr
 $("addOpening").onclick=()=>{if(!walls.length){$("warnings").className="notice";$("warnings").textContent="Ajoute un mur avant de créer une ouverture.";return}openings.push({wall:Math.min(walls.length,Math.max(1,Number($("presetWall").value)||1)),type:"Porte",width:null,height:null,offset:null,sill:null,preset:false});captureRoom();renderOpenings();calculate();const inputs=$("openings").querySelectorAll('[data-k="width"]');inputs[inputs.length-1]?.focus()};
 $("defaultHeight").addEventListener("input",()=>{captureRoom();renderWalls();calculate()});
 document.querySelectorAll(".tab").forEach(button=>button.onclick=()=>{activeTab=button.dataset.tab;document.querySelectorAll(".tab").forEach(item=>item.classList.toggle("active",item===button));$("wallPanel").classList.toggle("hidden",activeTab!=="walls");$("planPanel").classList.toggle("hidden",activeTab!=="plan");if(activeTab==="plan")renderFloorPlan()});
-function roomState(){captureRoom();return {rooms:rooms.map(room=>({id:room.id,name:room.name,defaultHeight:room.defaultHeight,ceilingOpenings:room.ceilingOpenings??"",ceilingManual:room.ceilingManual??"",ceilingSlopes:room.ceilingSlopes??[],ceilingBeams:room.ceilingBeams??[],freeShape:!!room.freeShape,walls:room.walls,openings:room.openings})),activeRoom}}
-function applyState(input){if(input&&typeof input==="object")$("reportTitle").value=typeof input.reportTitle==="string"?input.reportTitle.slice(0,120):"";let list;const build=(raw,i,name,dh,free)=>{const clean=safeStoredState(raw),h=readNumber(dh);const w=normalizeWalls(clean.walls,h);return {id:raw.id??i+1,name:String(name??`Pièce ${i+1}`).slice(0,120)||`Pièce ${i+1}`,defaultHeight:String(dh??""),ceilingOpenings:String(raw.ceilingOpenings??"").slice(0,20),ceilingManual:String(raw.ceilingManual??"").slice(0,20),ceilingSlopes:cleanRows(raw.ceilingSlopes,["width","run","low","high"]),ceilingBeams:cleanRows(raw.ceilingBeams,["length","developed","count"]),freeShape:free??w.some(x=>x.turn!==null&&Math.abs(x.turn-90)>EPS),walls:w,openings:clean.openings}};
+function roomState(){captureRoom();return {rooms:rooms.map(room=>({id:room.id,name:room.name,defaultHeight:room.defaultHeight,ceilingOpenings:room.ceilingOpenings??"",ceilingManual:room.ceilingManual??"",ceilingSlopes:room.ceilingSlopes??[],freeShape:!!room.freeShape,walls:room.walls,openings:room.openings})),activeRoom}}
+function applyState(input){if(input&&typeof input==="object")$("reportTitle").value=typeof input.reportTitle==="string"?input.reportTitle.slice(0,120):"";let list;const build=(raw,i,name,dh,free)=>{const clean=safeStoredState(raw),h=readNumber(dh);const w=normalizeWalls(clean.walls,h);return {id:raw.id??i+1,name:String(name??`Pièce ${i+1}`).slice(0,120)||`Pièce ${i+1}`,defaultHeight:String(dh??""),ceilingOpenings:String(raw.ceilingOpenings??"").slice(0,20),ceilingManual:String(raw.ceilingManual??"").slice(0,20),ceilingSlopes:cleanRows(raw.ceilingSlopes,["width","run","low","high"]),freeShape:free??w.some(x=>x.turn!==null&&Math.abs(x.turn-90)>EPS),walls:w,openings:clean.openings}};
  if(Array.isArray(input?.rooms)){list=input.rooms.slice(0,50).map((room,i)=>{if(!room||typeof room!=="object")throw new Error("Pièce enregistrée invalide.");return build(room,i,room.name,room.defaultHeight,room.freeShape)})}
  else list=[build(input,0,input.roomName??"Pièce 1",input.defaultHeight,undefined)];
  if(!list.length)throw new Error("La sauvegarde ne contient aucune pièce.");rooms=list;activeRoom=Math.max(0,Math.min(rooms.length-1,Number(input.activeRoom)||0));showActiveRoom()}
@@ -566,7 +563,7 @@ function reportModel(){
  if(notes.length)B({type:"alerts",items:notes});
  const used=[...new Set(tcGroups.map(g=>g.tcProduct).filter(Boolean))].map(id=>tcCatalog.find(p=>p.id===id)).filter(Boolean);
  if(used.length){B({type:"h2",text:"Sources des données produits"});B({type:"sources",items:used.map(p=>{const pr=tcPriceCatalog[p.id];return {name:p.name,text:` (${p.manufacturer}) : fiche ${p.source}${p.checkedAt?", contrôlée le "+p.checkedAt:""}.${pr?" Prix relevés le "+pr.date+" : "+pr.sources.map(s=>s.label).join(" ; ")+".":""}`}})})}
- return {title,date,generated:`Document généré par MÉTRIA Web V28 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
+ return {title,date,generated:`Document généré par MÉTRIA Web V29 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
 }
 function renderReportHtml(m){
  const cell=t=>esc(t).replace(/\n/g,"<br><span class=r-small>").replace(/(<br><span class=r-small>[^<]*)/g,"$1</span>");
@@ -731,20 +728,25 @@ $("importFile").addEventListener("change",async e=>{const file=e.target.files?.[
   $("saveMsg").textContent="Import impossible : "+(err?.message||"fichier illisible")+". Les relevés existants sont conservés.";
  }});
 $("reset").onclick=()=>{if(!confirm("Effacer définitivement tous les relevés de cet appareil (pièces, ouvertures, calculs) ? Pense à exporter une sauvegarde avant si besoin."))return;
- try{projects.list.forEach(p=>localStorage.removeItem(projectKey(p.id)));[PROJECTS_KEY,STORAGE_KEY,...LEGACY_ROOM_KEYS,LEGACY_TC_KEY].forEach(k=>localStorage.removeItem(k))}catch{}
+ try{projects.list.forEach(p=>localStorage.removeItem(projectKey(p.id)));[PROJECTS_KEY,STORAGE_KEY,UNDO_KEY,...LEGACY_ROOM_KEYS,LEGACY_TC_KEY].forEach(k=>localStorage.removeItem(k))}catch{}undoStack=[];renderUndoPanel();
  projects={current:null,list:[]};try{loadProject(addProject(emptyState(""),"Relevé 1"))}catch{applyProjectState(emptyState("Relevé 1"))}
  $("saveMsg").textContent="Toutes les données ont été effacées de cet appareil."};
 // ---- Annulation de la dernière suppression (pièce, mur, ouverture, calcul, relevé) ----
-let undoSnap=null,undoTimer=null;
+let undoSnap=null,undoTimer=null,undoStack=[];
+const UNDO_KEY="metria-annuler-v1",UNDO_MAX=8;
+function saveUndoStack(){try{const s=undoStack.slice();let j=JSON.stringify(s);while(j.length>2e6&&s.length>1){s.shift();j=JSON.stringify(s)}if(s.length)localStorage.setItem(UNDO_KEY,j);else localStorage.removeItem(UNDO_KEY)}catch{}}
+function renderUndoPanel(){const n=undoStack.length,b=$("undoLast");b.classList.toggle("hidden",!n);if(n)b.textContent=`Annuler : ${undoStack[n-1].label.replace(/\.$/,"")} (${n} annulation${n>1?"s":""} possible${n>1?"s":""})`}
+function loadUndoStack(){try{const raw=storageGet(UNDO_KEY);const list=raw?JSON.parse(raw):[];undoStack=(Array.isArray(list)?list:[]).filter(u=>u&&typeof u==="object"&&u.state&&typeof u.label==="string"&&(u.project||projects.list.some(p=>p.id===u.projectId))).slice(-UNDO_MAX)}catch{undoStack=[]}renderUndoPanel()}
 function snapshot(){try{flushPersist();undoSnap={projectId:projects.current,state:JSON.parse(JSON.stringify(fullState()))}}catch{undoSnap=null}}
-function showUndo(msg,keep){clearTimeout(undoTimer);$("toastMsg").textContent=msg;$("toast").classList.remove("hidden");undoTimer=setTimeout(hideUndo,keep?15000:10000)}
-function hideUndo(){$("toast").classList.add("hidden");undoSnap=null}
-$("toastUndo").onclick=()=>{const u=undoSnap;hideUndo();if(!u)return;
+function showUndo(msg,keep){if(undoSnap){undoStack.push({...undoSnap,label:msg});undoSnap=null;while(undoStack.length>UNDO_MAX)undoStack.shift();saveUndoStack();renderUndoPanel()}clearTimeout(undoTimer);$("toastMsg").textContent=msg;$("toast").classList.remove("hidden");undoTimer=setTimeout(hideUndo,keep?15000:10000)}
+function hideUndo(){$("toast").classList.add("hidden")}
+function doUndo(){const u=undoStack.pop();saveUndoStack();renderUndoPanel();hideUndo();if(!u)return;
  try{
   if(u.project){projects.list.push(u.project);localStorage.setItem(projectKey(u.project.id),JSON.stringify(u.state));saveIndex();flushPersist();loadProject(u.project.id)}
   else{if(u.projectId!==projects.current){flushPersist();loadProject(u.projectId)}persistReady=false;const keepRoom=u.state.activeRoom;applyProjectState(u.state);activeRoom=Math.max(0,Math.min(rooms.length-1,keepRoom??0));showActiveRoom();persistReady=true;persist()}
-  $("saveMsg").textContent="Suppression annulée.";
- }catch(e){$("saveMsg").textContent="Annulation impossible : "+(e?.message||"erreur inconnue")}};
+  $("saveMsg").textContent=`Annulé : ${u.label}`;
+ }catch(e){$("saveMsg").textContent="Annulation impossible : "+(e?.message||"erreur inconnue")}}
+$("toastUndo").onclick=doUndo;$("undoLast").onclick=doUndo;
 tcReady=true;
 (function restore(){
  let msg="";
@@ -767,7 +769,7 @@ tcReady=true;
   try{applyProjectState({...emptyState("Exemple"),rooms:exampleRooms()});const id=addProject(fullState(),"Exemple");projects.current=id}catch{}
   msg="Sauvegarde locale illisible ("+(e?.message||"format inconnu")+") : relevé d’exemple chargé.";
  }
- persistReady=true;renderProjectSelect();updateBackupStatus();showActiveRoom();tcCalculate();$("saveMsg").textContent=msg;
+ persistReady=true;loadUndoStack();renderProjectSelect();updateBackupStatus();showActiveRoom();tcCalculate();$("saveMsg").textContent=msg;
  try{localStorage.setItem("metria-lab-probe","1");localStorage.removeItem("metria-lab-probe")}catch{$("saveMsg").textContent=msg+" Attention : le stockage local est indisponible dans ce navigateur (navigation privée ?) ; rien ne sera conservé. Exporte une sauvegarde."}
 })();
 // ---- Application installable et hors ligne ----

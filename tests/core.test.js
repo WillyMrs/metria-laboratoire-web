@@ -274,16 +274,12 @@ test("coefficient de perte : option explicite, jamais implicite", () => {
   ["abc", "-5", "101"].forEach(l => assert.equal(C.computeConsumption({ ...g, loss: l }, res, null).state, "invalid", l));
 });
 
-test("plafond : pans inclinés, poutres et surface saisie", () => {
+test("plafond : pans inclinés et surface saisie", () => {
   const w = rect(5, 4); // sol 20 m²
   near(C.floorAndCeiling(w, "").ceiling, 20);
   // pan de 5 m de large, projection 2 m, hauteurs 1 et 3 (dénivelé 2) : 5 × √8 remplace 5 × 2
   const s = C.floorAndCeiling(w, "", { slopes: [{ width: "5", run: "2", low: "1", high: "3" }] });
   near(s.ceiling, 20 - 10 + 5 * Math.sqrt(8)); near(s.slopeExtra, 5 * Math.sqrt(8) - 10);
-  // poutres : 2 × (4 m × 0,4 m) ; ouvertures déduites de l'ensemble
-  const b = C.floorAndCeiling(w, "1", { beams: [{ length: "4", developed: "0,4", count: "2" }, { length: "", developed: "", count: "" }] });
-  near(b.ceiling, 20 + 3.2 - 1); assert.equal(b.beamCount, 1);
-  near(C.floorAndCeiling(w, "", { beams: [{ length: "3", developed: "0,5", count: "" }] }).ceiling, 21.5);
   // mur rampant sans pan : non calculé ; avec pan : calculé ; surface saisie : prioritaire
   const r = rect(5, 4); r[1] = { ...r[1], rampant: true, startHeight: 1, endHeight: 2.5 };
   assert.equal(C.floorAndCeiling(r, "").ceiling, null);
@@ -293,8 +289,6 @@ test("plafond : pans inclinés, poutres et surface saisie", () => {
   ["", "0", "abc", "-3"].slice(1).forEach(m => assert.equal(C.floorAndCeiling(w, "", { manual: m }).ceiling, null, m));
   assert.equal(C.floorAndCeiling(w, "", { slopes: [{ width: "5", run: "2", low: "1", high: "" }] }).ceiling, null);
   assert.equal(C.floorAndCeiling(w, "", { slopes: [{ width: "5", run: "9", low: "1", high: "2" }] }).ceiling, null);
-  assert.equal(C.floorAndCeiling(w, "", { beams: [{ length: "4", developed: "", count: "1" }] }).ceiling, null);
-  assert.equal(C.floorAndCeiling(w, "", { beams: [{ length: "4", developed: "0,4", count: "1,5" }] }).ceiling, null);
-  const rs = C.roomSurfaces({ walls: w, openings: [], defaultHeight: "2.5", ceilingBeams: [{ length: "2", developed: "1", count: "1" }] });
-  near(rs.ceiling, 22);
+  const rs = C.roomSurfaces({ walls: w, openings: [], defaultHeight: "2.5", ceilingSlopes: [{ width: "5", run: "2", low: "1", high: "3" }] });
+  near(rs.ceiling, 10 + 5 * Math.sqrt(8));
 });
