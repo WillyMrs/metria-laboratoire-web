@@ -1,4 +1,4 @@
-// Exécution automatisée des 38 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 39 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const PW=require('playwright'),{devices}=PW;
@@ -268,18 +268,29 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  const q37=x=>{const m=x.match(/Consommation théorique : ([\d\s\u202f\u00a0,]+) /);return m?parseFloat(m[1].replace(/[\s\u202f\u00a0]/g,'').replace(',','.')):null};
  const a37=await t('tcResult');await p.fill('#tcLoss','10');const b37=await t('tcResult');await p.fill('#tcLoss','abc');const c37=await t('tcResult');await p.fill('#tcLoss','');const d37=await t('tcResult');
  check(37,'Coefficient de perte',a37.includes('Aucun coefficient de perte ajouté')&&q37(a37)>0&&Math.abs(q37(b37)-q37(a37)*1.1)<0.011&&b37.includes('+ 10 % de perte')&&b37.includes('Perte de 10,00 %')&&c37.includes('illisible')&&q37(d37)===q37(a37),`sans perte ${q37(a37)} → 10 % ${q37(b37)} ; « abc » : ${c37.slice(0,60)} ; retour ${q37(d37)}`);
- // 38 : plafond en pente, poutres, surface saisie
+ // 38 : plafond en pente, surface saisie
  step=38;
  await p.click('#reset');await p.fill('#rectLength','5');await p.fill('#rectWidth','4');await p.click('#applyRect');
  await p.click('#ceilingExtra summary');await p.click('#addSlope');
  const sl=await p.$$('#ceilingSlopes .ceilrow input');for(const [i,v] of ['5','2','1','3'].entries())await sl[i].fill(v);
  const c38a=await t('ceilingArea'),i38a=await t('floorInfo');
- await p.click('#addBeam');const bm=await p.$$('#ceilingBeams .ceilrow input');for(const [i,v] of ['4','0,4','2'].entries())await bm[i].fill(v);
- const c38b=await t('ceilingArea');await p.waitForTimeout(500);await p.reload();await p.waitForTimeout(400);
+ await p.waitForTimeout(500);await p.reload();await p.waitForTimeout(400);
  const c38c=await t('ceilingArea'),open38=await p.$eval('#ceilingExtra',d=>d.open);
  await p.fill('#ceilingManual','18');const c38d=await t('ceilingArea');await p.fill('#ceilingManual','abc');const c38e=await t('ceilingArea');await p.fill('#ceilingManual','');
- await p.click('#ceilingBeams .ceilrow .smallbtn');const c38f=await t('ceilingArea');
- check(38,'Plafond en pente et poutres',c38a==='24,14 m²'&&i38a.includes('pente')&&c38b==='27,34 m²'&&c38c==='27,34 m²'&&open38&&c38d==='18,00 m²'&&c38e==='Non calculable'&&c38f==='24,14 m²',`pan ${c38a} ; + poutres ${c38b} ; après rechargement ${c38c} ; saisie 18 → ${c38d} ; « abc » → ${c38e} ; poutre retirée → ${c38f}`);
+ await p.click('#ceilingSlopes .ceilrow .smallbtn');const c38f=await t('ceilingArea');
+ check(38,'Plafond en pente',c38a==='24,14 m²'&&i38a.includes('pente')&&c38c==='24,14 m²'&&open38&&c38d==='18,00 m²'&&c38e==='Non calculable'&&c38f==='20,00 m²',`pan ${c38a} ; après rechargement ${c38c} ; saisie 18 → ${c38d} ; « abc » → ${c38e} ; pan retiré → ${c38f}`);
+ // 39 : annulation multi-niveaux conservée après rechargement
+ step=39;
+ await p.click('#reset');await p.fill('#rectLength','4');await p.fill('#rectWidth','3');await p.click('#applyRect');
+ await p.click('#addRoom');await p.fill('#roomName','Chambre');await p.fill('#rectLength','3');await p.fill('#rectWidth','3');await p.click('#applyRect');
+ await p.click('#addRoom');await p.fill('#roomName','Cuisine');await p.fill('#rectLength','2');await p.fill('#rectWidth','2');await p.click('#applyRect');
+ const none39=await p.$eval('#undoLast',b=>b.classList.contains('hidden'));
+ await p.click('#deleteRoom');await p.click('#deleteRoom');const left39=await p.$$eval('#roomSelect option',o=>o.length);
+ await p.waitForTimeout(500);await p.reload();await p.waitForTimeout(400);
+ const lbl39=await t('undoLast');
+ await p.click('#undoLast');const mid39=await p.$$eval('#roomSelect option',o=>o.map(x=>x.textContent));
+ await p.click('#undoLast');const back39=await p.$$eval('#roomSelect option',o=>o.map(x=>x.textContent)),hid39=await p.$eval('#undoLast',b=>b.classList.contains('hidden'));
+ check(39,'Annulation multi-niveaux',none39&&left39===1&&lbl39.includes('2 annulations possibles')&&lbl39.includes('Chambre')&&mid39.length===2&&mid39.includes('Chambre')&&back39.length===3&&back39.includes('Cuisine')&&hid39,`avant ${none39?'rien':'?'} ; après 2 suppressions ${left39} pièce ; après rechargement « ${lbl39} » ; 1re annulation ${mid39.join(', ')} ; 2e ${back39.join(', ')} ; bouton masqué ${hid39}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
@@ -289,5 +300,5 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==38||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==39||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);console.error(`ARRÊT pendant le scénario ${step} [${ENGINE}] :`,e.message);process.exit(1)});
