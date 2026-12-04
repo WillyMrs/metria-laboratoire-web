@@ -1,4 +1,4 @@
-// Exécution automatisée des 39 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 40 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const PW=require('playwright'),{devices}=PW;
@@ -291,6 +291,14 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  await p.click('#undoLast');const mid39=await p.$$eval('#roomSelect option',o=>o.map(x=>x.textContent));
  await p.click('#undoLast');const back39=await p.$$eval('#roomSelect option',o=>o.map(x=>x.textContent)),hid39=await p.$eval('#undoLast',b=>b.classList.contains('hidden'));
  check(39,'Annulation multi-niveaux',none39&&left39===1&&lbl39.includes('2 annulations possibles')&&lbl39.includes('Chambre')&&mid39.length===2&&mid39.includes('Chambre')&&back39.length===3&&back39.includes('Cuisine')&&hid39,`avant ${none39?'rien':'?'} ; après 2 suppressions ${left39} pièce ; après rechargement « ${lbl39} » ; 1re annulation ${mid39.join(', ')} ; 2e ${back39.join(', ')} ; bouton masqué ${hid39}`);
+ // 40 : nouveaux produits de la bibliothèque (plafond, cuisine et bains, laque, colle toile de verre)
+ step=40;
+ await p.click('#reset');await p.fill('#rectLength','4');await p.fill('#rectWidth','3');await p.click('#applyRect');await p.fill('#defaultHeight','2,5');
+ const ids40=['METRIA-PT-SIK-ALPHACRYL-PURE-PLAFOND','METRIA-PT-TOL-CUISINE-BAINS-SATIN','METRIA-PT-TOL-LAQUE-SATIN','METRIA-CO-PRB-FIXOMUR-TDV','METRIA-CO-BOSTIK-FIBRE-VERRE-PREMIUM'],out40=[];
+ for(const id of ids40){await p.selectOption('#tcProduct',id);await p.selectOption('#tcSupport',{index:1});const r=await t('tcResult'),m=r.match(/Surface : ([\d,]+) m²[\s\S]*?Consommation théorique : ([\d,]+) (L|kg)/);out40.push({id,ok:!!m&&r.includes('Données techniques confirmées')&&!r.startsWith('Calcul incomplet'),area:m?.[1],qty:m?.[2],unit:m?.[3]})}
+ const near40=(a,b)=>Math.abs(parseFloat(a.replace(',','.'))-b)<0.011;
+ const k=out40.map(o=>o.ok?`${o.qty} ${o.unit}`:'ÉCHEC').join(' ; ');
+ check(40,'Nouveaux produits',out40.every(o=>o.ok)&&out40[3].unit==='kg'&&out40[4].unit==='kg'&&near40(out40[3].qty,parseFloat(out40[3].area.replace(',','.'))*0.25)&&out40[0].unit==='L'&&near40(out40[0].qty,parseFloat(out40[0].area.replace(',','.'))*2/8),k+' (surface '+out40[0].area+' m²)');
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
@@ -300,5 +308,5 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==39||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==40||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);console.error(`ARRÊT pendant le scénario ${step} [${ENGINE}] :`,e.message);process.exit(1)});
