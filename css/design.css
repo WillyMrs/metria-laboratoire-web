@@ -1,0 +1,127 @@
+/* MÉTRIA Web — design « Laboratoire V16 » : fond blanc, police Archivo (hébergée dans fonts/), séparateurs fins, onglets soulignés,
+ * boutons à angles de 6 px, feuille de résultats grise à droite, violet de marque en accent.
+ * Chargé après la feuille de style de index.html : il n'en change que couleurs, formes et typographies.
+ * Les règles de grille (minmax(0,1fr), min-width:0, overflow) restent celles de index.html : ne pas les redéfinir ici (piège WebKit, scénario 19). */
+@font-face{font-family:"Archivo";font-style:normal;font-weight:400 800;font-stretch:62% 125%;font-display:swap;src:url("../fonts/archivo-latin.woff2") format("woff2");
+ unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+ --purple:#30223F;--accent:#5E44A0;--accent-soft:#ECE7F6;--accent-hover:#4F3889;
+ --ink:#231B30;--muted:#5F6473;--line:#D9DCE2;--rule:#D9DCE2;--field:#C9CDD5;--plaster:#EEF0F3;--card:#EEF0F3;--bg:#fff;
+ --ok:#1E6A49;--ok-bg:#E4F2EA;--warn:#7A5208;--warn-bg:#FBF1DC;--danger:#A33A3A;--danger-bg:#F6E8E8;
+ --cond:"wdth" 75;color-scheme:light}
+html{-webkit-text-size-adjust:100%}
+body{background:#fff;color:var(--ink);font-family:Archivo,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;font-variation-settings:"wdth" 100;-webkit-font-smoothing:antialiased;letter-spacing:0}
+h1,h2,h3{font-variation-settings:var(--cond);line-height:1.15}
+.resultline b,.restable td,.restable th,input,.result strong{font-variant-numeric:tabular-nums}
+
+/* Bandeau */
+header{position:static;background:#fff;color:var(--ink);border-bottom:1px solid var(--rule);-webkit-backdrop-filter:none;backdrop-filter:none;
+ padding:18px max(20px,calc((100vw - 1180px)/2 + 20px)) 14px;min-height:0;align-items:baseline}
+header>div:first-child{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px}
+.brand{font-size:26px;font-weight:800;color:var(--purple);font-variation-settings:"wdth" 62;letter-spacing:.01em;line-height:1.2}
+.sub{font-size:16px;font-weight:450;color:var(--muted);letter-spacing:0;opacity:1;margin:0;font-variation-settings:"wdth" 100}
+header .status{background:none;color:var(--muted);font-weight:400;font-size:13px;padding:0;border-radius:0}
+@media(max-width:760px){header{padding:14px 16px 12px;flex-wrap:wrap;gap:2px}.sub{font-size:14px}}
+
+main{max-width:1180px;padding:28px 20px 56px}
+@media(max-width:760px){main{padding:20px 16px 40px}}
+.intro{max-width:62ch;margin-bottom:24px}
+.intro h1{font-size:39px;font-weight:700;margin:0 0 8px;letter-spacing:0}
+.intro p{color:var(--muted);font-size:16px;max-width:none}
+@media(max-width:760px){.intro h1{font-size:31px}}
+
+/* Mise en page à deux colonnes : saisie, puis feuille de résultats */
+.layout{grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)!important;gap:32px}}
+
+/* Onglets soulignés */
+.tabs{background:none;border-radius:0;padding:0;display:flex;gap:24px;border-bottom:1px solid var(--rule);margin:0 0 24px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab,button.tab{background:none;color:var(--muted);border:0;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px;padding:10px 0;font-weight:600;font-size:16px;box-shadow:none;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab.active,button.tab.active{background:none;color:var(--ink);border-bottom-color:var(--accent);box-shadow:none}
+@media(max-width:760px){.tabs{display:flex;width:auto;gap:20px}.tabs .tab{flex:0 0 auto;padding:10px 0;white-space:nowrap!important}}
+
+/* Blocs de saisie : à plat, séparés par un filet */
+.panel{background:none;border:0;border-radius:0;box-shadow:none;padding:0 0 28px;margin:0 0 28px;border-bottom:1px solid var(--rule)}
+.layout>div>.panel:last-child{border-bottom:0;margin-bottom:0}
+.panel h2{font-size:25px;font-weight:650;margin:0 0 6px;letter-spacing:0}
+.projectbar{padding-bottom:24px}
+h3{font-size:18px;font-weight:650;color:var(--ink);margin:18px 0 6px;letter-spacing:0}
+.muted{color:var(--muted);font-size:14px}
+@media(max-width:760px){.panel{padding-bottom:22px;margin-bottom:22px}}
+
+/* Feuille de résultats */
+aside{background:var(--plaster);border-radius:10px;padding:20px}
+aside .panel{padding:0;margin:0;border-bottom:0}
+aside .panel + .panel{margin-top:22px;padding-top:18px;border-top:1px solid var(--field)}
+aside .panel h2{font-size:20px;font-weight:650;margin-bottom:12px}
+@media(max-width:760px){aside{padding:16px}}
+.result{background:none;border-radius:0;padding:0;margin:0 0 4px}
+.result span{font-size:14px;color:var(--muted)}
+.result strong{font-size:49px;font-weight:700;font-variation-settings:"wdth" 70;line-height:1.05;color:var(--ink);letter-spacing:0;margin-top:2px}
+@media(max-width:760px){.result strong{font-size:43px}}
+.resultline{border-top:1px solid var(--rule);border-bottom:0;font-size:15px}
+.resultline:last-child{border-top:1px solid var(--rule)}
+.resultline b{font-weight:600}
+
+/* Champs */
+.field label,.grid>label,.roombar>label,label{font-size:14px;font-weight:600;color:var(--ink);letter-spacing:0}
+input,select{background:#fff;border:1px solid var(--field);border-radius:6px;padding:9px 10px;color:var(--ink);box-shadow:none}
+input::placeholder{color:#8A8E9A}
+input:focus,select:focus{outline:none;background:#fff;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+select{-webkit-appearance:none;appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235F6473' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+.quickrect,.details{background:var(--plaster);border-radius:6px}
+.quickrect input,.details input,.details select{background:#fff}
+details.tech,details#ceilingExtra{border:0;background:var(--plaster);border-radius:6px;padding:10px 12px;margin-top:12px}
+details>summary{font-weight:600;color:var(--ink);cursor:pointer}
+aside details.tech{background:#fff}
+
+/* Lignes de métré */
+.wallrow,.openingrow,.ceilrow{border-bottom:1px solid var(--rule)}
+.wallnum{color:var(--accent);font-weight:700;font-variation-settings:var(--cond);font-size:18px}
+
+/* Boutons */
+button{font-family:inherit;font-size:16px;font-weight:600;border-radius:6px;padding:10px 16px;border:1px solid transparent;transition:background .12s,border-color .12s}
+button:active{transform:none}
+button.primary{background:var(--accent);color:#fff}
+button.primary:hover{background:var(--accent-hover)}
+button.secondary{background:#fff;color:var(--accent);border-color:#C9C0DD}
+button.secondary:hover{background:var(--accent-soft)}
+button.danger{background:none;color:var(--danger);border-color:transparent}
+button.danger:hover{background:var(--danger-bg)}
+.linkbtn,button.linkbtn{background:none;color:var(--accent);border-color:transparent;font-weight:600}
+button:disabled{opacity:.45}
+button:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chip{background:var(--accent-soft);color:var(--accent);border-radius:6px;font-weight:600}
+aside button{padding:8px 12px}
+
+/* Tableaux de résultats */
+.restable th{font-weight:600;color:var(--muted);border-bottom:1px solid var(--ink)}
+.restable td{border-bottom:1px solid var(--rule)}
+.restable td.na{color:var(--danger)}
+
+/* Plan */
+.planbox{background:#fff;border:1px solid var(--rule);border-radius:6px}
+.planwall{stroke:var(--ink)}
+.planstart{fill:var(--accent)}
+.planlabel{fill:var(--muted)}
+.plan-end{stroke:var(--danger)}
+.planopening,.planopening-window{stroke:#2F6E9E}
+.planopening-label{fill:#2F6E9E}
+
+/* Messages, pastilles */
+.notice{background:var(--warn-bg);color:var(--warn);border-radius:6px;padding:10px 12px;font-size:14px}
+.notice.success{background:var(--ok-bg);color:var(--ok)}
+.notice.error{background:var(--danger-bg);color:var(--danger)}
+.badge{border-radius:4px;padding:2px 7px;font-weight:700}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.err{background:var(--danger-bg);color:var(--danger)}
+.status{background:var(--accent-soft);color:var(--accent);border-radius:4px;font-weight:600}
+
+/* Bandeau d'annulation */
+.toast{background:var(--ink);border-radius:6px;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 6px 24px rgba(35,27,48,.3)}
+.toast button{background:rgba(255,255,255,.14);color:#fff}
+.footer{color:var(--muted);border-top:1px solid var(--rule);padding-top:16px;margin-top:48px;text-align:left;font-size:13px}
