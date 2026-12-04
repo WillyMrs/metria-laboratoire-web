@@ -2,7 +2,7 @@
 
 Référence : cahier des charges de MÉTRIA Web V37 (§10 critères d'acceptation, §11 inventaire).
 
-Ces 36 scénarios sont joués automatiquement dans deux navigateurs, Chromium et WebKit (le moteur de Safari), sur PC et en émulation iPhone, par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
+Ces 37 scénarios sont joués automatiquement dans deux navigateurs, Chromium et WebKit (le moteur de Safari), sur PC et en émulation iPhone, par `tests/e2e/scenarios.js`, à chaque modification, via GitHub Actions, en plus des tests du moteur de calcul (`node --test`). En local : servir le dépôt (`python3 -m http.server 8000`), puis `npm run e2e`.
 
 Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'accueil (25) et le mode avion (26). Ces deux scénarios ont été validés sur iPhone le 2 décembre 2026. L'inventaire des fonctions figure au §11 du cahier des charges V37.
 
@@ -18,7 +18,7 @@ Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'acc
 8. **Ouverture invalide** : largeur plus grande que le mur. Attendu : ouverture non déduite, statut Invalide.
 9. **Chevauchement** : deux ouvertures sur le même mur, positions saisies dans « Détails » et qui se recouvrent. Attendu : surface commune déduite une seule fois, avec un avertissement.
 10. **Contour non rectangulaire** : cocher la case. Attendu : les angles apparaissent ; le plan et l'écart de fermeture en tiennent compte, les surfaces ne changent pas.
-11. **Consommation catalogue** : produit Alpha Classic Mat, un support, surface « Pièce : … », partie « Murs ». Attendu : 3 champs à remplir, données techniques repliées avec un résumé « ✓ sourcé le … », surface reprise automatiquement et recalculée quand les murs changent.
+11. **Consommation catalogue** : produit Alpha Classic Mat, un support, surface « Pièce : … », partie « Murs ». Attendu : champs à remplir (produit, surface, partie, support, couches, perte facultative), données techniques repliées avec un résumé « ✓ sourcé le … », surface reprise automatiquement et recalculée quand les murs changent.
 12. **Surface du logement** : surface « Tout le logement » avec une seconde pièce incomplète. Attendu : « Calcul incomplet » qui nomme la pièce en cause.
 13. **Consommation manuelle** : « + Nouveau calcul », produit « Saisie manuelle » (le bloc Données techniques s'ouvre), surface « Saisie libre » 40 m², 10 m²/L, 2 couches, formats 1 L ; 2,5 L ; 10 L. Attendu : 8,00 L théoriques, 8,00 L achetés, reliquat 0, mention « DONNÉE DE TEST ».
 14. **Erreur technique** : base « Non renseignée » avec un produit. Attendu : « Calcul incomplet » et le bloc Données techniques s'ouvre de lui-même.
@@ -44,3 +44,4 @@ Restent à vérifier à la main, sur un iPhone réel : l'ajout à l'écran d'acc
 34. **Annuler une suppression** : supprimer une pièce, un mur, une ouverture, un calcul ou un relevé. Attendu : un bandeau « … supprimé(e). Annuler » s’affiche pendant 10 secondes (15 pour un relevé) ; « Annuler » rétablit l’élément tel qu’il était.
 35. **Ouvertures de plafond** : pièce 3 × 3, ouvertures de plafond 1,5 m². Attendu : sol 9,00 m², plafond 7,50 m², message « 1,50 m² d’ouvertures de plafond déduits » ; 20 m² : plafond « Non calculable » ; « abc » : plafond « Non calculable », saisie signalée illisible.
 36. **Import d’un relevé scanné** : importer `docs/exemple-releve-scan.json` (format `metria-scan`, voir `docs/format-echange-scan.md`). Attendu : nouveau relevé « Exemple de relevé scanné » à 2 pièces (Salon, Chambre), Salon net 41,93 m² (45 − porte 1,69 − fenêtre 1,38), sol 20,00 m² ; avertissement « hauteur sous plafond absente » pour la Chambre ; un fichier scanné invalide (2 coins) est refusé et les relevés existants sont conservés.
+37. **Coefficient de perte** : pièce 4 × 3, produit Alpha Classic Mat, un support. Attendu : sans saisie « Aucun coefficient de perte ajouté » ; perte 10 % : consommation × 1,10, formule terminée par « + 10 % de perte » et ligne « Perte de 10,00 % ajoutée à ta demande » ; « abc » : « Non calculable : le pourcentage de perte est illisible » ; champ vidé : retour à la valeur sans perte.
