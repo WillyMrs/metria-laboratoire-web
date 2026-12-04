@@ -38,3 +38,8 @@ test("chaque identifiant utilisé par le script existe dans la page", () => {
   const ids = new Set([...script.matchAll(/(?:\$|tcGet)\("([A-Za-z][\w-]*)"\)/g)].map(m => m[1]));
   for (const id of ids) assert.ok(html.includes(`id="${id}"`), "identifiant absent de la page : " + id);
 });
+
+test("la page ne passe pas sous la barre d'état de l'iPhone (pas de viewport-fit=cover)", () => {
+  const viewport = html.match(/<meta name="viewport" content="([^"]*)"/)[1];
+  assert.ok(!/viewport-fit\s*=\s*cover/.test(viewport), "viewport-fit=cover fait passer le bandeau sous la barre d'état, où iOS le floute");
+});
