@@ -85,12 +85,14 @@
         if (bottom + height > Math.min(wr.h0, wr.h1) + EPS) notes.push(`${label} : position nécessaire pour contrôler le rampant du mur ${wr.n}.`);
       }
       if (width > PLAUSIBLE.openingWidth || height > PLAUSIBLE.openingHeight) notes.push(`${label} : dimensions de ${fm(width)} × ${fm(height)} m inhabituelles, à vérifier.`);
+      if (Number(o.photo) > 0) notes.push(`${label} : mesurée sur photo (±${shown(o.photo)} % environ), à contrôler au mètre.`);
       if (o.preset) notes.push(`${label} : dimensions types ${shown(width)} × ${shown(height)} m, à vérifier sur place.`);
       const area = width * height, cat = OPENING_TYPES.includes(o.type) ? o.type : "Autre";
       wr.raw += area; wr.count++; categories[cat].count++; categories[cat].area += area;
       if (pos !== null && (sill !== null || o.type === "Porte")) wr.rects.push({ x1: pos, x2: pos + width, y1: bottom, y2: bottom + height });
       else { wr.loose += area; wr.looseCount++; }
     });
+    roomWalls.forEach((w, i) => { if (Number(w.photo) > 0) notes.push(`Mur ${i + 1} : mesuré sur photo (±${shown(w.photo)} % environ), à contrôler au mètre.`); });
     let overlap = false;
     res.forEach(wr => {
       if (!wr.complete) return;
@@ -103,7 +105,8 @@
     if (overlap) notes.push("Des ouvertures se chevauchent : leur surface commune n’est déduite qu’une seule fois.");
     const done = res.filter(r => r.complete && r.net !== null), sum = k => done.reduce((s, r) => s + r[k], 0);
     const status = invalid ? "invalid" : missing ? "partial" : "complete";
-    return { walls: res, categories, issues, notes, status, gross: sum("gross"), deduct: sum("deduct"), net: sum("net") };
+    const estimated = roomWalls.some(w => Number(w.photo) > 0) || roomOpenings.some(o => Number(o.photo) > 0);
+    return { walls: res, categories, issues, notes, status, estimated, gross: sum("gross"), deduct: sum("deduct"), net: sum("net") };
   }
 
   /** Contour au sol construit mur par mur (longueurs + rotations relatives). */
@@ -418,6 +421,97 @@
     return { state: { app: "metria-web", format: 3, version: 22, reportTitle: title, rooms, activeRoom: 0, tc: null, lastExportAt: null }, warnings };
   }
 
+  /* ---------- Mesure sur photo (estimation) ----------
+   * Une photo d'un mur pris de face contient une référence plane de dimensions connues (feuille A4, porte…).
+   * Les 4 coins de la référence donnent l'homographie image → plan du mur (en mètres) ; les coins du mur et
+   * des ouvertures sont ensuite ramenés dans ce plan. Hypothèses : référence posée sur le mur, objectif sans
+   * forte distorsion. La précision dépend du pointé : elle est estimée en perturbant les points. */
+  function solveLinear(A, b) {
+    const n = b.length, M = A.map((row, i) => [...row, b[i]]);
+    for (let c = 0; c < n; c++) {
+      let p = c;
+      for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      if (Math.abs(M[p][c]) < 1e-12) return null;
+      [M[c], M[p]] = [M[p], M[c]];
+      for (let r = 0; r < n; r++) {
+        if (r === c) continue;
+        const f = M[r][c] / M[c][c];
+        for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k];
+      }
+    }
+    return M.map((row, i) => row[n] / row[i]);
+  }
+  /** Homographie (3 × 3, h33 = 1) envoyant 4 points src sur 4 points dst ; null si dégénérée. */
+  function homography(src, dst) {
+    const A = [], b = [];
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = src[i], [u, v] = dst[i];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+    }
+    const h = solveLinear(A, b);
+    if (!h || h.some(v => !Number.isFinite(v))) return null;
+    return [[h[0], h[1], h[2]], [h[3], h[4], h[5]], [h[6], h[7], 1]];
+  }
+  function applyHomography(H, [x, y]) {
+    const w = H[2][0] * x + H[2][1] * y + H[2][2];
+    return [(H[0][0] * x + H[0][1] * y + H[0][2]) / w, (H[1][0] * x + H[1][1] * y + H[1][2]) / w];
+  }
+  /** Le quadrilatère (4 coins dans l'ordre) est-il convexe et non aplati ? */
+  function convexQuad(q) {
+    if (!Array.isArray(q) || q.length !== 4 || q.some(p => !Array.isArray(p) || !p.every(Number.isFinite))) return false;
+    let sign = 0;
+    for (let i = 0; i < 4; i++) {
+      const [a, b, c] = [q[i], q[(i + 1) % 4], q[(i + 2) % 4]];
+      const z = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+      if (Math.abs(z) < 1e-9) return false;
+      if (sign && Math.sign(z) !== sign) return false;
+      sign = Math.sign(z);
+    }
+    return true;
+  }
+  /** Mesures exactes (sans incertitude) à partir des points d'image. Coins : haut-gauche, haut-droit, bas-droit, bas-gauche.
+   * La perspective est tirée des 4 coins du mur (grand rectangle, donc robuste) ; la référence, alignée sur le mur,
+   * ne fixe que l'échelle horizontale et verticale. Une petite référence seule amplifierait fortement l'erreur de pointé. */
+  function photoGeometry(ref, refW, refH, wallQ, openingQs) {
+    if (!(refW > 0 && refH > 0) || !convexQuad(ref) || !convexQuad(wallQ) || !openingQs.every(convexQuad)) return null;
+    const H = homography(wallQ, [[0, 0], [1, 0], [1, 1], [0, 1]]);
+    if (!H) return null;
+    const P = q => q.map(p => applyHomography(H, p));
+    const R = P(ref), ext = Q => [((Q[1][0] - Q[0][0]) + (Q[2][0] - Q[3][0])) / 2, ((Q[3][1] - Q[0][1]) + (Q[2][1] - Q[1][1])) / 2];
+    const [a, b] = ext(R);
+    if (!(a > 1e-6 && b > 1e-6)) return null;
+    const sx = refW / a, sy = refH / b;
+    const openings = openingQs.map(q => {
+      const Q = P(q), [w, h] = ext(Q);
+      return { width: w * sx, height: h * sy, offset: (Q[0][0] + Q[3][0]) / 2 * sx, sill: (1 - (Q[3][1] + Q[2][1]) / 2) * sy };
+    });
+    if (openings.some(o => !(o.width > 0 && o.height > 0))) return null;
+    return { width: sx, height: sy, openings };
+  }
+  /**
+   * Mesure sur photo avec estimation de précision. pointError : erreur de pointé en pixels d'image.
+   * Renvoie null si les points sont incohérents. uncertainty = écart relatif (90 % des tirages) en %.
+   */
+  function photoMeasure({ ref, refW, refH, wall, openings = [], pointError = 0 }) {
+    const base = photoGeometry(ref, refW, refH, wall, openings);
+    if (!base) return null;
+    let seed = 12345;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 * 2 - 1; };
+    const jit = q => q.map(p => [p[0] + rnd() * pointError, p[1] + rnd() * pointError]);
+    const dev = { w: [], h: [], o: openings.map(() => []) };
+    if (pointError > 0) for (let t = 0; t < 200; t++) {
+      const g = photoGeometry(jit(ref), refW, refH, jit(wall), openings.map(jit));
+      if (!g) continue;
+      dev.w.push(Math.abs(g.width - base.width) / base.width);
+      dev.h.push(Math.abs(g.height - base.height) / base.height);
+      g.openings.forEach((o, i) => dev.o[i].push(Math.max(Math.abs(o.width - base.openings[i].width) / base.openings[i].width, Math.abs(o.height - base.openings[i].height) / base.openings[i].height)));
+    }
+    const p90 = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return Math.round(s[Math.floor(0.9 * (s.length - 1))] * 1000) / 10; };
+    const wallPct = Math.max(p90(dev.w), p90(dev.h));
+    return { width: base.width, height: base.height, uncertainty: wallPct, openings: base.openings.map((o, i) => ({ ...o, uncertainty: p90(dev.o[i]) })) };
+  }
+
   /** Âge d'un relevé de prix en jours (première date AAAA-MM-JJ trouvée), null si aucune date. */
   function priceAgeDays(dateText, now = new Date()) {
     const m = String(dateText || "").match(/(\d{4})-(\d{2})-(\d{2})/);
@@ -427,5 +521,5 @@
   }
   const PRICE_MAX_AGE_DAYS = 180;
 
-  return { EPS, OPENING_TYPES, PLAUSIBLE, PARTS, linearsAndAnnexes, priceAgeDays, PRICE_MAX_AGE_DAYS, readNumber, rectangleUnionArea, analyseRoom, contour, floorAndCeiling, roomSurfaces, partArea, resolveArea, priceNumber, parsePackages, optimizePackages, computeConsumption, shoppingList, scanToState };
+  return { EPS, OPENING_TYPES, PLAUSIBLE, PARTS, linearsAndAnnexes, priceAgeDays, PRICE_MAX_AGE_DAYS, readNumber, rectangleUnionArea, analyseRoom, contour, floorAndCeiling, roomSurfaces, partArea, resolveArea, priceNumber, parsePackages, optimizePackages, computeConsumption, shoppingList, scanToState, homography, applyHomography, convexQuad, photoMeasure };
 });
