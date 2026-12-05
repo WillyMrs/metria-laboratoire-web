@@ -323,3 +323,37 @@ test("un groupe de murs isolés vide n'empêche pas le calcul du logement", () =
   assert.ok(Math.abs(C.resolveArea("home", "walls", [room, empty]).area - 35) < 1e-9);
   assert.equal(C.resolveArea("2", "walls", [room, empty]).area, null);
 });
+
+test("mesure sur photo : redressement de perspective exact", () => {
+  // Plan du mur (m) → image (px) par une homographie quelconque (photo prise de biais).
+  const Hpi = C.homography([[0, 0], [4, 0], [4, 2.5], [0, 2.5]], [[300, 200], [3500, 420], [3450, 2700], [350, 2900]]);
+  const img = pts => pts.map(p => C.applyHomography(Hpi, p));
+  const ref = img([[1, 0.5], [1.21, 0.5], [1.21, 0.797], [1, 0.797]]); // A4 portrait collée sur le mur
+  const wallQ = img([[0, 0], [4, 0], [4, 2.5], [0, 2.5]]);
+  const door = img([[2.5, 0.46], [3.33, 0.46], [3.33, 2.5], [2.5, 2.5]]); // porte 0,83 × 2,04, au sol
+  const m = C.photoMeasure({ ref, refW: 0.21, refH: 0.297, wall: wallQ, openings: [door] });
+  near(m.width, 4, "largeur"); near(m.height, 2.5, "hauteur");
+  near(m.openings[0].width, 0.83, "largeur porte"); near(m.openings[0].height, 2.04, "hauteur porte");
+  near(m.openings[0].offset, 2.5, "position porte"); near(m.openings[0].sill, 0, "appui porte");
+  assert.equal(m.uncertainty, 0);
+});
+
+test("mesure sur photo : précision estimée, meilleure avec une grande référence ; points incohérents refusés", () => {
+  const Hpi = C.homography([[0, 0], [4, 0], [4, 2.5], [0, 2.5]], [[300, 200], [3500, 420], [3450, 2700], [350, 2900]]);
+  const img = pts => pts.map(p => C.applyHomography(Hpi, p));
+  const wallQ = img([[0, 0], [4, 0], [4, 2.5], [0, 2.5]]);
+  const small = C.photoMeasure({ ref: img([[1, 0.5], [1.21, 0.5], [1.21, 0.797], [1, 0.797]]), refW: 0.21, refH: 0.297, wall: wallQ, pointError: 12 });
+  const big = C.photoMeasure({ ref: img([[2.5, 0.46], [3.33, 0.46], [3.33, 2.5], [2.5, 2.5]]), refW: 0.83, refH: 2.04, wall: wallQ, pointError: 12 });
+  assert.ok(small.uncertainty > 0 && big.uncertainty > 0);
+  assert.ok(big.uncertainty < small.uncertainty, `porte ${big.uncertainty} % < A4 ${small.uncertainty} %`);
+  assert.equal(C.photoMeasure({ ref: [[0, 0], [10, 0], [0, 10], [10, 10]], refW: 0.21, refH: 0.297, wall: wallQ }), null, "coins croisés");
+  assert.equal(C.photoMeasure({ ref: img([[1, 0.5], [1.21, 0.5], [1.21, 0.797], [1, 0.797]]), refW: null, refH: 0.297, wall: wallQ }), null, "dimension absente");
+});
+
+test("mesure sur photo : murs et ouvertures signalés comme estimation", () => {
+  const a = C.analyseRoom([wall(4, { photo: 3.2 })], [{ wall: 1, type: "Porte", width: 0.83, height: 2.04, offset: 1, sill: 0, photo: 4 }], 2.5);
+  assert.equal(a.status, "complete"); assert.equal(a.estimated, true);
+  assert.ok(a.notes.some(n => n.startsWith("Mur 1 : mesuré sur photo (±3,2 %")));
+  assert.ok(a.notes.some(n => n.startsWith("Ouverture 1 : mesurée sur photo")));
+  assert.equal(C.analyseRoom([wall(4)], [], 2.5).estimated, false);
+});
