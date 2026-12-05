@@ -375,27 +375,17 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  await p.selectOption('#tcProduct','METRIA-PT-BD-EVALUX-COULEUR-HR-MAT');await p.selectOption('#tcSupport',{index:1});await p.waitForTimeout(150);
  const r47=await t('tcResult');
  check(47,'EVALUX haute résistance : prix et coût',r47.includes('20,00 L')&&r47.includes('2 × 10 L')&&r47.includes('143,80 € TTC')&&!/donnée de test/i.test(r47),`${(r47.match(/Quantités achetées[^.]*\./)||[''])[0]} ; ${(r47.match(/Coût matière[^.]*\./)||[''])[0]}`);
- // 48 : mesure sur photo (référence mesurée, mur, une fenêtre), un coin déplacé à la souris, application au relevé
+ // 48 : le plan 2D ne montre que les pièces de « Saisie des mesures », jamais les murs isolés
  step=48;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
- await p.click('[data-tab="isolated"]');await p.waitForTimeout(150);
- await p.click('#photoOpenBtn');
- const png48=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=1600;c.height=1200;const x=c.getContext('2d');x.fillStyle='#ddd';x.fillRect(0,0,1600,1200);return c.toDataURL('image/png').split(',')[1]});
- await p.setInputFiles('#photoFile',{name:'mur.png',mimeType:'image/png',buffer:Buffer.from(png48,'base64')});
- await p.waitForFunction(()=>photoState.img&&photoState.w===1600);
- await p.fill('#photoRefW','0,90');await p.fill('#photoRefH','2,10');
- const target48=await p.evaluate(()=>{const H=MetriaCore.homography([[0,0],[4,0],[4,2.5],[0,2.5]],[[120,100],[1480,180],[1460,1080],[140,1130]]),q=a=>a.map(v=>MetriaCore.applyHomography(H,v));
-  photoState.wall=q([[0,0],[4,0],[4,2.5],[0,2.5]]);const goal=photoState.wall[1].slice();photoState.wall[1]=[goal[0]-60,goal[1]+50];
-  photoState.ref=q([[2.6,0.4],[3.5,0.4],[3.5,2.5],[2.6,2.5]]);photoState.openings=[q([[0.6,0.6],[1.8,0.6],[1.8,1.75],[0.6,1.75]])];photoState.types=[null];photoSetStep('wall');photoCompute();
-  const r=document.getElementById('photoCanvas').getBoundingClientRect(),s=photoState.scale,cur=photoState.wall[1];return {from:[r.left+cur[0]*s,r.top+cur[1]*s],to:[r.left+goal[0]*s,r.top+goal[1]*s]}});
- await p.mouse.move(...target48.from);await p.mouse.down();await p.mouse.move((target48.from[0]+target48.to[0])/2,(target48.from[1]+target48.to[1])/2);await p.mouse.move(...target48.to,{steps:4});
- const loupe48=await p.$eval('#photoLoupe',e=>!e.classList.contains('hidden'));await p.mouse.up();
- const res48=await t('photoResult'),op48=await t('photoOpenings');
- await p.click('#photoApply');await p.waitForTimeout(200);
- const v48=await p.evaluate(()=>({closed:document.getElementById('photoPanel').classList.contains('hidden'),w:walls[0].length,h:walls[0].startHeight,photo:walls[0].photo,o:openings.map(o=>[o.type,o.width,o.height,o.offset,o.sill,o.photo>0])}));
- const badge48=await t('netBadge'),net48=await t('netArea'),warn48=await t('warnings');
- const near48=(a,b)=>Math.abs(a-b)<=0.02;
- check(48,'Mesure sur photo',loupe48&&/Mur : 4,0\d × 2,5\d|Mur : 3,9\d × 2,4\d|Mur : 4,0\d × 2,4\d|Mur : 3,9\d × 2,5\d/.test(res48)&&v48.closed&&near48(v48.w,4)&&near48(v48.h,2.5)&&v48.photo>0&&v48.o.length===1&&v48.o[0][0]==='Fenêtre'&&near48(v48.o[0][1],1.2)&&near48(v48.o[0][2],1.15)&&near48(v48.o[0][3],0.6)&&near48(v48.o[0][4],0.75)&&v48.o[0][5]&&badge48==='Estimation photo'&&/mesuré sur photo/.test(warn48),`${res48} | ${op48} | mur ${v48.w} × ${v48.h} ; ouverture ${JSON.stringify(v48.o)} ; ${badge48} ${net48}`);
+ await p.click('#addRoom');await p.fill('#roomName','Chambre');await p.fill('#rectLength','3');await p.fill('#rectWidth','2');await p.click('#applyRect');await p.waitForTimeout(150);
+ await p.click('[data-tab="isolated"]');await p.waitForTimeout(150);await p.fill('#roomName','Mur bordeaux');await p.fill('#walls [data-k="length"]','5');await p.waitForTimeout(150);
+ await p.click('[data-tab="plan"]');await p.waitForTimeout(200);
+ const a48={opts:await p.$$eval('#planRoomSelect option',o=>o.map(x=>x.textContent).join('|')),val:await p.$eval('#planRoomSelect',s=>s.selectedOptions[0]?.textContent),info:await t('planInfo'),res:await t('resultHeading')};
+ await p.selectOption('#planRoomSelect',{label:'Pièce 1'});await p.waitForTimeout(150);
+ const b48={info:await t('planInfo'),res:await t('resultHeading')};
+ await p.click('[data-tab="isolated"]');await p.waitForTimeout(150);const c48=await p.inputValue('#roomName');
+ check(48,'Plan 2D lié aux pièces',a48.opts==='Pièce 1|Chambre'&&a48.val==='Chambre'&&a48.res.includes('Chambre')&&/4 mur/.test(a48.info)&&b48.res.includes('Pièce 1')&&b48.info!==a48.info&&c48==='Mur bordeaux',`liste ${a48.opts} (sélection ${a48.val}) ; ${a48.res} ; puis ${b48.res} — ${b48.info} ; retour murs isolés : ${c48}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);

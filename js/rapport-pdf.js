@@ -26,7 +26,7 @@ function reportModel(){
    rows:s.walls.walls.map(w=>[String(w.n),h(w.L),w.h0===null?"—":Math.abs((w.h1??w.h0)-w.h0)<1e-9?h(w.h0):fmt(w.h0)+" → "+h(w.h1),w.shape,m2(w.gross),w.count?"− "+m2(w.deduct):"—",m2(w.net)]),
    total:["Total murs","","","",m2(s.walls.gross),"− "+m2(s.walls.deduct),s.walls.status==="complete"?m2(s.walls.net):"Incomplet"]});
   if(r.openings.length)B({type:"table",head:["N°","Type","Mur","L × H","Position / appui","Remarque"],align:["l","l","l","r","r","l"],widths:[0.8,1.6,0.9,2.2,2.2,4],
-   rows:r.openings.map((o,i)=>{const issue=s.walls.issues.find(t=>t.startsWith(`Ouverture ${i+1} :`));const extra=[readNumber(o.reveal)!==null?"embrasure "+fmt(readNumber(o.reveal))+" m":"",o.type==="Porte"&&Number(o.paintFaces)>0?`à peindre (${o.paintFaces} face${Number(o.paintFaces)>1?"s":""})`:""].filter(Boolean).join(", ");return [String(i+1),o.type,String(o.wall),o.width===null||o.height===null?"—":fmt(o.width)+" × "+fmt(o.height)+" m",`${o.offset===null||o.offset===undefined?"—":h(o.offset)} / ${o.sill===null||o.sill===undefined?"—":h(o.sill)}`,[issue?issue.replace(/^Ouverture \d+ : /,""):o.preset?"Dimensions types, à vérifier":Number(o.photo)>0?`Mesurée sur photo (±${String(o.photo).replace(".",",")} %), à contrôler`:"",extra].filter(Boolean).join(" ; ")]})});
+   rows:r.openings.map((o,i)=>{const issue=s.walls.issues.find(t=>t.startsWith(`Ouverture ${i+1} :`));const extra=[readNumber(o.reveal)!==null?"embrasure "+fmt(readNumber(o.reveal))+" m":"",o.type==="Porte"&&Number(o.paintFaces)>0?`à peindre (${o.paintFaces} face${Number(o.paintFaces)>1?"s":""})`:""].filter(Boolean).join(", ");return [String(i+1),o.type,String(o.wall),o.width===null||o.height===null?"—":fmt(o.width)+" × "+fmt(o.height)+" m",`${o.offset===null||o.offset===undefined?"—":h(o.offset)} / ${o.sill===null||o.sill===undefined?"—":h(o.sill)}`,[issue?issue.replace(/^Ouverture \d+ : /,""):o.preset?"Dimensions types, à vérifier":"",extra].filter(Boolean).join(" ; ")]})});
   const ax=s.annexes;
   if(!r.isolated)B({type:"sub",text:`Sol : ${s.floor!==null?m2(s.floor):"non calculable"} · Plafond : ${s.ceiling!==null?m2(s.ceiling):"non calculable"}${s.ceilingReason||s.floorReason?" — "+(s.ceilingReason||s.floorReason):""}`});
   const cd=s.ceilingDetail,pans=(r.ceilingSlopes||[]).filter(q=>Object.values(q).some(v=>String(v??"").trim()!==""));
@@ -57,7 +57,7 @@ function reportModel(){
  if(notes.length)B({type:"alerts",items:notes});
  const used=[...new Set(tcGroups.map(g=>g.tcProduct).filter(Boolean))].map(id=>tcCatalog.find(p=>p.id===id)).filter(Boolean);
  if(used.length){B({type:"h2",text:"Sources des données produits"});B({type:"sources",items:used.map(p=>{const pr=tcPriceCatalog[p.id];return {name:p.name,text:` (${p.manufacturer}) : fiche ${p.source}${p.checkedAt?", contrôlée le "+p.checkedAt:""}.${pr?" Prix relevés le "+pr.date+" : "+pr.sources.map(s=>s.label).join(" ; ")+".":""}`}})})}
- return {title,date,generated:`Document généré par MÉTRIA Web V46 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
+ return {title,date,generated:`Document généré par MÉTRIA Web V47 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
 }
 function renderReportHtml(m){
  const cell=t=>esc(t).replace(/\n/g,"<br><span class=r-small>").replace(/(<br><span class=r-small>[^<]*)/g,"$1</span>");
