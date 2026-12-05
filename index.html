@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<title>MÉTRIA — Métrage V46</title>
+<title>MÉTRIA — Métrage V47</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MÉTRIA">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,7 +21,7 @@ main{max-width:1100px;margin:auto;padding:22px 18px 48px}.intro{margin:0 0 18px}
 .layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:16px}.panel{border:1px solid var(--line);border-radius:16px;padding:17px;background:#fff;margin-bottom:15px}.panel h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}.field label{font-size:13px;color:#5e5b69;font-weight:600}input,select{width:100%;min-width:0;padding:10px 11px;border:1px solid #dcd9e3;border-radius:9px;font:inherit;background:#fff;color:var(--ink)}input:focus,select:focus{outline:2px solid #d8c9f3;border-color:var(--accent)}
 .wallrow{display:grid;grid-template-columns:34px minmax(0,1fr) 36px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}.openingrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}.wallrow:last-child,.openingrow:last-child{border-bottom:0}.wallfields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.wallnum{font-weight:750;color:var(--accent);padding:10px 0}.smallbtn{padding:9px 10px}.roombar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end;margin-bottom:12px}.planbox{border:1px solid var(--line);border-radius:12px;background:linear-gradient(#fff,#fbfaff);overflow:hidden}.planbox svg{display:block;width:100%;height:auto;min-height:240px;touch-action:pan-x pan-y}.planwall{stroke:var(--accent);stroke-width:3;fill:none}.planstart{fill:#30204f}.planlabel{font:700 13px sans-serif;fill:#30204f;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.plan-end{stroke:#b7a5da;stroke-width:1;stroke-dasharray:5 5}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.footer{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
-.hidden{display:none!important}.photopanel{position:fixed;inset:0;z-index:60;background:#fff;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}.photo-open{overflow:hidden}.photobar{display:flex;justify-content:space-between;align-items:center;gap:10px}.photobar h2{margin:0;font-size:17px}.photostage{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;margin:8px 0;min-height:10px}.photostage canvas{display:block;touch-action:none}.loupe{position:absolute;top:8px;width:120px;height:120px;border-radius:50%;border:2px solid #222;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}.photosteps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.photosteps button.active{outline:2px solid var(--accent)}.filebtn{position:relative;display:inline-block;overflow:hidden;cursor:pointer}.filebtn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.photoopening{display:grid;grid-template-columns:20px minmax(0,110px) minmax(0,1fr) 30px;gap:8px;align-items:center;font-size:13px;margin:6px 0}.photoopening select{padding:7px 6px}@media(display-mode:standalone){.photopanel{padding-top:36px}}.isolated-mode .roomonly{display:none!important}body:not(.isolated-mode) .isolatedonly{display:none!important}
+.hidden{display:none!important}.isolated-mode .roomonly{display:none!important}body:not(.isolated-mode) .isolatedonly{display:none!important}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px 13px 36px}.panel{padding:14px}header{padding:16px;flex-wrap:wrap}.wallrow{grid-template-columns:24px minmax(0,1fr) 30px!important;gap:4px}.wallfields{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.wallfields input{padding:9px 5px;font-size:14px;min-width:0}.openingrow{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.openingrow .field{min-width:0}.openingrow input,.openingrow select{min-width:0;padding:9px 6px;font-size:14px}.tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.tab{white-space:nowrap}.actions button{min-height:44px}button,.tab{touch-action:manipulation}.roombar{grid-template-columns:1fr 1fr}.roombar label{grid-column:1/-1}}
 @media(max-width:380px){main{padding-left:10px;padding-right:10px}.panel{padding:11px}.grid2{grid-template-columns:1fr}.wallrow{grid-template-columns:20px minmax(0,1fr) 28px!important}.wallfields{grid-template-columns:1fr 1fr}.wallfields input{font-size:13px;padding:8px 3px}.openingrow{grid-template-columns:1fr 1fr!important}.brand{font-size:20px}.sub{font-size:11px}}
 .planopening{stroke:#16856b;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}.planopening-window{stroke:#16856b;stroke-width:2;fill:none}.planopening-label{font:700 11px sans-serif;fill:#126b56;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
@@ -68,7 +68,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 <link rel="stylesheet" href="css/design.css">
 </head>
 <body>
-<header><div><div class="brand">MÉTRIA</div><div class="sub">Métrage &amp; quantitatif · V46</div></div><span class="status">Outil Web</span></header>
+<header><div><div class="brand">MÉTRIA</div><div class="sub">Métrage &amp; quantitatif · V47</div></div><span class="status">Outil Web</span></header>
 <main>
 <section class="intro"><h1>Mesurer un logement</h1><p>Ajoute les pièces, saisis les murs et les ouvertures : surfaces, quantités et liste d’achat se calculent automatiquement.</p></section>
 <div id="backupBanner" class="notice hidden" role="status"><div id="backupBannerText"></div><div class="actions"><button class="primary" id="bannerSend" type="button">Envoyer ce relevé</button><button class="secondary" id="bannerLater" type="button">Plus tard</button></div></div>
@@ -105,12 +105,13 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 <p class="muted" id="wallHint">Chaque mur prend la hauteur sous plafond de la pièce. Utilise « Hauteur » pour un mur plus bas, plus haut ou en rampant.</p>
 <label class="check inline roomonly"><input id="freeShape" type="checkbox"> Contour non rectangulaire (saisir les angles)</label>
 <div id="walls"></div>
-<div class="actions"><button class="secondary" id="addWall">+ Ajouter un mur</button><button class="secondary" id="photoOpenBtn" type="button">Mesurer sur photo</button><button class="danger" id="resetRoom">Réinitialiser la pièce</button></div>
+<div class="actions"><button class="secondary" id="addWall">+ Ajouter un mur</button><button class="danger" id="resetRoom">Réinitialiser la pièce</button></div>
 <div id="closure" class="notice roomonly">La fermeture du contour sera vérifiée à partir des longueurs et des angles.</div>
 </section>
 <section class="panel hidden" id="planPanel">
 <h2>Plan coté de la pièce</h2>
-<p class="muted">Le plan se construit mur par mur depuis les longueurs et les angles. Il sert à visualiser la forme ; il n’intervient pas dans les surfaces et ne remplace pas un relevé sur place.</p>
+<div class="roombar"><label>Pièce<select id="planRoomSelect" aria-label="Pièce du plan"></select></label></div>
+<p class="muted">Le plan reprend les pièces de « Saisie des mesures » ; les murs isolés sont à part et n’ont pas de plan. Il se construit mur par mur depuis les longueurs et les angles. Il sert à visualiser la forme ; il n’intervient pas dans les surfaces et ne remplace pas un relevé sur place.</p>
 <div class="planbox"><svg id="floorPlan" viewBox="0 0 800 460" role="img" aria-label="Plan coté automatique de la pièce"></svg></div>
 <div id="planInfo" class="notice">Ajoute des murs et saisis leurs longueurs pour voir le plan.</div>
 </section>
@@ -201,31 +202,15 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </section>
 </aside>
 </div>
-<div class="footer">MÉTRIA Web V46 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
+<div class="footer">MÉTRIA Web V47 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toastMsg"></span><button class="secondary" id="toastUndo">Annuler</button></div>
 </main>
 <section id="report" class="report" aria-hidden="true"></section>
-<div id="photoPanel" class="photopanel hidden" role="dialog" aria-modal="true" aria-labelledby="photoTitle">
-<div class="photobar"><h2 id="photoTitle">Mesure sur photo — estimation</h2><button class="secondary" id="photoClose" type="button">Fermer</button></div>
-<p class="muted">Photo du mur de face, en entier, avec une référence rectangulaire de dimensions connues posée à plat sur ce mur. Résultat indicatif (quelques %) : à contrôler au mètre ou au laser avant commande.</p>
-<div class="actions"><label class="filebtn secondary" id="photoFileLabel">Prendre ou choisir une photo<input type="file" id="photoFile" accept="image/*" aria-label="Photo du mur"></label></div>
-<div class="grid2"><div class="field"><label for="photoRef">Référence posée sur le mur</label><select id="photoRef"></select></div><div></div></div>
-<div class="grid2" id="photoRefCustom"><div class="field"><label for="photoRefW">Largeur de la référence (m)</label><input id="photoRefW" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 0,90 (huisserie)"></div><div class="field"><label for="photoRefH">Hauteur de la référence (m)</label><input id="photoRefH" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 2,10"></div></div>
-<div class="photosteps" id="photoSteps"><button class="secondary" type="button" data-step="wall">1. Coins du mur</button><button class="secondary" type="button" data-step="ref">2. Référence</button><button class="secondary" type="button" data-step="open">3. Ouvertures</button></div>
-<p class="muted" id="photoHint"></p>
-<div class="photostage" id="photoStage"><canvas id="photoCanvas" aria-label="Photo du mur avec les points de mesure"></canvas><canvas id="photoLoupe" class="loupe hidden"></canvas></div>
-<div class="actions"><button class="secondary hidden" id="photoAddOpening" type="button">+ Ouverture</button></div>
-<div id="photoResult" class="notice"></div>
-<div id="photoOpenings"></div>
-<div class="grid2"><div class="field"><label for="photoTarget">Appliquer au</label><select id="photoTarget"></select></div><label class="check inline"><input type="checkbox" id="photoUseHeight" checked> Remplacer la hauteur du mur</label></div>
-<div class="actions"><button id="photoApply" type="button" disabled>Appliquer au relevé</button></div>
-</div>
 <script src="metria-core.js"></script>
 <script src="catalogue.js"></script>
 <script src="js/pieces.js"></script>
 <script src="js/consommation.js"></script>
 <script src="js/rapport-pdf.js"></script>
 <script src="js/releves.js"></script>
-<script src="js/photo.js"></script>
 <script src="js/demarrage.js"></script>
 </body></html>
