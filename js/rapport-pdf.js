@@ -16,7 +16,7 @@ function reportModel(){
  B({type:"h2",text:"Synthèse du logement"});
  B({type:"table",head:["Pièce","Murs (nets)","Sol","Plafond","Plinthes","Statut"],align:["l","r","r","r","r","l"],widths:[3,2,1.6,1.6,1.6,2.6],
   rows:per.map(({r,s})=>[r.name+(s.isolated?" (murs isolés)":""),s.walls.status==="complete"?m2(s.walls.net):"—",s.isolated?"—":m2(s.floor),s.isolated?"—":m2(s.ceiling),ml(s.annexes.skirting),statusLabel[s.walls.status]]),
-  total:["Total",tot(sumOf(x=>x.s.walls.status==="complete"?x.s.walls.net:null),"m²"),tot(sumOf(x=>x.s.isolated?undefined:x.s.floor),"m²"),tot(sumOf(x=>x.s.isolated?undefined:x.s.ceiling),"m²"),tot(sumOf(x=>x.s.annexes.skirting),"m"),""]});
+  total:[per.some(x=>x.s.isolated)?"Total logement (hors murs isolés)":"Total",tot(sumOf(x=>x.s.isolated?undefined:x.s.walls.status==="complete"?x.s.walls.net:null),"m²"),tot(sumOf(x=>x.s.isolated?undefined:x.s.floor),"m²"),tot(sumOf(x=>x.s.isolated?undefined:x.s.ceiling),"m²"),tot(sumOf(x=>x.s.isolated?undefined:x.s.annexes.skirting),"m"),""]});
  per.forEach(({r,s})=>{
   const roomH=readNumber(r.defaultHeight),plan=r.isolated?{empty:true}:buildPlan(r.walls,r.openings);
   B({type:"h2",text:r.name,newRoom:true});
@@ -57,7 +57,7 @@ function reportModel(){
  if(notes.length)B({type:"alerts",items:notes});
  const used=[...new Set(tcGroups.map(g=>g.tcProduct).filter(Boolean))].map(id=>tcCatalog.find(p=>p.id===id)).filter(Boolean);
  if(used.length){B({type:"h2",text:"Sources des données produits"});B({type:"sources",items:used.map(p=>{const pr=tcPriceCatalog[p.id];return {name:p.name,text:` (${p.manufacturer}) : fiche ${p.source}${p.checkedAt?", contrôlée le "+p.checkedAt:""}.${pr?" Prix relevés le "+pr.date+" : "+pr.sources.map(s=>s.label).join(" ; ")+".":""}`}})})}
- return {title,date,generated:`Document généré par MÉTRIA Web V47 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
+ return {title,date,generated:`Document généré par MÉTRIA Web V48 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
 }
 function renderReportHtml(m){
  const cell=t=>esc(t).replace(/\n/g,"<br><span class=r-small>").replace(/(<br><span class=r-small>[^<]*)/g,"$1</span>");
