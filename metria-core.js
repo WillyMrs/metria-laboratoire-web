@@ -195,8 +195,9 @@
   function roomSurfaces(room) {
     const h = readNumber(room.defaultHeight);
     const walls = analyseRoom(room.walls || [], room.openings || [], h);
-    const fc = floorAndCeiling(room.walls || [], room.ceilingOpenings, { manual: room.ceilingManual, slopes: room.ceilingSlopes });
-    return { walls, floor: fc.floor, ceiling: fc.ceiling, ceilingDetail: { manual: !!fc.ceilingManual, slopeCount: fc.slopeCount || 0, slopeExtra: fc.slopeExtra ?? null, deduct: fc.ceilingDeduct || 0 }, floorReason: fc.reason || null, ceilingReason: fc.reason || fc.ceilingReason || null, annexes: linearsAndAnnexes(room.walls || [], room.openings || []) };
+    // Murs isolés : murs sans pièce fermée ; ni sol, ni plafond (ils ne sont pas comptés dans ces totaux du logement).
+    const fc = room.isolated ? { floor: null, ceiling: null, reason: "murs isolés : pas de sol ni de plafond." } : floorAndCeiling(room.walls || [], room.ceilingOpenings, { manual: room.ceilingManual, slopes: room.ceilingSlopes });
+    return { isolated: !!room.isolated, walls, floor: fc.floor, ceiling: fc.ceiling, ceilingDetail: { manual: !!fc.ceilingManual, slopeCount: fc.slopeCount || 0, slopeExtra: fc.slopeExtra ?? null, deduct: fc.ceilingDeduct || 0 }, floorReason: fc.reason || null, ceilingReason: fc.reason || fc.ceilingReason || null, annexes: linearsAndAnnexes(room.walls || [], room.openings || []) };
   }
 
   const PARTS = { walls: "murs", ceiling: "plafond", wallsCeiling: "murs + plafond", floor: "sol", reveals: "embrasures", doors: "portes à peindre" };
@@ -227,7 +228,12 @@
     const list = scope === "home" ? rooms : rooms.filter(r => String(r.id) === String(scope));
     if (!list.length) return { area: null, missing: "pièce introuvable : choisis la surface concernée." };
     let total = 0;
-    for (const room of list) { const r = partArea(room, part); if (r.area === null) return r; total += r.area; }
+    for (const room of list) {
+      // Logement entier : des murs isolés n'ont ni sol ni plafond ; seuls leurs murs comptent.
+      if (scope === "home" && room.isolated && ["ceiling", "floor"].includes(part)) continue;
+      const r = partArea(room, scope === "home" && room.isolated && part === "wallsCeiling" ? "walls" : part);
+      if (r.area === null) return r; total += r.area;
+    }
     const where = scope === "home" ? `logement, ${list.length} pièce${list.length > 1 ? "s" : ""}` : `« ${list[0].name} »`;
     return { area: total, label: `${PARTS[part] || part}, ${where}` };
   }

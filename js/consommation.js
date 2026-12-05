@@ -67,7 +67,7 @@ function tcScopeLabel(scope){if(scope==="home")return "logement";if(scope==="man
 function tcGroupLabel(g,i){const p=tcCatalog.find(x=>x.id===g.tcProduct);return `${i+1}. ${p?p.name:"Saisie manuelle"} — ${g.tcAreaScope==="manual"?"surface libre":tcPartLabel(g.tcAreaPart)+", "+tcScopeLabel(g.tcAreaScope)}`}
 function tcRefreshScopeOptions(){
  const sel=tcGet("tcAreaScope"),cur=sel.value;sel.replaceChildren();
- rooms.forEach(r=>{const o=document.createElement("option");o.value=String(r.id);o.textContent="Pièce : "+r.name;sel.append(o)});
+ rooms.forEach(r=>{const o=document.createElement("option");o.value=String(r.id);o.textContent=(r.isolated?"Murs isolés : ":"Pièce : ")+r.name;sel.append(o)});
  [["home","Tout le logement"],["manual","Saisie libre"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o)});
  if([...sel.options].some(o=>o.value===cur))sel.value=cur;else if(cur){const o=document.createElement("option");o.value=cur;o.textContent="Pièce supprimée";sel.append(o);sel.value=cur}
 }
