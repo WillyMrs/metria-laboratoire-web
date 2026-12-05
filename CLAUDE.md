@@ -1,6 +1,6 @@
 # MÉTRIA Web — guide de reprise pour une session Claude
 
-Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savoir pour reprendre le projet sans l'historique des sessions précédentes. Référence fonctionnelle complète : `docs/cahier-des-charges-metria-web-V54.html` (et le PDF associé), en particulier §12 (reste à faire) et §15 (reprise).
+Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savoir pour reprendre le projet sans l'historique des sessions précédentes. Référence fonctionnelle complète : `docs/cahier-des-charges-metria-web-V55.html` (et le PDF associé), en particulier §12 (reste à faire) et §15 (reprise).
 
 ## Le projet en bref
 - Outil Web de métrage et de quantitatif (peinture, enduits, primaires) : pièces, murs, ouvertures, surfaces nettes, sol, plafond, linéaires, consommations, liste d'achat, export PDF.
@@ -53,7 +53,7 @@ Dans l'environnement cloud de Claude, seul Chromium est installé (ne pas lancer
 1. Partir de `main` à jour, travailler sur une branche dédiée.
 2. Logique de calcul → `metria-core.js` + tests dans `tests/core.test.js`. Interface → `index.html` (structure, CSS) et `js/*.js` (comportement).
 3. Nouvelle fonction visible → ajouter un scénario dans `tests/e2e/scenarios.js` (incrémenter le nombre attendu `results.length!==N` et l'en-tête) et dans `SCENARIOS_DE_TEST.md`.
-4. Nouvelle version : incrémenter le numéro (« V41 ») dans `<title>`, `.sub` de l'en-tête, pied de page, texte « Document généré par MÉTRIA Web Vxx » du PDF, et `CACHE` dans `sw.js`.
+4. Nouvelle version : incrémenter le numéro (« V42 ») dans `<title>`, `.sub` de l'en-tête, pied de page, texte « Document généré par MÉTRIA Web Vxx » du PDF, et `CACHE` dans `sw.js`.
 5. Mettre à jour `README.md` et produire un nouveau cahier des charges `docs/cahier-des-charges-metria-web-Vnn.html` + PDF (copier le précédent, modifier les sections, ajouter l'historique §14 ; PDF généré avec Playwright `page.pdf`, A4, en-tête et pied de page).
 6. Lancer `node --test` et les scénarios Chromium avant de pousser ; ouvrir une PR vers `main` ; attendre que les 3 vérifications GitHub soient vertes (moteur, Chromium, WebKit).
 7. **Fusion autorisée en continu** (accord de l'utilisateur du 4 décembre 2026) : fusionner soi-même la PR dès que les 3 vérifications sont vertes, sans attendre de « fusionne ». Après fusion, vérifier le titre de la page en ligne et le dire à l'utilisateur.
@@ -75,7 +75,7 @@ Dans l'environnement cloud de Claude, seul Chromium est installé (ne pas lancer
 - Liste « Produit » : deux groupes (`optgroup`) « Prix connu » (au moins un format avec prix dans `tcPriceCatalog`, mention « prix partiels » si des formats n'en ont pas) et « Prix non connu » ; une seule liste pour ne pas avoir deux sélections concurrentes.
 - Versions des documents : ne jamais remplacer globalement « Vnn » dans le cahier des charges (l'historique §14 a déjà été abîmé ainsi, corrigé en V52) ; remplacer des phrases précises.
 - GitHub Pages envoie `Cache-Control: max-age=600` : sans précaution, une nouvelle version n'apparaît qu'après 10 min. `sw.js` fait donc `fetch(req, {cache:"no-cache"})` (revalidation) et installe ses fichiers avec `cache:"reload"` ; un test le vérifie.
-- Murs isolés : une « pièce » avec `isolated:true` (bouton « + Murs isolés » ou case `#isolatedWalls`) = murs indépendants sans sol, plafond, contour ni plan. `roomSurfaces` renvoie sol et plafond `null` (raison « murs isolés ») ; en portée « logement », `resolveArea` les ignore pour sol et plafond et ne compte que leurs murs pour « murs + plafond ». Interface : classe `isolated-mode` sur `body`, éléments `.roomonly` masqués.
+- Murs isolés : onglet « Murs isolés » (`activeTab=="isolated"`, `switchTab`/`setTabUI` dans `js/pieces.js`), indépendant de « Saisie des mesures » (demande de l'utilisateur : ne pas toucher à la saisie des pièces). Données : « pièces » avec `isolated:true` = murs indépendants sans sol, plafond, contour ni plan ; la liste `#roomSelect` ne montre que les pièces ou que les groupes selon l'onglet ; mêmes éditeurs de murs et d'ouvertures. Un groupe vide est ignoré en portée « logement » et dans le PDF. `roomSurfaces` renvoie sol et plafond `null` (raison « murs isolés ») ; en portée « logement », `resolveArea` les ignore pour sol et plafond et ne compte que leurs murs pour « murs + plafond ». Interface : classe `isolated-mode` sur `body`, éléments `.roomonly` masqués.
 - Safari efface le `localStorage` d'un site non ouvert depuis 7 jours, sauf app installée : d'où le rappel d'export.
 - Annulation : pile de 8 instantanés (`undoStack`, clé locale `metria-annuler-v1`, conservée après rechargement), copie profonde (`JSON.parse(JSON.stringify(...))`) sinon les tableaux de murs sont partagés ; `snapshot()` avant l'action, `showUndo(message)` l'empile.
 - Changer de relevé : lire la valeur du `select` **avant** `flushPersist()` (qui reconstruit la liste).

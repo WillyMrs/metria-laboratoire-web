@@ -222,6 +222,8 @@
     }
     return { area: null, missing: "partie de surface inconnue." };
   }
+  /** Pièce ou groupe sans aucune saisie (aucune longueur, aucune ouverture). */
+  const isEmptyRoom = room => !(room.walls || []).some(w => readNumber(w.length) !== null) && !(room.openings || []).length;
   /** Surface d'un calcul : une pièce, tout le logement, ou saisie libre. */
   function resolveArea(scope, part, rooms, manualValue) {
     if (scope === "manual") { const a = readNumber(manualValue); return a === null ? { area: null, missing: "surface manquante." } : { area: a, label: "surface saisie" }; }
@@ -230,7 +232,7 @@
     let total = 0;
     for (const room of list) {
       // Logement entier : des murs isolés n'ont ni sol ni plafond ; seuls leurs murs comptent.
-      if (scope === "home" && room.isolated && ["ceiling", "floor"].includes(part)) continue;
+      if (scope === "home" && room.isolated && (["ceiling", "floor"].includes(part) || isEmptyRoom(room))) continue;
       const r = partArea(room, scope === "home" && room.isolated && part === "wallsCeiling" ? "walls" : part);
       if (r.area === null) return r; total += r.area;
     }

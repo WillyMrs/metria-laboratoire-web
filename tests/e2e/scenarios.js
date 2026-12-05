@@ -347,17 +347,22 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  const ok44=g44.length===2&&k44&&u44&&k44.ids.every(i=>pc44[i]>0)&&u44.ids.every(i=>!pc44[i])&&k44.ids.length+u44.ids.length===Object.keys(pc44).length&&k44.ids.includes('METRIA-EN-TOUPRET-GF2')&&k44.texts.some(t=>t.includes('Cachet Bleu')&&t.includes('prix partiels'))&&!k44.texts.find(t=>t.startsWith('GF2')).includes('partiels');
  await p.selectOption('#tcProduct',u44.ids[0]);const v44=await p.inputValue('#tcProduct');await p.selectOption('#tcProduct','');
  check(44,'Produits groupés par prix',ok44&&v44===u44.ids[0],`groupes ${g44.map(g=>g.label+' ('+g.ids.length+')').join(', ')} ; sélection d’un produit sans prix ${v44===u44.ids[0]}`);
- // 45 : murs isolés (un ou plusieurs murs sans pièce complète)
+ // 45 : onglet « Murs isolés » indépendant de « Saisie des mesures »
  step=45;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
- await p.click('#addIsolated');await p.fill('#roomName','Mur bordeaux');await p.fill('#defaultHeight','2,5');
+ const rooms45=await p.$$eval('#roomSelect option',o=>o.map(x=>x.textContent).join('|'));
+ await p.click('[data-tab="isolated"]');await p.waitForTimeout(150);
+ const first45={opts:await p.$$eval('#roomSelect option',o=>o.map(x=>x.textContent).join('|')),label:await t('roomSelectLabel'),walls:await p.$$eval('#walls [data-k="length"]',x=>x.length)};
+ await p.fill('#roomName','Mur bordeaux');await p.fill('#defaultHeight','2,5');
  await p.fill('#walls [data-k="length"]','3');await p.click('#addWall');const ls45=await p.$$('#walls [data-k="length"]');await ls45[1].fill('2');await p.waitForTimeout(200);
- const v45={net:await t('netArea'),mode:await p.evaluate(()=>document.body.classList.contains('isolated-mode')),floorHidden:await p.$eval('#floorArea',e=>e.offsetParent===null),rectHidden:await p.$eval('#rectLength',e=>e.offsetParent===null),heading:await t('activeRoomHeading'),label:await t('defaultHeightLabel'),roomOpt:await p.$eval('#roomSelect',s=>s.options[s.selectedIndex].textContent),scopeOpt:await p.$$eval('#tcAreaScope option',o=>o.map(x=>x.textContent).join('|'))};
- await p.click('[data-tab="plan"]');const plan45=await t('planInfo');await p.click('[data-tab="walls"]');
+ const v45={net:await t('netArea'),mode:await p.evaluate(()=>document.body.classList.contains('isolated-mode')),floorHidden:await p.$eval('#floorArea',e=>e.offsetParent===null),rectHidden:await p.$eval('#rectLength',e=>e.offsetParent===null),heading:await t('activeRoomHeading'),label:await t('defaultHeightLabel'),scopeOpt:await p.$$eval('#tcAreaScope option',o=>o.map(x=>x.textContent).join('|'))};
+ await p.click('[data-tab="walls"]');await p.waitForTimeout(150);
+ const back45={opts:await p.$$eval('#roomSelect option',o=>o.map(x=>x.textContent).join('|')),mode:await p.evaluate(()=>document.body.classList.contains('isolated-mode')),floorShown:await p.$eval('#floorArea',e=>e.offsetParent!==null),heading:await t('activeRoomHeading'),rect:await p.$eval('#rectLength',e=>e.offsetParent!==null)};
  await p.waitForTimeout(700);await p.reload();await p.waitForTimeout(400);
- const after45={checked:await p.isChecked('#isolatedWalls'),net:await t('netArea'),mode:await p.evaluate(()=>document.body.classList.contains('isolated-mode'))};
- await p.selectOption('#roomSelect','0');await p.waitForTimeout(150);const back45={mode:await p.evaluate(()=>document.body.classList.contains('isolated-mode')),floorShown:await p.$eval('#floorArea',e=>e.offsetParent!==null)};
- check(45,'Murs isolés',v45.net.startsWith('12,50')&&v45.mode&&v45.floorHidden&&v45.rectHidden&&v45.heading.startsWith('Murs isolés')&&v45.label.startsWith('Hauteur des murs')&&v45.roomOpt.includes('(murs isolés)')&&v45.scopeOpt.includes('Murs isolés : Mur bordeaux')&&plan45.includes('aucun plan')&&after45.checked&&after45.net.startsWith('12,50')&&after45.mode&&!back45.mode&&back45.floorShown,`net ${v45.net} ; sol/plafond masqués ${v45.floorHidden} ; liste « ${v45.roomOpt} » ; plan « ${plan45.slice(0,40)} » ; après rechargement ${after45.net} ${after45.checked} ; retour à la pièce 1 : mode normal ${!back45.mode}`);
+ await p.click('[data-tab="isolated"]');await p.waitForTimeout(150);
+ const after45={net:await t('netArea'),name:await p.inputValue('#roomName')};
+ await p.click('[data-tab="walls"]');
+ check(45,'Onglet Murs isolés',first45.opts==='Murs isolés 1'&&first45.label==='Groupe de murs'&&first45.walls===1&&v45.net.startsWith('12,50')&&v45.mode&&v45.floorHidden&&v45.rectHidden&&v45.heading.startsWith('Murs isolés')&&v45.label.startsWith('Hauteur des murs')&&v45.scopeOpt.includes('Murs isolés : Mur bordeaux')&&back45.opts===rooms45&&!back45.mode&&back45.floorShown&&back45.rect&&back45.heading.startsWith('Informations de la pièce')&&after45.net.startsWith('12,50')&&after45.name==='Mur bordeaux',`groupe créé « ${first45.opts} » ; net ${v45.net} ; sol/plafond masqués ${v45.floorHidden} ; retour à la saisie : pièces « ${back45.opts} » (avant « ${rooms45} »), sol affiché ${back45.floorShown} ; après rechargement ${after45.name} ${after45.net}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);

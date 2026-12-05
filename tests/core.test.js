@@ -316,3 +316,10 @@ test("murs isolés : surface des murs seule, pas de sol ni de plafond, exclus de
   assert.ok(Math.abs(C.resolveArea("home", "ceiling", [room, iso]).area - 12) < 1e-9);
   assert.ok(Math.abs(C.resolveArea("home", "wallsCeiling", [room, iso]).area - (35 + 12 + 5.9)) < 1e-9);
 });
+
+test("un groupe de murs isolés vide n'empêche pas le calcul du logement", () => {
+  const room = { id: 1, name: "Séjour", defaultHeight: "2.5", walls: [4, 3, 4, 3].map(l => ({ length: l, turn: 90 })), openings: [] };
+  const empty = { id: 2, name: "Murs isolés 1", isolated: true, defaultHeight: "", walls: [{ length: null }], openings: [] };
+  assert.ok(Math.abs(C.resolveArea("home", "walls", [room, empty]).area - 35) < 1e-9);
+  assert.equal(C.resolveArea("2", "walls", [room, empty]).area, null);
+});
