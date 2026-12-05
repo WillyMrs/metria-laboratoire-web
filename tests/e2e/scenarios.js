@@ -1,4 +1,4 @@
-// Exécution automatisée des 45 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 46 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const PW=require('playwright'),{devices}=PW;
@@ -363,6 +363,12 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  const after45={net:await t('netArea'),name:await p.inputValue('#roomName')};
  await p.click('[data-tab="walls"]');
  check(45,'Onglet Murs isolés',first45.opts==='Murs isolés 1'&&first45.label==='Groupe de murs'&&first45.walls===1&&v45.net.startsWith('12,50')&&v45.mode&&v45.floorHidden&&v45.rectHidden&&v45.heading.startsWith('Murs isolés')&&v45.label.startsWith('Hauteur des murs')&&v45.scopeOpt.includes('Murs isolés : Mur bordeaux')&&back45.opts===rooms45&&!back45.mode&&back45.floorShown&&back45.rect&&back45.heading.startsWith('Informations de la pièce')&&after45.net.startsWith('12,50')&&after45.name==='Mur bordeaux',`groupe créé « ${first45.opts} » ; net ${v45.net} ; sol/plafond masqués ${v45.floorHidden} ; retour à la saisie : pièces « ${back45.opts} » (avant « ${rooms45} »), sol affiché ${back45.floorShown} ; après rechargement ${after45.name} ${after45.net}`);
+ // 46 : peintures EVALUX avec prix Brico Dépôt, coût affiché dans le résultat
+ step=46;
+ await p.click('#tcAddGroup');await p.selectOption('#tcAreaScope','manual');await p.fill('#tcArea','100');
+ await p.selectOption('#tcProduct','METRIA-PT-BD-EVALUX-2EN1-MAT');await p.selectOption('#tcSupport',{index:1});await p.waitForTimeout(150);
+ const r46=await t('tcResult'),known46=await p.$$eval('#tcProduct optgroup',gs=>{const g=gs.find(x=>x.label==='Prix connu');return g?[...g.querySelectorAll('option')].filter(o=>o.textContent.startsWith('EVALUX')).length:0});
+ check(46,'EVALUX : prix et coût',r46.includes('20,00 L')&&r46.includes('2 × 10 L')&&r46.includes('89,80 € TTC')&&/test/i.test(r46)&&known46>=10,`${(r46.match(/Quantités achetées[^.]*\./)||[''])[0]} ; ${(r46.match(/Coût matière[^.]*\./)||[''])[0]} ; EVALUX au prix connu : ${known46}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
@@ -372,5 +378,5 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==45||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==46||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);console.error(`ARRÊT pendant le scénario ${step} [${ENGINE}] :`,e.message);process.exit(1)});
