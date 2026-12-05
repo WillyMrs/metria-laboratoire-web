@@ -224,19 +224,19 @@
   }
   /** Pièce ou groupe sans aucune saisie (aucune longueur, aucune ouverture). */
   const isEmptyRoom = room => !(room.walls || []).some(w => readNumber(w.length) !== null) && !(room.openings || []).length;
-  /** Surface d'un calcul : une pièce, tout le logement, ou saisie libre. */
+  /** Surface d'un calcul : une pièce ou un groupe de murs isolés, tout le logement (pièces seules),
+   * tous les murs isolés (scope "isolatedAll", groupes vides ignorés), ou saisie libre.
+   * Les murs isolés sont à part : jamais comptés dans le logement. */
   function resolveArea(scope, part, rooms, manualValue) {
     if (scope === "manual") { const a = readNumber(manualValue); return a === null ? { area: null, missing: "surface manquante." } : { area: a, label: "surface saisie" }; }
-    const list = scope === "home" ? rooms : rooms.filter(r => String(r.id) === String(scope));
-    if (!list.length) return { area: null, missing: "pièce introuvable : choisis la surface concernée." };
+    const list = scope === "home" ? rooms.filter(r => !r.isolated) : scope === "isolatedAll" ? rooms.filter(r => r.isolated && !isEmptyRoom(r)) : rooms.filter(r => String(r.id) === String(scope));
+    if (!list.length) return { area: null, missing: scope === "isolatedAll" ? "aucun mur isolé saisi." : "pièce introuvable : choisis la surface concernée." };
     let total = 0;
     for (const room of list) {
-      // Logement entier : des murs isolés n'ont ni sol ni plafond ; seuls leurs murs comptent.
-      if (scope === "home" && room.isolated && (["ceiling", "floor"].includes(part) || isEmptyRoom(room))) continue;
-      const r = partArea(room, scope === "home" && room.isolated && part === "wallsCeiling" ? "walls" : part);
+      const r = partArea(room, part);
       if (r.area === null) return r; total += r.area;
     }
-    const where = scope === "home" ? `logement, ${list.length} pièce${list.length > 1 ? "s" : ""}` : `« ${list[0].name} »`;
+    const where = scope === "home" ? `logement, ${list.length} pièce${list.length > 1 ? "s" : ""}` : scope === "isolatedAll" ? `murs isolés, ${list.length} groupe${list.length > 1 ? "s" : ""}` : `« ${list[0].name} »`;
     return { area: total, label: `${PARTS[part] || part}, ${where}` };
   }
 

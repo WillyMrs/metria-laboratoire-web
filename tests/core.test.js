@@ -312,9 +312,14 @@ test("murs isolés : surface des murs seule, pas de sol ni de plafond, exclus de
   assert.equal(s.floor, null); assert.equal(s.ceiling, null); assert.equal(s.isolated, true);
   assert.ok(Math.abs(C.resolveArea("2", "walls", [room, iso]).area - 5.9) < 1e-9);
   assert.match(C.resolveArea("2", "ceiling", [room, iso]).missing, /murs isolés/);
-  assert.ok(Math.abs(C.resolveArea("home", "walls", [room, iso]).area - (35 + 5.9)) < 1e-9);
+  // Les murs isolés sont à part : jamais dans le logement ; « tous les murs isolés » les réunit.
+  assert.ok(Math.abs(C.resolveArea("home", "walls", [room, iso]).area - 35) < 1e-9);
   assert.ok(Math.abs(C.resolveArea("home", "ceiling", [room, iso]).area - 12) < 1e-9);
-  assert.ok(Math.abs(C.resolveArea("home", "wallsCeiling", [room, iso]).area - (35 + 12 + 5.9)) < 1e-9);
+  assert.ok(Math.abs(C.resolveArea("home", "wallsCeiling", [room, iso]).area - (35 + 12)) < 1e-9);
+  const iso2 = { ...iso, id: 3, name: "Mur cuisine", walls: [{ length: 2 }], openings: [] }, empty = { id: 4, isolated: true, walls: [{ length: null }], openings: [] };
+  const all = C.resolveArea("isolatedAll", "walls", [room, iso, iso2, empty]);
+  assert.ok(Math.abs(all.area - (5.9 + 5)) < 1e-9); assert.match(all.label, /murs isolés, 2 groupes/);
+  assert.match(C.resolveArea("isolatedAll", "walls", [room, empty]).missing, /aucun mur isolé/);
 });
 
 test("un groupe de murs isolés vide n'empêche pas le calcul du logement", () => {
