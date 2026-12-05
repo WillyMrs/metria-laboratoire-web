@@ -10,7 +10,7 @@ function reportModel(){
  const statusLabel={complete:"Complet",partial:"Provisoire (données manquantes)",invalid:"Invalide (données incohérentes)"};
  const blocks=[];const B=b=>blocks.push(b);
  B({type:"warn",text:"Surfaces et quantités indicatives, calculées à partir des mesures saisies, sans coefficient de perte"+(tcGroups.some(g=>tcComputeGroup(g).result.loss)?" sauf les pertes choisies et indiquées par calcul":"")+". À vérifier sur place avant tout achat ou devis."});
- const per=rooms.map(r=>({r,s:MetriaCore.roomSurfaces(r)}));
+ const per=rooms.filter(r=>!(r.isolated&&!r.walls.some(w=>readNumber(w.length)!==null)&&!r.openings.length)).map(r=>({r,s:MetriaCore.roomSurfaces(r)}));
  const sumOf=get=>{const vals=per.map(get);return {v:vals.reduce((a,b)=>a+(b??0),0),partial:vals.some(v=>v===null)}};
  const tot=(x,u)=>x.partial?(x.v?fmt(x.v)+" "+u+" (partiel)":"—"):fmt(x.v)+" "+u;
  B({type:"h2",text:"Synthèse du logement"});

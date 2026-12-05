@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<title>MÉTRIA — Métrage V41</title>
+<title>MÉTRIA — Métrage V42</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MÉTRIA">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,7 +21,7 @@ main{max-width:1100px;margin:auto;padding:22px 18px 48px}.intro{margin:0 0 18px}
 .layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:16px}.panel{border:1px solid var(--line);border-radius:16px;padding:17px;background:#fff;margin-bottom:15px}.panel h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted);font-size:13px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}.field label{font-size:13px;color:#5e5b69;font-weight:600}input,select{width:100%;min-width:0;padding:10px 11px;border:1px solid #dcd9e3;border-radius:9px;font:inherit;background:#fff;color:var(--ink)}input:focus,select:focus{outline:2px solid #d8c9f3;border-color:var(--accent)}
 .wallrow{display:grid;grid-template-columns:34px minmax(0,1fr) 36px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}.openingrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}.wallrow:last-child,.openingrow:last-child{border-bottom:0}.wallfields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.wallnum{font-weight:750;color:var(--accent);padding:10px 0}.smallbtn{padding:9px 10px}.roombar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end;margin-bottom:12px}.planbox{border:1px solid var(--line);border-radius:12px;background:linear-gradient(#fff,#fbfaff);overflow:hidden}.planbox svg{display:block;width:100%;height:auto;min-height:240px;touch-action:pan-x pan-y}.planwall{stroke:var(--accent);stroke-width:3;fill:none}.planstart{fill:#30204f}.planlabel{font:700 13px sans-serif;fill:#30204f;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.plan-end{stroke:#b7a5da;stroke-width:1;stroke-dasharray:5 5}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.footer{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
-.hidden{display:none!important}.isolated-mode .roomonly{display:none!important}
+.hidden{display:none!important}.isolated-mode .roomonly{display:none!important}body:not(.isolated-mode) .isolatedonly{display:none!important}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px 13px 36px}.panel{padding:14px}header{padding:16px;flex-wrap:wrap}.wallrow{grid-template-columns:24px minmax(0,1fr) 30px!important;gap:4px}.wallfields{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.wallfields input{padding:9px 5px;font-size:14px;min-width:0}.openingrow{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.openingrow .field{min-width:0}.openingrow input,.openingrow select{min-width:0;padding:9px 6px;font-size:14px}.tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.tab{white-space:nowrap}.actions button{min-height:44px}button,.tab{touch-action:manipulation}.roombar{grid-template-columns:1fr 1fr}.roombar label{grid-column:1/-1}}
 @media(max-width:380px){main{padding-left:10px;padding-right:10px}.panel{padding:11px}.grid2{grid-template-columns:1fr}.wallrow{grid-template-columns:20px minmax(0,1fr) 28px!important}.wallfields{grid-template-columns:1fr 1fr}.wallfields input{font-size:13px;padding:8px 3px}.openingrow{grid-template-columns:1fr 1fr!important}.brand{font-size:20px}.sub{font-size:11px}}
 .planopening{stroke:#16856b;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}.planopening-window{stroke:#16856b;stroke-width:2;fill:none}.planopening-label{font:700 11px sans-serif;fill:#126b56;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
@@ -68,7 +68,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 <link rel="stylesheet" href="css/design.css">
 </head>
 <body>
-<header><div><div class="brand">MÉTRIA</div><div class="sub">Métrage &amp; quantitatif · V41</div></div><span class="status">Outil Web</span></header>
+<header><div><div class="brand">MÉTRIA</div><div class="sub">Métrage &amp; quantitatif · V42</div></div><span class="status">Outil Web</span></header>
 <main>
 <section class="intro"><h1>Mesurer un logement</h1><p>Ajoute les pièces, saisis les murs et les ouvertures : surfaces, quantités et liste d’achat se calculent automatiquement.</p></section>
 <div id="backupBanner" class="notice hidden" role="status"><div id="backupBannerText"></div><div class="actions"><button class="primary" id="bannerSend" type="button">Envoyer ce relevé</button><button class="secondary" id="bannerLater" type="button">Plus tard</button></div></div>
@@ -80,17 +80,18 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 <div class="tabs">
 <button class="tab active" data-tab="walls">Saisie des mesures</button>
 <button class="tab" data-tab="plan">Plan 2D automatique</button>
+<button class="tab" data-tab="isolated">Murs isolés</button>
 </div>
 <div class="layout">
 <div>
 <section class="panel" id="wallPanel">
 <h2 id="activeRoomHeading">Informations de la pièce</h2>
-<div class="roombar"><label>Pièce active<select id="roomSelect" aria-label="Pièce active"></select></label><button class="secondary" id="addRoom">+ Ajouter une pièce</button><button class="secondary" id="addIsolated" type="button">+ Murs isolés</button><button class="secondary" id="duplicateRoom">Dupliquer</button><button class="danger" id="deleteRoom">Supprimer la pièce</button></div>
+<div class="roombar"><label><span id="roomSelectLabel">Pièce active</span><select id="roomSelect" aria-label="Pièce active"></select></label><button class="secondary" id="addRoom">+ Ajouter une pièce</button><button class="secondary" id="duplicateRoom">Dupliquer</button><button class="danger" id="deleteRoom">Supprimer la pièce</button></div>
 <div class="grid2">
-<div class="field"><label for="roomName">Nom de la pièce</label><input id="roomName" placeholder="Ex. Séjour"></div>
+<div class="field"><label for="roomName" id="roomNameLabel">Nom de la pièce</label><input id="roomName" placeholder="Ex. Séjour"></div>
 <div class="field"><label for="defaultHeight" id="defaultHeightLabel">Hauteur sous plafond (m)</label><input id="defaultHeight" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 2,50"></div>
 </div>
-<label class="check inline"><input id="isolatedWalls" type="checkbox"> Murs isolés : un ou plusieurs murs sans pièce complète (ni sol, ni plafond, ni plan)</label>
+<p class="muted isolatedonly">Un ou plusieurs murs à calculer sans pièce complète, éventuellement de pièces différentes : ni sol, ni plafond, ni plan. Les ouvertures, les calculs de consommation et le PDF fonctionnent comme pour une pièce. Les pièces de « Saisie des mesures » ne sont pas modifiées.</p>
 <div class="field roomonly"><label for="ceilingOpenings">Ouvertures de plafond : trémie, puits de lumière (m², facultatif)</label><input id="ceilingOpenings" type="text" inputmode="decimal" autocomplete="off" placeholder="Aucune"></div>
 <details id="ceilingExtra" class="roomonly"><summary>Plafond en pente, surface saisie</summary>
 <p class="muted">Facultatif. Sans saisie, le plafond est supposé plat et égal au sol.</p>
@@ -200,7 +201,7 @@ details.tech{border:1px solid var(--line);border-radius:12px;padding:8px 10px;ma
 </section>
 </aside>
 </div>
-<div class="footer">MÉTRIA Web V41 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
+<div class="footer">MÉTRIA Web V42 · Outil de métrage et de quantitatif indicatif · Les résultats doivent être vérifiés avant tout achat ou devis.</div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toastMsg"></span><button class="secondary" id="toastUndo">Annuler</button></div>
 </main>
 <section id="report" class="report" aria-hidden="true"></section>
