@@ -302,3 +302,17 @@ test("roomSurfaces : détail du plafond pour le PDF", () => {
   const c = C.roomSurfaces({ walls: w, openings: [], defaultHeight: "2.5" });
   assert.equal(c.ceilingDetail.slopeCount, 0); assert.equal(c.ceilingDetail.manual, false);
 });
+
+test("murs isolés : surface des murs seule, pas de sol ni de plafond, exclus de ces totaux du logement", () => {
+  const room = { id: 1, name: "Séjour", defaultHeight: "2.5", walls: [4, 3, 4, 3].map(l => ({ length: l, turn: 90 })), openings: [] };
+  const iso = { id: 2, name: "Mur bordeaux", isolated: true, defaultHeight: "2.5", walls: [{ length: 3 }], openings: [{ wall: 1, type: "Porte", width: 0.8, height: 2 }] };
+  const s = C.roomSurfaces(iso);
+  assert.equal(s.walls.status, "complete");
+  assert.ok(Math.abs(s.walls.net - (7.5 - 1.6)) < 1e-9);
+  assert.equal(s.floor, null); assert.equal(s.ceiling, null); assert.equal(s.isolated, true);
+  assert.ok(Math.abs(C.resolveArea("2", "walls", [room, iso]).area - 5.9) < 1e-9);
+  assert.match(C.resolveArea("2", "ceiling", [room, iso]).missing, /murs isolés/);
+  assert.ok(Math.abs(C.resolveArea("home", "walls", [room, iso]).area - (35 + 5.9)) < 1e-9);
+  assert.ok(Math.abs(C.resolveArea("home", "ceiling", [room, iso]).area - 12) < 1e-9);
+  assert.ok(Math.abs(C.resolveArea("home", "wallsCeiling", [room, iso]).area - (35 + 12 + 5.9)) < 1e-9);
+});
