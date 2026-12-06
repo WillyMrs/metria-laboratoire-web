@@ -1,4 +1,4 @@
-// Exécution automatisée des 51 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 52 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const PW=require('playwright'),{devices}=PW;
@@ -137,7 +137,7 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  await p.click('#tcAddGroup');await p.selectOption('#tcProduct','METRIA-PT-SIK-ALPHA-CLASSIC-MAT');await p.selectOption('#tcSupport',{index:1});await p.selectOption('#tcAreaPart','ceiling');
  await p.click('#tcAddGroup');await p.selectOption('#tcProduct','METRIA-PR-SIK-ALPHA-CLASSIC-PRIMER');await p.selectOption('#tcSupport',{index:2});await p.selectOption('#tcAreaPart','wallsCeiling');
  const shop=await t('shoppingList');
- check(21,'Calculs multiples',/Alpha Classic Mat \(2 calculs\)13,53 L/.test(shop)&&shop.includes('(partiel)'),shop.slice(0,230));
+ check(21,'Calculs multiples',/Alpha Classic Mat \(2 calculs\)Détail : 9,75 L \(murs, « Pièce 1 »\) \+ 3,78 L \(plafond, « Pièce 1 »\) = 13,53 L13,53 L/.test(shop)&&shop.includes('(partiel)'),shop.slice(0,230));
  // 22
  step=22;
  const support1='Plafonds intérieurs (compatibilité exacte à confirmer par fiche technique)';
@@ -425,6 +425,13 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  await p.waitForTimeout(500);await p.reload();await p.waitForTimeout(400);await p.click('[data-tab="areas"]');await p.waitForTimeout(250);
  const back51={name:await p.inputValue('#areaName'),walls:await p.inputValue('#areaWalls'),res:await t('tcResult')};
  check(51,'Surfaces en m²',ui51.walls&&ui51.open&&ui51.res&&ui51.calc&&scopes51==='Pièce en m² : Chambre|Toutes les pièces en m²|Saisie libre'&&r51.includes('44,50 m²')&&r51.includes('8,90 L')&&shop51.includes('haute résistance')&&!wshop51.includes('haute résistance')&&wscopes51==='Pièce : Pièce 1|Tout le logement|Saisie libre'&&back51.name==='Chambre'&&back51.walls==='32,5'&&back51.res.includes('44,50 m²'),`${(r51.match(/Surface[^.]*\./)||[''])[0]} ${(r51.match(/Consommation théorique[^)]*\)/)||[''])[0]} | pièces : ${wscopes51} | après rechargement ${back51.name} ${back51.walls}`);
+ // 52 : liste d'achat — détail des besoins de chaque calcul pour un même produit
+ step=52;
+ await p.click('#reset');await p.reload();await p.waitForTimeout(300);
+ await p.selectOption('#tcAreaScope','manual');await p.fill('#tcArea','9,38');await p.selectOption('#tcProduct','METRIA-PT-BD-EVALUX-COULEUR-HR-MAT');await p.selectOption('#tcSupport',{index:1});await p.waitForTimeout(150);
+ await p.click('#tcAddGroup');await p.selectOption('#tcAreaScope','manual');await p.fill('#tcArea','13,5');await p.selectOption('#tcProduct','METRIA-PT-BD-EVALUX-COULEUR-HR-MAT');await p.selectOption('#tcSupport',{index:1});await p.waitForTimeout(250);
+ const shop52=await t('shoppingList');
+ check(52,"Détail de la liste d'achat",shop52.includes('(2 calculs)')&&shop52.includes('Détail : 1,88 L (surface saisie) + 2,70 L (surface saisie) = 4,58 L')&&shop52.includes('1 × 5 L')&&shop52.includes('61,90 €'),shop52.slice(0,240));
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
@@ -434,5 +441,5 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==51||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==52||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);console.error(`ARRÊT pendant le scénario ${step} [${ENGINE}] :`,e.message);process.exit(1)});

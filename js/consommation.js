@@ -161,8 +161,9 @@ function renderShopping(){
   table.innerHTML="<thead><tr><th>Produit</th><th>Besoin</th><th>À acheter</th><th>Coût TTC</th></tr></thead>";
   const tb=document.createElement("tbody");
   list.lines.forEach(l=>{const tr=document.createElement("tr");const plan=l.plan&&!l.plan.tooLarge?l.plan:null;
+   const detail=l.parts.length>1?"Détail : "+l.parts.map(x=>`${fmt(x.required)} ${l.unit} (${x.label})`).join(" + ")+` = ${fmt(l.required)} ${l.unit}`:"";
    const cells=[l.productName+(l.reliable?"":" ⚠ test")+(l.groups.length>1?` (${l.groups.length} calculs)`:""),`${fmt(l.required)} ${l.unit}`,plan?plan.lines.map(x=>`${x.count} × ${x.p.label}`).join(" + ")+` (reliquat ${fmt(plan.surplus)} ${l.unit})`:"formats à renseigner",plan&&plan.ttc!==null?fmt(plan.ttc)+" €":"—"];
-   cells.forEach((t,k)=>{const td=document.createElement("td");td.textContent=t;if(k===0||k===2)td.style.whiteSpace="normal";tr.append(td)});tb.append(tr)});
+   cells.forEach((t,k)=>{const td=document.createElement("td");td.textContent=t;if(k===0&&detail){const d=document.createElement("div");d.className="muted shopdetail";d.textContent=detail;td.append(d)}if(k===0||k===2)td.style.whiteSpace="normal";tr.append(td)});tb.append(tr)});
   table.append(tb);box.append(table);
  }
  const t=list.total,sum=document.createElement("div");sum.className="resultline";
