@@ -1,4 +1,4 @@
-// Exécution automatisée des 52 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 53 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const PW=require('playwright'),{devices}=PW;
@@ -432,6 +432,12 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  await p.click('#tcAddGroup');await p.selectOption('#tcAreaScope','manual');await p.fill('#tcArea','13,5');await p.selectOption('#tcProduct','METRIA-PT-BD-EVALUX-COULEUR-HR-MAT');await p.selectOption('#tcSupport',{index:1});await p.waitForTimeout(250);
  const shop52=await t('shoppingList');
  check(52,"Détail de la liste d'achat",shop52.includes('(2 calculs)')&&shop52.includes('Détail : 1,88 L (surface saisie) + 2,70 L (surface saisie) = 4,58 L')&&shop52.includes('1 × 5 L')&&shop52.includes('61,90 €'),shop52.slice(0,240));
+ // 53 : Dulux Valentine — fiche technique confirmée et prix Castorama
+ step=53;
+ await p.click('#reset');await p.reload();await p.waitForTimeout(300);
+ await p.selectOption('#tcAreaScope','manual');await p.fill('#tcArea','100');await p.selectOption('#tcProduct','METRIA-PT-DV-HR-MAT');await p.selectOption('#tcSupport',{index:1});await p.waitForTimeout(250);
+ const r53=await t('tcResult'),dv53=await p.$$eval('#tcProduct optgroup',gs=>{const g=gs.find(x=>x.label==='Prix connu');return g?[...g.querySelectorAll('option')].filter(o=>o.textContent.startsWith('Dulux Valentine')).length:0});
+ check(53,'Dulux Valentine : fiche et prix',r53.startsWith('Données techniques confirmées')&&r53.includes('20,00 L')&&r53.includes('2 × 10 L')&&r53.includes('219,80 € TTC')&&dv53===15,`${(r53.match(/Quantités achetées[^.]*\./)||[''])[0]} ; ${(r53.match(/Coût matière[^.]*\./)||[''])[0]} ; Dulux au prix connu : ${dv53}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
@@ -441,5 +447,5 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==52||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==53||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);console.error(`ARRÊT pendant le scénario ${step} [${ENGINE}] :`,e.message);process.exit(1)});
