@@ -63,29 +63,32 @@ function tcShow(kind,lines){const r=tcGet("tcResult");r.className="notice "+kind
 const TC_FIELDS=tcIds.filter(id=>id!=="tcAreaMode");
 let tcGroups=[],tcActive=0,tcNextId=1;
 const tcPartLabel=p=>MetriaCore.PARTS[p]||p;
-function tcScopeLabel(scope){if(scope==="home")return "logement";if(scope==="isolatedAll")return "tous les murs isolés";if(scope==="manual")return "surface libre";const r=rooms.find(x=>String(x.id)===String(scope));return r?r.name:"pièce supprimée"}
+function tcScopeLabel(scope){if(scope==="home")return "logement";if(scope==="isolatedAll")return "tous les murs isolés";if(scope==="areasAll")return "toutes les pièces en m²";if(scope==="manual")return "surface libre";const r=tcAllRooms().find(x=>String(x.id)===String(scope));return r?r.name:"pièce supprimée"}
 function tcGroupLabel(g,i){const p=tcCatalog.find(x=>x.id===g.tcProduct);return `${i+1}. ${p?p.name:"Saisie manuelle"} — ${g.tcAreaScope==="manual"?"surface libre":tcPartLabel(g.tcAreaPart)+", "+tcScopeLabel(g.tcAreaScope)}`}
 function tcRefreshScopeOptions(){
+ // Onglet d'un autre côté que le calcul affiché : changer d'abord de calcul (il enregistre la surface encore affichée).
+ if(tcGroups[tcActive]&&tcGroupSide(tcGroups[tcActive])!==tcCurSide()){tcRefreshGroupSelect();return}
  const sel=tcGet("tcAreaScope"),cur=sel.value;sel.replaceChildren();
- const iso=tcCurSide()==="isolated";
- rooms.filter(r=>!!r.isolated===iso).forEach(r=>{const o=document.createElement("option");o.value=String(r.id);o.textContent=(iso?"Murs isolés : ":"Pièce : ")+r.name;sel.append(o)});
- (iso?[["isolatedAll","Tous les murs isolés"],["manual","Saisie libre"]]:[["home","Tout le logement"],["manual","Saisie libre"]]).forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o)});
- if([...sel.options].some(o=>o.value===cur))sel.value=cur;else if(cur){const o=document.createElement("option");o.value=cur;o.textContent="Pièce supprimée";sel.append(o);sel.value=cur}
+ const side=tcCurSide(),iso=side==="isolated";
+ (side==="areas"?areaRooms:rooms.filter(r=>!!r.isolated===iso)).forEach(r=>{const o=document.createElement("option");o.value=String(r.id);o.textContent=(side==="areas"?"Pièce en m² : ":iso?"Murs isolés : ":"Pièce : ")+r.name;sel.append(o)});
+ (side==="areas"?[["areasAll","Toutes les pièces en m²"],["manual","Saisie libre"]]:iso?[["isolatedAll","Tous les murs isolés"],["manual","Saisie libre"]]:[["home","Tout le logement"],["manual","Saisie libre"]]).forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o)});
+ if([...sel.options].some(o=>o.value===cur))sel.value=cur;else if(cur&&cur===String(tcGroups[tcActive]?.tcAreaScope??"")){const o=document.createElement("option");o.value=cur;o.textContent="Pièce supprimée";sel.append(o);sel.value=cur}
 }
 // Calculs séparés : ceux des pièces (« Saisie des mesures », « Plan 2D ») et ceux des murs isolés ne s'affichent que dans leur onglet.
-const tcCurSide=()=>typeof isIsolated==="function"&&isIsolated()?"isolated":"rooms";
+const tcCurSide=()=>activeTab==="areas"?"areas":typeof isIsolated==="function"&&isIsolated()?"isolated":"rooms";
+const tcAllRooms=()=>[...rooms,...areaRooms];
 // La surface choisie décide : une pièce ou « Tout le logement » => pièces ; un groupe de murs isolés ou « Tous les murs isolés » => murs isolés.
 // Saisie libre ou pièce supprimée : côté enregistré à la création.
-function tcGroupSide(g){if(!g)return "rooms";const scope=String(g.tcAreaScope??"");if(scope==="isolatedAll")return "isolated";if(scope==="home")return "rooms";const r=rooms.find(x=>String(x.id)===scope);if(r)return r.isolated?"isolated":"rooms";return g.side==="isolated"?"isolated":"rooms"}
+function tcGroupSide(g){if(!g)return "rooms";const scope=String(g.tcAreaScope??"");if(scope==="isolatedAll")return "isolated";if(scope==="areasAll")return "areas";if(scope==="home")return "rooms";const r=tcAllRooms().find(x=>String(x.id)===scope);if(r)return r.areas?"areas":r.isolated?"isolated":"rooms";return g.side==="isolated"||g.side==="areas"?g.side:"rooms"}
 const tcSideIndexes=side=>tcGroups.map((g,i)=>i).filter(i=>tcGroupSide(tcGroups[i])===side);
-const tcLastBySide={rooms:null,isolated:null};
+const tcLastBySide={rooms:null,isolated:null,areas:null};
 function tcSwitchSide(){const side=tcCurSide();if(tcGroups[tcActive]){tcCapture();tcLastBySide[tcGroupSide(tcGroups[tcActive])]=tcActive}
  let i=tcLastBySide[side];if(!(tcGroups[i]&&tcGroupSide(tcGroups[i])===side))i=tcSideIndexes(side)[0]??-1;if(i<0){tcGroups.push(tcNewGroup());i=tcGroups.length-1}
  tcActive=i;tcClear();tcApplyState(tcGroups[i]);tcGet("tcTech").open=!tcFindProduct();tcCalculate()}
 function tcRefreshGroupSelect(){const side=tcCurSide();if(!tcGroups[tcActive]||tcGroupSide(tcGroups[tcActive])!==side){tcSwitchSide();return}
  const idx=tcSideIndexes(side),sel=tcGet("tcGroupSelect");sel.replaceChildren(...idx.map((i,k)=>{const o=document.createElement("option");o.value=String(i);o.textContent=tcGroupLabel(i===tcActive?tcState():tcGroups[i],k);return o}));sel.value=String(tcActive);tcGet("tcDeleteGroup").disabled=idx.length<=1;
- tcGet("tcSideNote").textContent=side==="isolated"?"Calculs des murs isolés : ils n’apparaissent que dans cet onglet.":"Calculs des pièces : ils n’apparaissent pas dans « Murs isolés »."}
-function tcNewGroup(){const room=rooms[activeRoom];return {id:tcNextId++,side:tcCurSide(),tcProduct:"",tcAreaScope:room?String(room.id):"home",tcAreaPart:"walls",tcArea:"",tcSupport:"",tcCompatible:"",tcBasis:"coverage",tcApplication:"coat",tcYield:"",tcUnit:"L",tcCoats:"2",tcThickness:"",tcLoss:"",tcPacks:"",tcPrices:"",tcPriceSource:"",tcPricesVerified:false,tcSource:"",tcSourceDate:"",tcVerified:false}}
+ tcGet("tcSideNote").textContent=side==="areas"?"Calculs des pièces saisies en m² : ils n’apparaissent que dans cet onglet.":side==="isolated"?"Calculs des murs isolés : ils n’apparaissent que dans cet onglet.":"Calculs des pièces : ils n’apparaissent ni dans « Murs isolés » ni dans « Surfaces en m² »."}
+function tcNewGroup(){const side=tcCurSide(),room=side==="areas"?areaRooms[activeArea]:rooms[activeRoom];return {id:tcNextId++,side,tcProduct:"",tcAreaScope:room?String(room.id):"home",tcAreaPart:"walls",tcArea:"",tcSupport:"",tcCompatible:"",tcBasis:"coverage",tcApplication:"coat",tcYield:"",tcUnit:"L",tcCoats:"2",tcThickness:"",tcLoss:"",tcPacks:"",tcPrices:"",tcPriceSource:"",tcPricesVerified:false,tcSource:"",tcSourceDate:"",tcVerified:false}}
 function tcState(){const data={id:tcGroups[tcActive]?.id??tcNextId++},prev=tcGroups[tcActive];if(prev&&prev.side)data.side=prev.side;TC_FIELDS.forEach(id=>data[id]=tcGet(id).type==="checkbox"?tcGet(id).checked:tcGet(id).value);return data}
 function tcCapture(){if(tcGroups[tcActive])tcGroups[tcActive]=tcState()}
 function tcApplyState(obj){
@@ -99,7 +102,7 @@ function tcApplyState(obj){
  const product=tcFindProduct();tcSetSupports(product,obj.tcSupport||"");tcRenderProductInfo(product);
 }
 // Anciennes sauvegardes (un seul calcul, surface « pièce active / logement / libre »).
-function tcMigrate(obj,roomId){if(!obj||typeof obj!=="object")return null;const g={...tcNewGroup(),...obj,id:tcNextId++};if(obj.side!=="isolated"&&obj.side!=="rooms")delete g.side;if(obj.tcAreaScope===undefined){const mode=obj.tcAreaMode??(String(obj.tcArea??"").trim()?"manual":"room");g.tcAreaScope=mode==="home"?"home":mode==="manual"?"manual":String(roomId)}if(!g.tcAreaPart)g.tcAreaPart="walls";delete g.tcAreaMode;return g}
+function tcMigrate(obj,roomId){if(!obj||typeof obj!=="object")return null;const g={...tcNewGroup(),...obj,id:tcNextId++};if(!["isolated","rooms","areas"].includes(obj.side))delete g.side;if(obj.tcAreaScope===undefined){const mode=obj.tcAreaMode??(String(obj.tcArea??"").trim()?"manual":"room");g.tcAreaScope=mode==="home"?"home":mode==="manual"?"manual":String(roomId)}if(!g.tcAreaPart)g.tcAreaPart="walls";delete g.tcAreaMode;return g}
 function tcLoadGroups(tc){
  const roomId=rooms[activeRoom]?.id??rooms[0]?.id??"home";tcNextId=1;
  const list=Array.isArray(tc?.groups)?tc.groups.slice(0,50).map(g=>tcMigrate(g,roomId)).filter(Boolean):tc&&Object.keys(tc).length?[tcMigrate(tc,roomId)]:[];
@@ -107,7 +110,7 @@ function tcLoadGroups(tc){
  tcApplyState(tcGroups[tcActive]);tcGet("tcTech").open=!tcFindProduct();tcRefreshGroupSelect();
 }
 const toCore=g=>({product:g.tcProduct,basis:g.tcBasis,application:g.tcApplication,yield:g.tcYield,unit:g.tcUnit,coats:g.tcCoats,thickness:g.tcThickness,loss:g.tcLoss,packs:g.tcPacks,prices:g.tcPrices,priceSource:g.tcPriceSource,pricesVerified:g.tcPricesVerified,source:g.tcSource,sourceDate:g.tcSourceDate,verified:g.tcVerified,support:g.tcSupport,compatible:g.tcCompatible});
-function tcComputeGroup(g){captureRoom();const product=tcCatalog.find(x=>x.id===g.tcProduct)||null;const resolved=MetriaCore.resolveArea(g.tcAreaScope,g.tcAreaPart,rooms,g.tcArea);return {product,result:MetriaCore.computeConsumption(toCore(g),resolved,product)}}
+function tcComputeGroup(g){captureRoom();const product=tcCatalog.find(x=>x.id===g.tcProduct)||null;const resolved=MetriaCore.resolveArea(g.tcAreaScope,g.tcAreaPart,tcAllRooms(),g.tcArea);return {product,result:MetriaCore.computeConsumption(toCore(g),resolved,product)}}
 function tcUpdateView(){
  const basis=tcGet("tcBasis").value,application=tcGet("tcApplication").value,product=tcFindProduct(),manual=tcGet("tcAreaScope").value==="manual";
  tcGet("tcAreaWrap").classList.toggle("hidden",!manual);tcGet("tcAreaPartWrap").classList.toggle("hidden",manual);

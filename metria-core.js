@@ -202,7 +202,17 @@
 
   const PARTS = { walls: "murs", ceiling: "plafond", wallsCeiling: "murs + plafond", floor: "sol", reveals: "embrasures", doors: "portes à peindre" };
   /** Surface d'une partie d'une pièce ; null + raison si non calculable. */
+  /** Pièce saisie directement en m² (onglet « Surfaces en m² ») : murs nets, plafond, sol. */
+  function areaRoomPart(room, part) {
+    const name = `« ${room.name} »`, v = { walls: readNumber(room.wallsArea), ceiling: readNumber(room.ceilingArea), floor: readNumber(room.floorArea) };
+    const get = k => v[k] === null ? { area: null, missing: `${PARTS[k]} de ${name} non saisi (m²).` } : v[k] < 0 ? { area: null, missing: `${PARTS[k]} de ${name} négatif.` } : { area: v[k] };
+    if (part === "walls" || part === "ceiling" || part === "floor") return get(part);
+    if (part === "wallsCeiling") { const a = get("walls"), b = get("ceiling"); return a.area === null ? a : b.area === null ? b : { area: a.area + b.area }; }
+    return { area: null, missing: `${PARTS[part] || part} : non disponible pour une pièce saisie en m².` };
+  }
+  const hasAreaInput = room => ["wallsArea", "ceilingArea", "floorArea"].some(k => readNumber(room[k]) !== null);
   function partArea(room, part) {
+    if (room.areas) return areaRoomPart(room, part);
     const s = roomSurfaces(room), name = `« ${room.name} »`;
     const wallsOk = s.walls.status === "complete";
     const why = { walls: `surface des murs de ${name} incomplète ou invalide.`, ceiling: `plafond de ${name} : ${s.ceilingReason}`, floor: `sol de ${name} : ${s.floorReason}` };
@@ -229,14 +239,14 @@
    * Les murs isolés sont à part : jamais comptés dans le logement. */
   function resolveArea(scope, part, rooms, manualValue) {
     if (scope === "manual") { const a = readNumber(manualValue); return a === null ? { area: null, missing: "surface manquante." } : { area: a, label: "surface saisie" }; }
-    const list = scope === "home" ? rooms.filter(r => !r.isolated) : scope === "isolatedAll" ? rooms.filter(r => r.isolated && !isEmptyRoom(r)) : rooms.filter(r => String(r.id) === String(scope));
-    if (!list.length) return { area: null, missing: scope === "isolatedAll" ? "aucun mur isolé saisi." : "pièce introuvable : choisis la surface concernée." };
+    const list = scope === "home" ? rooms.filter(r => !r.isolated && !r.areas) : scope === "isolatedAll" ? rooms.filter(r => r.isolated && !isEmptyRoom(r)) : scope === "areasAll" ? rooms.filter(r => r.areas && hasAreaInput(r)) : rooms.filter(r => String(r.id) === String(scope));
+    if (!list.length) return { area: null, missing: scope === "isolatedAll" ? "aucun mur isolé saisi." : scope === "areasAll" ? "aucune surface saisie en m²." : "pièce introuvable : choisis la surface concernée." };
     let total = 0;
     for (const room of list) {
       const r = partArea(room, part);
       if (r.area === null) return r; total += r.area;
     }
-    const where = scope === "home" ? `logement, ${list.length} pièce${list.length > 1 ? "s" : ""}` : scope === "isolatedAll" ? `murs isolés, ${list.length} groupe${list.length > 1 ? "s" : ""}` : `« ${list[0].name} »`;
+    const where = scope === "home" ? `logement, ${list.length} pièce${list.length > 1 ? "s" : ""}` : scope === "isolatedAll" ? `murs isolés, ${list.length} groupe${list.length > 1 ? "s" : ""}` : scope === "areasAll" ? `surfaces en m², ${list.length} pièce${list.length > 1 ? "s" : ""}` : `« ${list[0].name} »`;
     return { area: total, label: `${PARTS[part] || part}, ${where}` };
   }
 
