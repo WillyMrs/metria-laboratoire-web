@@ -358,9 +358,9 @@
     computed.forEach(({ group, result, productName }) => {
       if (!result || result.state !== "ok") { skipped.push({ group, message: result ? result.message : "non calculé" }); return; }
       const key = [group.product || "manuel:" + group.id, result.unit, group.packs, result.pricesOk ? group.prices : ""].join("|");
-      if (!lines.has(key)) lines.set(key, { productName, unit: result.unit, required: 0, groups: [], reliable: true, packages: result.packages, hasPrices: result.hasPrices, pricesOk: result.pricesOk });
+      if (!lines.has(key)) lines.set(key, { productName, unit: result.unit, required: 0, groups: [], parts: [], reliable: true, packages: result.packages, hasPrices: result.hasPrices, pricesOk: result.pricesOk });
       const line = lines.get(key);
-      line.required += result.required; line.groups.push(group); line.reliable = line.reliable && result.reliable;
+      line.required += result.required; line.groups.push(group); line.parts.push({ label: result.areaLabel || group.label || "", required: result.required }); line.reliable = line.reliable && result.reliable;
     });
     const out = [...lines.values()].map(line => ({ ...line, plan: line.packages.length ? optimizePackages(line.required, line.packages) : null }));
     const priced = out.filter(l => l.plan && !l.plan.tooLarge && l.plan.ttc !== null);

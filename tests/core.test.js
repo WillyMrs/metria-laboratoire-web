@@ -344,3 +344,13 @@ test("pièces saisies en m² : surfaces directes, à part du logement", () => {
   near(all.area, 52.5); assert.match(all.label, /surfaces en m², 2 pièces/);
   assert.match(C.resolveArea("areasAll", "walls", [room, empty]).missing, /aucune surface saisie/);
 });
+
+test("liste d'achat : détail des besoins par calcul pour un même produit", () => {
+  const res = (req, label) => ({ state: "ok", unit: "L", required: req, reliable: true, packages: [{ label: "5 L", quantity: 5 }], hasPrices: false, pricesOk: false, areaLabel: label });
+  const g = id => ({ id, product: "P", packs: "5 L", prices: "" });
+  const list = C.shoppingList([{ group: g(1), result: res(1.88, "murs, « Couloir »"), productName: "P" }, { group: g(2), result: res(2.7, "murs, « Chambre »"), productName: "P" }]);
+  assert.equal(list.lines.length, 1);
+  near(list.lines[0].required, 4.58);
+  assert.deepEqual(list.lines[0].parts.map(p => p.label), ["murs, « Couloir »", "murs, « Chambre »"]);
+  near(list.lines[0].parts[0].required, 1.88);
+});

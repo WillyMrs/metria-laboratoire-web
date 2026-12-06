@@ -50,7 +50,7 @@ function reportModel(){
  const list=MetriaCore.shoppingList(computed.map(({g,i,product,result})=>({group:{...g,label:tcGroupLabel(g,i),product:g.tcProduct||null,packs:g.tcPacks,prices:g.tcPrices},result,productName:product?product.name:"Saisie manuelle"})));
  B({type:"h2",text:"Liste d’achat"});
  if(list.lines.length)B({type:"table",head:["Produit","Besoin","À acheter","Reliquat","Coût TTC"],align:["l","r","l","r","r"],widths:[3.4,1.7,3.6,1.6,1.8],
-  rows:list.lines.map(l=>{const plan=l.plan&&!l.plan.tooLarge?l.plan:null;return [l.productName+(l.groups.length>1?` (${l.groups.length} calculs)`:"")+(l.reliable?"":" — donnée de test"),`${fmt(l.required)} ${l.unit}`,plan?plan.lines.map(x=>`${x.count} × ${x.p.label}`).join(" + "):"formats à renseigner",plan?fmt(plan.surplus)+" "+l.unit:"—",plan&&plan.ttc!==null?fmt(plan.ttc)+" €":"—"]}),
+  rows:list.lines.map(l=>{const plan=l.plan&&!l.plan.tooLarge?l.plan:null;return [l.productName+(l.groups.length>1?` (${l.groups.length} calculs)`:"")+(l.reliable?"":" — donnée de test")+(l.parts.length>1?"\nDétail : "+l.parts.map(x=>`${fmt(x.required)} ${l.unit} (${x.label})`).join(" + "):""),`${fmt(l.required)} ${l.unit}`,plan?plan.lines.map(x=>`${x.count} × ${x.p.label}`).join(" + "):"formats à renseigner",plan?fmt(plan.surplus)+" "+l.unit:"—",plan&&plan.ttc!==null?fmt(plan.ttc)+" €":"—"]}),
   total:["Total matière indicatif (TTC, non ferme)"+(list.total.complete?"":" — partiel"),"","","",list.total.pricedLines?fmt(list.total.ttc)+" €":"—"]});
  else B({type:"p",text:"Aucun calcul abouti."});
  const notes=[];
@@ -59,7 +59,7 @@ function reportModel(){
  if(notes.length)B({type:"alerts",items:notes});
  const used=[...new Set(tcGroups.map(g=>g.tcProduct).filter(Boolean))].map(id=>tcCatalog.find(p=>p.id===id)).filter(Boolean);
  if(used.length){B({type:"h2",text:"Sources des données produits"});B({type:"sources",items:used.map(p=>{const pr=tcPriceCatalog[p.id];return {name:p.name,text:` (${p.manufacturer}) : fiche ${p.source}${p.checkedAt?", contrôlée le "+p.checkedAt:""}.${pr?" Prix relevés le "+pr.date+" : "+pr.sources.map(s=>s.label).join(" ; ")+".":""}`}})})}
- return {title,date,generated:`Document généré par MÉTRIA Web V50 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
+ return {title,date,generated:`Document généré par MÉTRIA Web V51 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
 }
 function renderReportHtml(m){
  const cell=t=>esc(t).replace(/\n/g,"<br><span class=r-small>").replace(/(<br><span class=r-small>[^<]*)/g,"$1</span>");
