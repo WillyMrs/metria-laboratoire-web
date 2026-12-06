@@ -1,4 +1,4 @@
-// Exécution automatisée des 49 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 50 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const PW=require('playwright'),{devices}=PW;
@@ -399,6 +399,19 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  const planShop49=await t('shoppingList'),planGroups49=await p.$$eval('#tcGroupSelect option',o=>o.map(x=>x.textContent).join('|'));
  await p.click('[data-tab="isolated"]');await p.waitForTimeout(250);const back49=await p.$eval('#tcProduct',s=>s.value);
  check(49,'Calculs séparés pièces / murs isolés',iso49.groups.length===1&&!/Pièce :|Tout le logement/.test(iso49.scopes)&&iso49.scopes.includes('Tous les murs isolés')&&isoRes49.includes('7,50 m²')&&isoShop49.includes('2en1')&&!isoShop49.includes('murs mat')&&planShop49.includes('murs mat')&&!planShop49.includes('2en1')&&!planGroups49.includes('bordeaux')&&back49==='METRIA-PT-BD-EVALUX-2EN1-MAT',`murs isolés : ${iso49.groups.length} calcul(s), surfaces ${iso49.scopes} ; liste ${isoShop49.slice(0,90)} | plan : ${planGroups49} ; liste ${planShop49.slice(0,90)} | retour ${back49}`);
+ // 50 : sauvegarde existante — un calcul sur un groupe de murs isolés (même marqué « pièces » par la V48) reste dans « Murs isolés »
+ step=50;
+ await p.click('#reset');await p.reload();await p.waitForTimeout(300);
+ await p.evaluate(()=>{const idx=JSON.parse(localStorage.getItem('metria-releves-v1')),key='metria-releve-'+idx.current,st=JSON.parse(localStorage.getItem(key));
+  st.rooms.push({id:99,name:'Sejour',isolated:true,defaultHeight:'2.5',walls:[{length:3.16,startHeight:null,endHeight:null,rampant:false,turn:90}],openings:[]});
+  const g=st.tc.groups[0];st.tc.groups=[{...g,side:'rooms',tcProduct:'METRIA-PT-BD-EVALUX-COULEUR-HR-MAT',tcAreaScope:'99',tcAreaPart:'walls',tcSupport:'Murs et plafonds intérieurs',tcYield:'10',tcPacks:'1 L ; 2,5 L ; 5 L ; 10 L'}];st.tc.active=0;st.activeRoom=0;
+  localStorage.setItem(key,JSON.stringify(st))});
+ await p.reload();await p.waitForTimeout(400);
+ const w50={groups:await p.$$eval('#tcGroupSelect option',o=>o.map(x=>x.textContent).join('|')),res:await t('tcResult'),shop:await t('shoppingList')};
+ await p.click('[data-tab="plan"]');await p.waitForTimeout(200);const pl50=await t('shoppingList');
+ await p.click('[data-tab="isolated"]');await p.waitForTimeout(250);
+ const i50={groups:await p.$$eval('#tcGroupSelect option',o=>o.map(x=>x.textContent).join('|')),res:await t('tcResult'),shop:await t('shoppingList')};
+ check(50,'Ancien calcul de murs isolés rangé à part',!/haute résistance|Sejour/.test(w50.groups+w50.res+w50.shop+pl50)&&i50.groups.includes('haute résistance')&&i50.res.includes('Sejour')&&i50.shop.includes('haute résistance'),`pièces : ${w50.groups} ; murs isolés : ${i50.groups} — ${i50.res.slice(0,80)}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
@@ -408,5 +421,5 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==49||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==50||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);console.error(`ARRÊT pendant le scénario ${step} [${ENGINE}] :`,e.message);process.exit(1)});

@@ -74,7 +74,9 @@ function tcRefreshScopeOptions(){
 }
 // Calculs séparés : ceux des pièces (« Saisie des mesures », « Plan 2D ») et ceux des murs isolés ne s'affichent que dans leur onglet.
 const tcCurSide=()=>typeof isIsolated==="function"&&isIsolated()?"isolated":"rooms";
-function tcGroupSide(g){if(!g)return "rooms";if(g.side==="isolated"||g.side==="rooms")return g.side;if(g.tcAreaScope==="isolatedAll")return "isolated";const r=rooms.find(x=>String(x.id)===String(g.tcAreaScope));return r&&r.isolated?"isolated":"rooms"}
+// La surface choisie décide : une pièce ou « Tout le logement » => pièces ; un groupe de murs isolés ou « Tous les murs isolés » => murs isolés.
+// Saisie libre ou pièce supprimée : côté enregistré à la création.
+function tcGroupSide(g){if(!g)return "rooms";const scope=String(g.tcAreaScope??"");if(scope==="isolatedAll")return "isolated";if(scope==="home")return "rooms";const r=rooms.find(x=>String(x.id)===scope);if(r)return r.isolated?"isolated":"rooms";return g.side==="isolated"?"isolated":"rooms"}
 const tcSideIndexes=side=>tcGroups.map((g,i)=>i).filter(i=>tcGroupSide(tcGroups[i])===side);
 const tcLastBySide={rooms:null,isolated:null};
 function tcSwitchSide(){const side=tcCurSide();if(tcGroups[tcActive]){tcCapture();tcLastBySide[tcGroupSide(tcGroups[tcActive])]=tcActive}
@@ -97,7 +99,7 @@ function tcApplyState(obj){
  const product=tcFindProduct();tcSetSupports(product,obj.tcSupport||"");tcRenderProductInfo(product);
 }
 // Anciennes sauvegardes (un seul calcul, surface « pièce active / logement / libre »).
-function tcMigrate(obj,roomId){if(!obj||typeof obj!=="object")return null;const g={...tcNewGroup(),...obj,id:tcNextId++};if(obj.tcAreaScope===undefined){const mode=obj.tcAreaMode??(String(obj.tcArea??"").trim()?"manual":"room");g.tcAreaScope=mode==="home"?"home":mode==="manual"?"manual":String(roomId)}if(!g.tcAreaPart)g.tcAreaPart="walls";delete g.tcAreaMode;return g}
+function tcMigrate(obj,roomId){if(!obj||typeof obj!=="object")return null;const g={...tcNewGroup(),...obj,id:tcNextId++};if(obj.side!=="isolated"&&obj.side!=="rooms")delete g.side;if(obj.tcAreaScope===undefined){const mode=obj.tcAreaMode??(String(obj.tcArea??"").trim()?"manual":"room");g.tcAreaScope=mode==="home"?"home":mode==="manual"?"manual":String(roomId)}if(!g.tcAreaPart)g.tcAreaPart="walls";delete g.tcAreaMode;return g}
 function tcLoadGroups(tc){
  const roomId=rooms[activeRoom]?.id??rooms[0]?.id??"home";tcNextId=1;
  const list=Array.isArray(tc?.groups)?tc.groups.slice(0,50).map(g=>tcMigrate(g,roomId)).filter(Boolean):tc&&Object.keys(tc).length?[tcMigrate(tc,roomId)]:[];
