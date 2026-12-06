@@ -437,7 +437,7 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
  await p.selectOption('#tcAreaScope','manual');await p.fill('#tcArea','100');await p.selectOption('#tcProduct','METRIA-PT-DV-HR-MAT');await p.selectOption('#tcSupport',{index:1});await p.waitForTimeout(250);
  const r53=await t('tcResult');await p.selectOption('#tcProduct','METRIA-PR-DV-SC-PLAQUES-PLATRE');await p.selectOption('#tcSupport',{index:1});await p.waitForTimeout(250);const test53=await t('tcResult');const dv53=await p.$$eval('#tcProduct optgroup',gs=>{const g=gs.find(x=>x.label==='Prix connu');return g?[...g.querySelectorAll('option')].filter(o=>o.textContent.startsWith('Dulux Valentine')).length:0});
- check(53,'Dulux Valentine : fiche et prix',r53.startsWith('Données techniques confirmées')&&r53.includes('20,00 L')&&r53.includes('2 × 10 L')&&r53.includes('219,80 € TTC')&&dv53===60&&test53.startsWith('DONNÉE DE TEST'),`${(r53.match(/Quantités achetées[^.]*\./)||[''])[0]} ; ${(r53.match(/Coût matière[^.]*\./)||[''])[0]} ; Dulux au prix connu : ${dv53}`);
+ check(53,'Dulux Valentine : fiche et prix',r53.startsWith('Données techniques confirmées')&&r53.includes('20,00 L')&&r53.includes('2 × 10 L')&&r53.includes('219,80 € TTC')&&dv53===61&&test53.startsWith('DONNÉE DE TEST'),`${(r53.match(/Quantités achetées[^.]*\./)||[''])[0]} ; ${(r53.match(/Coût matière[^.]*\./)||[''])[0]} ; Dulux au prix connu : ${dv53}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
