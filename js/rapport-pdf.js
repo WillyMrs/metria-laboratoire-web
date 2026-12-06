@@ -41,6 +41,8 @@ function reportModel(){
   const alerts=[...s.walls.issues,...s.walls.notes,...ax.notes];
   if(alerts.length)B({type:"alerts",items:alerts});
  });
+ const areaList=areaRooms.filter(r=>["wallsArea","ceilingArea","floorArea"].some(k=>r[k]!==null));
+ if(areaList.length){B({type:"h2",text:"Pièces saisies en m²"});B({type:"sub",text:"Surfaces saisies directement (plan, métré existant), non recalculées ; hors total du logement."});B({type:"table",head:["Pièce","Murs (nets)","Plafond","Sol"],align:["l","r","r","r"],widths:[3,2,2,2],rows:areaList.map(r=>[r.name,r.wallsArea===null?"—":m2(r.wallsArea),r.ceilingArea===null?"—":m2(r.ceilingArea),r.floorArea===null?"—":m2(r.floorArea)])})}
  const computed=tcGroups.map((g,i)=>{const {product,result}=tcComputeGroup(g);return {g,i,product,result}});
  B({type:"h2",text:"Calculs de consommation"});
  B({type:"table",head:["Calcul","Produit","Surface","Consommation","Fiabilité"],align:["l","l","l","r","l"],widths:[0.9,3.2,2.6,3,2.6],
@@ -57,7 +59,7 @@ function reportModel(){
  if(notes.length)B({type:"alerts",items:notes});
  const used=[...new Set(tcGroups.map(g=>g.tcProduct).filter(Boolean))].map(id=>tcCatalog.find(p=>p.id===id)).filter(Boolean);
  if(used.length){B({type:"h2",text:"Sources des données produits"});B({type:"sources",items:used.map(p=>{const pr=tcPriceCatalog[p.id];return {name:p.name,text:` (${p.manufacturer}) : fiche ${p.source}${p.checkedAt?", contrôlée le "+p.checkedAt:""}.${pr?" Prix relevés le "+pr.date+" : "+pr.sources.map(s=>s.label).join(" ; ")+".":""}`}})})}
- return {title,date,generated:`Document généré par MÉTRIA Web V49 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
+ return {title,date,generated:`Document généré par MÉTRIA Web V50 le ${now.toLocaleString("fr-FR")}. Prix variables selon le vendeur ; hors main-d’œuvre.`,blocks};
 }
 function renderReportHtml(m){
  const cell=t=>esc(t).replace(/\n/g,"<br><span class=r-small>").replace(/(<br><span class=r-small>[^<]*)/g,"$1</span>");

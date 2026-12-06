@@ -328,3 +328,19 @@ test("un groupe de murs isolés vide n'empêche pas le calcul du logement", () =
   assert.ok(Math.abs(C.resolveArea("home", "walls", [room, empty]).area - 35) < 1e-9);
   assert.equal(C.resolveArea("2", "walls", [room, empty]).area, null);
 });
+
+test("pièces saisies en m² : surfaces directes, à part du logement", () => {
+  const room = { id: 1, name: "Séjour", defaultHeight: "2.5", walls: [4, 3, 4, 3].map(l => ({ length: l, turn: 90 })), openings: [] };
+  const a = { id: 7, name: "Chambre", areas: true, wallsArea: "32,5", ceilingArea: "12", floorArea: null };
+  const b = { id: 8, name: "Couloir", areas: true, wallsArea: 20, ceilingArea: 5, floorArea: 5 };
+  const empty = { id: 9, name: "Vide", areas: true, wallsArea: null, ceilingArea: null, floorArea: null };
+  const list = [room, a, b, empty];
+  near(C.resolveArea("7", "walls", list).area, 32.5);
+  near(C.resolveArea("7", "wallsCeiling", list).area, 44.5);
+  assert.match(C.resolveArea("7", "floor", list).missing, /sol de « Chambre » non saisi/);
+  assert.match(C.resolveArea("7", "reveals", list).missing, /non disponible/);
+  near(C.resolveArea("home", "walls", list).area, 35, "logement sans les pièces en m²");
+  const all = C.resolveArea("areasAll", "walls", list);
+  near(all.area, 52.5); assert.match(all.label, /surfaces en m², 2 pièces/);
+  assert.match(C.resolveArea("areasAll", "walls", [room, empty]).missing, /aucune surface saisie/);
+});

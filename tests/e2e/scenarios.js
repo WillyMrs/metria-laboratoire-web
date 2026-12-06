@@ -1,4 +1,4 @@
-// Exécution automatisée des 50 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
+// Exécution automatisée des 51 scénarios de SCENARIOS_DE_TEST.md (Chromium, PC + émulation iPhone 13).
 // Usage : [BROWSER=chromium|webkit] node tests/e2e/scenarios.js [adresse]   (par défaut http://localhost:8000/, servir le dépôt avec « python3 -m http.server 8000 »)
 // Nécessite Playwright et Chromium. Code de sortie 1 si un scénario échoue.
 const PW=require('playwright'),{devices}=PW;
@@ -412,6 +412,19 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  await p.click('[data-tab="isolated"]');await p.waitForTimeout(250);
  const i50={groups:await p.$$eval('#tcGroupSelect option',o=>o.map(x=>x.textContent).join('|')),res:await t('tcResult'),shop:await t('shoppingList')};
  check(50,'Ancien calcul de murs isolés rangé à part',!/haute résistance|Sejour/.test(w50.groups+w50.res+w50.shop+pl50)&&i50.groups.includes('haute résistance')&&i50.res.includes('Sejour')&&i50.shop.includes('haute résistance'),`pièces : ${w50.groups} ; murs isolés : ${i50.groups} — ${i50.res.slice(0,80)}`);
+ // 51 : onglet « Surfaces en m² » : pièce saisie en m², calcul et liste d'achat propres, conservés au rechargement
+ step=51;
+ await p.click('#reset');await p.reload();await p.waitForTimeout(300);
+ await p.click('[data-tab="areas"]');await p.waitForTimeout(200);
+ const ui51={walls:await p.$eval('#wallPanel',e=>e.offsetParent===null),open:await p.$eval('#openingsHeading',e=>e.offsetParent===null),res:await p.$eval('#netArea',e=>e.offsetParent===null),calc:await p.$eval('#tcGroupSelect',e=>e.offsetParent!==null)};
+ await p.fill('#areaName','Chambre');await p.fill('#areaWalls','32,5');await p.fill('#areaCeiling','12');await p.waitForTimeout(150);
+ const scopes51=await p.$$eval('#tcAreaScope option',o=>o.map(x=>x.textContent).join('|'));
+ await p.selectOption('#tcAreaScope',{label:'Pièce en m² : Chambre'});await p.selectOption('#tcProduct','METRIA-PT-BD-EVALUX-COULEUR-HR-MAT');await p.selectOption('#tcSupport',{index:1});await p.selectOption('#tcAreaPart','wallsCeiling');await p.waitForTimeout(250);
+ const r51=await t('tcResult'),shop51=await t('shoppingList');
+ await p.click('[data-tab="walls"]');await p.waitForTimeout(250);const wshop51=await t('shoppingList'),wscopes51=await p.$$eval('#tcAreaScope option',o=>o.map(x=>x.textContent).join('|'));
+ await p.waitForTimeout(500);await p.reload();await p.waitForTimeout(400);await p.click('[data-tab="areas"]');await p.waitForTimeout(250);
+ const back51={name:await p.inputValue('#areaName'),walls:await p.inputValue('#areaWalls'),res:await t('tcResult')};
+ check(51,'Surfaces en m²',ui51.walls&&ui51.open&&ui51.res&&ui51.calc&&scopes51==='Pièce en m² : Chambre|Toutes les pièces en m²|Saisie libre'&&r51.includes('44,50 m²')&&r51.includes('8,90 L')&&shop51.includes('haute résistance')&&!wshop51.includes('haute résistance')&&wscopes51==='Pièce : Pièce 1|Tout le logement|Saisie libre'&&back51.name==='Chambre'&&back51.walls==='32,5'&&back51.res.includes('44,50 m²'),`${(r51.match(/Surface[^.]*\./)||[''])[0]} ${(r51.match(/Consommation théorique[^)]*\)/)||[''])[0]} | pièces : ${wscopes51} | après rechargement ${back51.name} ${back51.walls}`);
  // 18
  step=18;
  await p.click('#reset');await p.reload();await p.waitForTimeout(300);
@@ -421,5 +434,5 @@ const results=[];let step=0;const check=(n,name,ok,detail='')=>{results.push({n,
  results.sort((a,b)=>a.n-b.n);
  for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);
  console.log(`\n[${ENGINE}] ${results.filter(r=>r.ok).length}/${results.length} réussis ; erreurs JavaScript : ${errors.length?errors.join(' | '):'aucune'}`);
- if(results.length!==50||results.some(r=>!r.ok)||errors.length)process.exit(1);
+ if(results.length!==51||results.some(r=>!r.ok)||errors.length)process.exit(1);
 })().catch(e=>{for(const r of results)console.log(`${r.ok?'OK  ':'ÉCHEC'} ${String(r.n).padStart(2)}. ${r.name} — ${r.detail}`);console.error(`ARRÊT pendant le scénario ${step} [${ENGINE}] :`,e.message);process.exit(1)});
