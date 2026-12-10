@@ -1,6 +1,6 @@
-# MÉTRIA Web (V55)
+# MÉTRIA Web (V56)
 
-Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes des murs, du sol et du plafond, consommations de produits et liste d'achat. Les résultats sont indicatifs : ils ne remplacent ni un relevé sur place ni un devis. Le cahier des charges de référence est le **V39** (§12 : ce qui reste à faire) (`docs/`). L'application iOS avec relevé LiDAR est prévue plus tard ; elle reprendra les règles de calcul validées ici.
+Outil Web de métrage et de quantitatif : relevé des pièces, surfaces nettes des murs, du sol et du plafond, consommations de produits et liste d'achat. Les résultats sont indicatifs : ils ne remplacent ni un relevé sur place ni un devis. Le cahier des charges de référence est le **V69** (§12 : ce qui reste à faire) (`docs/`). L'application iOS native est abandonnée (10 décembre 2026) ; MÉTRIA sera publiée sur Android en emballant cette application Web (Trusted Web Activity) : voir `docs/publication-android.md`.
 
 **Adresse :** https://willymrs.github.io/metria-laboratoire-web/ — sur iPhone, ouvre-la dans Safari puis Partager → « Sur l'écran d'accueil » pour l'utiliser hors ligne et éviter l'effacement automatique des données.
 

@@ -1,13 +1,14 @@
 # MÉTRIA Web — guide de reprise pour une session Claude
 
-Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savoir pour reprendre le projet sans l'historique des sessions précédentes. Référence fonctionnelle complète : `docs/cahier-des-charges-metria-web-V68.html` (et le PDF associé), en particulier §12 (reste à faire) et §15 (reprise).
+Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savoir pour reprendre le projet sans l'historique des sessions précédentes. Référence fonctionnelle complète : `docs/cahier-des-charges-metria-web-V69.html` (et le PDF associé), en particulier §12 (reste à faire) et §15 (reprise).
 
 ## Le projet en bref
 - Outil Web de métrage et de quantitatif (peinture, enduits, primaires) : pièces, murs, ouvertures, surfaces nettes, sol, plafond, linéaires, consommations, liste d'achat, export PDF.
 - Application statique, sans serveur ni compte : HTML + JavaScript, données dans le `localStorage` de l'appareil, installable sur l'écran d'accueil de l'iPhone, fonctionne hors ligne.
 - En ligne : https://willymrs.github.io/metria-laboratoire-web/ (GitHub Pages, publié automatiquement depuis `main`, environ 1 minute après la fusion).
 - Utilisateur principal : peintre / métreur, sur iPhone (app installée) et PC Windows. Interface et documents **en français**.
-- Application iOS native (LiDAR, RoomPlan) : mise en pause le 5 décembre 2026 (l'utilisateur se concentre sur l'application Web) ; le format d'import `metria-scan` est conservé. Pas dans ce dépôt.
+- Application iOS native (LiDAR, RoomPlan) : **abandonnée le 10 décembre 2026** (trop de contraintes et trop coûteuse). Ne pas la reproposer. Le format d'import `metria-scan` est conservé.
+- **Android** : MÉTRIA sera publiée sur le Google Play Store en emballant l'application Web dans une Trusted Web Activity (PWABuilder), sans réécriture native. Marche à suivre et points bloquants (adresse définitive pour `assetlinks.json`, clé de signature hors dépôt, test fermé de 12 testeurs pendant 14 jours) : `docs/publication-android.md`. Pas de LiDAR sur Android ; piste possible : télémètre laser Bluetooth (Web Bluetooth, Chrome Android).
 
 ## Fichiers
 | Fichier | Rôle |
@@ -18,12 +19,13 @@ Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savo
 | `js/pieces.js`, `js/surfaces.js`, `js/consommation.js`, `js/rapport-pdf.js`, `js/releves.js`, `js/demarrage.js` | Script de l'application, découpé en fichiers classiques qui partagent la portée globale ; **l'ordre de chargement (celui de `index.html`) compte** et `demarrage.js` vient en dernier. Tout nouveau fichier de `js/` est à ajouter dans `index.html` **et** dans `FILES` de `sw.js` (un test vérifie les deux) |
 | `metria-core.js` | Moteur de calcul pur, sans DOM, chargé par la page et par les tests (`MetriaCore`) |
 | `catalogue.js` | Bibliothèque produits (`tcCatalog`) et tarifs relevés (`tcPriceCatalog`) |
-| `sw.js`, `manifest.webmanifest`, `icons/` | Installation et hors ligne (service worker « réseau d'abord ») |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Installation et hors ligne (service worker « réseau d'abord ») ; le manifeste (`id`, `scope`, icône `maskable`) sert aussi au paquet Android, un test le vérifie |
 | `vendor/jspdf-2.5.1.umd.min.js` | Génération du PDF vectoriel (licence MIT), chargé à la demande |
 | `tests/core.test.js`, `tests/page.test.js` | Tests du moteur et de cohérence de la page (`node --test`) |
 | `tests/e2e/scenarios.js` | Scénarios joués dans un navigateur (Playwright, Chromium ou WebKit) |
 | `SCENARIOS_DE_TEST.md` | Description des scénarios (un par numéro) |
-| `docs/format-echange-scan.md` | Format JSON d'échange `metria-scan` (futur scan iOS), importé par `MetriaCore.scanToState` |
+| `docs/publication-android.md` | Publication sur le Play Store (TWA) |
+| `docs/format-echange-scan.md` | Format JSON d'échange `metria-scan`, importé par `MetriaCore.scanToState` |
 | `docs/` | Cahiers des charges successifs (HTML + PDF) ; le plus récent fait foi |
 | `.github/workflows/tests.yml` | Intégration continue : moteur + scénarios sous Chromium et WebKit |
 
@@ -53,7 +55,7 @@ Dans l'environnement cloud de Claude, seul Chromium est installé (ne pas lancer
 1. Partir de `main` à jour, travailler sur une branche dédiée.
 2. Logique de calcul → `metria-core.js` + tests dans `tests/core.test.js`. Interface → `index.html` (structure, CSS) et `js/*.js` (comportement).
 3. Nouvelle fonction visible → ajouter un scénario dans `tests/e2e/scenarios.js` (incrémenter le nombre attendu `results.length!==N` et l'en-tête) et dans `SCENARIOS_DE_TEST.md`.
-4. Nouvelle version : incrémenter le numéro (« V55 ») dans `<title>`, `.sub` de l'en-tête, pied de page, texte « Document généré par MÉTRIA Web Vxx » du PDF, et `CACHE` dans `sw.js`.
+4. Nouvelle version : incrémenter le numéro (« V56 ») dans `<title>`, `.sub` de l'en-tête, pied de page, texte « Document généré par MÉTRIA Web Vxx » du PDF, et `CACHE` dans `sw.js`.
 5. Mettre à jour `README.md` et produire un nouveau cahier des charges `docs/cahier-des-charges-metria-web-Vnn.html` + PDF (copier le précédent, modifier les sections, ajouter l'historique §14 ; PDF généré avec Playwright `page.pdf`, A4, en-tête et pied de page).
 6. Lancer `node --test` et les scénarios Chromium avant de pousser ; ouvrir une PR vers `main` ; attendre que les 3 vérifications GitHub soient vertes (moteur, Chromium, WebKit).
 7. **Fusion autorisée en continu** (accord de l'utilisateur du 4 décembre 2026) : fusionner soi-même la PR dès que les 3 vérifications sont vertes, sans attendre de « fusionne ». Après fusion, vérifier le titre de la page en ligne et le dire à l'utilisateur.
