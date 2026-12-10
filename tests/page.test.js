@@ -58,3 +58,13 @@ test("le service worker contourne le cache du navigateur (nouvelle version visib
   assert.match(sw, /fetch\(req, \{ cache: "no-cache" \}\)/);
   assert.match(sw, /cache: "reload"/);
 });
+
+test("le manifeste est prêt pour le paquet Android (TWA)", () => {
+  const m = JSON.parse(fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8"));
+  assert.equal(m.id, "./");
+  assert.equal(m.start_url, "./");
+  assert.equal(m.scope, "./");
+  assert.equal(m.display, "standalone");
+  assert.ok(m.icons.some(i => i.purpose === "maskable" && i.sizes === "512x512"), "icône maskable 512 manquante");
+  assert.ok(m.icons.some(i => i.sizes === "512x512" && !i.purpose), "icône 512 manquante");
+});
