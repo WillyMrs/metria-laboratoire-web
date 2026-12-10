@@ -59,7 +59,7 @@ test("le service worker contourne le cache du navigateur (nouvelle version visib
   assert.match(sw, /cache: "reload"/);
 });
 
-test("le manifeste est prêt pour le paquet Android (TWA)", () => {
+test("le manifeste est complet pour l’installation (id, portée, icônes)", () => {
   const m = JSON.parse(fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8"));
   assert.equal(m.id, "./");
   assert.equal(m.start_url, "./");

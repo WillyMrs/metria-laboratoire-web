@@ -1,6 +1,6 @@
 # MÉTRIA Web — guide de reprise pour une session Claude
 
-Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savoir pour reprendre le projet sans l'historique des sessions précédentes. Référence fonctionnelle complète : `docs/cahier-des-charges-metria-web-V69.html` (et le PDF associé), en particulier §12 (reste à faire) et §15 (reprise).
+Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savoir pour reprendre le projet sans l'historique des sessions précédentes. Référence fonctionnelle complète : `docs/cahier-des-charges-metria-web-V70.html` (et le PDF associé), en particulier §12 (reste à faire) et §15 (reprise).
 
 ## Le projet en bref
 - Outil Web de métrage et de quantitatif (peinture, enduits, primaires) : pièces, murs, ouvertures, surfaces nettes, sol, plafond, linéaires, consommations, liste d'achat, export PDF.
@@ -8,7 +8,7 @@ Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savo
 - En ligne : https://willymrs.github.io/metria-laboratoire-web/ (GitHub Pages, publié automatiquement depuis `main`, environ 1 minute après la fusion).
 - Utilisateur principal : peintre / métreur, sur iPhone (app installée) et PC Windows. Interface et documents **en français**.
 - Application iOS native (LiDAR, RoomPlan) : **abandonnée le 10 décembre 2026** (trop de contraintes et trop coûteuse). Ne pas la reproposer. Le format d'import `metria-scan` est conservé.
-- **Android** : MÉTRIA sera publiée sur le Google Play Store en emballant l'application Web dans une Trusted Web Activity (PWABuilder), sans réécriture native. Marche à suivre et points bloquants (adresse définitive pour `assetlinks.json`, clé de signature hors dépôt, test fermé de 12 testeurs pendant 14 jours) : `docs/publication-android.md`. Pas de LiDAR sur Android ; piste possible : télémètre laser Bluetooth (Web Bluetooth, Chrome Android).
+- **Android** : décision du 10 décembre 2026 — l'application Android sera un **projet distinct**, développé dans une autre session (et un autre dépôt), indépendant de cette application Web : une mise à jour de ce dépôt ne doit jamais modifier l'application Android. Ce dépôt ne concerne que MÉTRIA Web ; ne pas y ajouter de paquet Android ni de Trusted Web Activity.
 
 ## Fichiers
 | Fichier | Rôle |
@@ -19,12 +19,11 @@ Ce fichier est lu automatiquement par Claude Code. Il résume ce qu'il faut savo
 | `js/pieces.js`, `js/surfaces.js`, `js/consommation.js`, `js/rapport-pdf.js`, `js/releves.js`, `js/demarrage.js` | Script de l'application, découpé en fichiers classiques qui partagent la portée globale ; **l'ordre de chargement (celui de `index.html`) compte** et `demarrage.js` vient en dernier. Tout nouveau fichier de `js/` est à ajouter dans `index.html` **et** dans `FILES` de `sw.js` (un test vérifie les deux) |
 | `metria-core.js` | Moteur de calcul pur, sans DOM, chargé par la page et par les tests (`MetriaCore`) |
 | `catalogue.js` | Bibliothèque produits (`tcCatalog`) et tarifs relevés (`tcPriceCatalog`) |
-| `sw.js`, `manifest.webmanifest`, `icons/` | Installation et hors ligne (service worker « réseau d'abord ») ; le manifeste (`id`, `scope`, icône `maskable`) sert aussi au paquet Android, un test le vérifie |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Installation et hors ligne (service worker « réseau d'abord ») ; manifeste complet (`id`, `scope`, icône `maskable`) pour l'installation, un test le vérifie |
 | `vendor/jspdf-2.5.1.umd.min.js` | Génération du PDF vectoriel (licence MIT), chargé à la demande |
 | `tests/core.test.js`, `tests/page.test.js` | Tests du moteur et de cohérence de la page (`node --test`) |
 | `tests/e2e/scenarios.js` | Scénarios joués dans un navigateur (Playwright, Chromium ou WebKit) |
 | `SCENARIOS_DE_TEST.md` | Description des scénarios (un par numéro) |
-| `docs/publication-android.md` | Publication sur le Play Store (TWA) |
 | `docs/format-echange-scan.md` | Format JSON d'échange `metria-scan`, importé par `MetriaCore.scanToState` |
 | `docs/` | Cahiers des charges successifs (HTML + PDF) ; le plus récent fait foi |
 | `.github/workflows/tests.yml` | Intégration continue : moteur + scénarios sous Chromium et WebKit |
